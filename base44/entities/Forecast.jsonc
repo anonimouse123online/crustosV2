@@ -1,0 +1,47 @@
+{
+  "name": "Forecast",
+  "type": "object",
+  "properties": {
+    "product_id": {
+      "type": "string"
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "branch_id": {
+      "type": "string"
+    },
+    "branch_name": {
+      "type": "string"
+    },
+    "forecast_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "forecast_qty": {
+      "type": "number"
+    },
+    "confidence_level": {
+      "type": "number"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "moving_average",
+        "exponential_smoothing",
+        "ai_model"
+      ]
+    },
+    "actual_qty": {
+      "type": "number"
+    },
+    "mape": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "product_id",
+    "forecast_date",
+    "forecast_qty"
+  ]
+}
