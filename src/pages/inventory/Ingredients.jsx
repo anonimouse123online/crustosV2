@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Search, Edit, Trash2 } from 'lucide-react';
+import ImportExport from '@/components/ImportExport';
 import { useToast } from '@/components/ui/use-toast';
 
 const UNITS = ['kg', 'g', 'L', 'ml', 'pcs', 'pack', 'sack'];
@@ -65,9 +66,17 @@ export default function Ingredients() {
           <h1 className="text-xl font-sora font-bold">Ingredients</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{ingredients.length} ingredients tracked</p>
         </div>
-        <Button size="sm" onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
-          <Plus className="w-4 h-4 mr-1.5" /> Add Ingredient
-        </Button>
+        <div className="flex items-center gap-2">
+          <ImportExport entityName="Ingredient" queryKey={['ingredients']} data={ingredients} filename="ingredients" columns={[
+            { key: 'name' }, { key: 'sku' }, { key: 'category' }, { key: 'unit' }, { key: 'cost_per_unit', type: 'number' },
+            { key: 'current_stock', type: 'number' }, { key: 'reorder_point', type: 'number' }, { key: 'safety_stock', type: 'number' },
+            { key: 'max_stock', type: 'number' }, { key: 'min_order_qty', type: 'number' }, { key: 'lead_time_days', type: 'number' },
+            { key: 'preferred_supplier_id' }, { key: 'status' },
+          ]} />
+          <Button size="sm" onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
+            <Plus className="w-4 h-4 mr-1.5" /> Add Ingredient
+          </Button>
+        </div>
       </div>
 
       <div className="relative max-w-sm">

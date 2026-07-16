@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Search, Edit, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
+import ImportExport from '@/components/ImportExport';
 import { useToast } from '@/components/ui/use-toast';
 
 export default function Recipes() {
@@ -47,9 +48,35 @@ export default function Recipes() {
           <h1 className="text-xl font-sora font-bold">Recipes & Bill of Materials</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{recipes.length} recipes defined</p>
         </div>
-        <Button size="sm" onClick={() => { setForm({ product_name: '', product_id: '', batch_size: '', batch_unit: 'pcs', yield_percentage: 100, version: '1.0', instructions: '', is_active: true, ingredients: [] }); setEditId(null); setShowModal(true); }}>
-          <Plus className="w-4 h-4 mr-1.5" /> New Recipe
-        </Button>
+        <div className="flex items-center gap-2">
+          <ImportExport entityName="Recipe" queryKey={['recipes']} data={recipes} filename="recipes_bom" columns={[
+            { key: 'product_name' }, { key: 'product_id' }, { key: 'batch_size', type: 'number' }, { key: 'batch_unit' },
+            { key: 'yield_percentage', type: 'number' }, { key: 'version' }, { key: 'is_active' }, { key: 'instructions' },
+            { key: 'ingredient_name' }, { key: 'ingredient_id' }, { key: 'quantity', type: 'number' }, { key: 'unit' }, { key: 'is_optional' },
+          ]} flatten={(recipe) => {
+            const meta = { product_name: recipe.product_name, product_id: recipe.product_id, batch_size: recipe.batch_size, batch_unit: recipe.batch_unit, yield_percentage: recipe.yield_percentage, version: recipe.version, is_active: recipe.is_active, instructions: recipe.instructions };
+            if (!recipe.ingredients || recipe.ingredients.length === 0) return [{ ...meta, ingredient_name: '', ingredient_id: '', quantity: '', unit: '', is_optional: '' }];
+            return recipe.ingredients.map(ing => ({ ...meta, ingredient_name: ing.ingredient_name, ingredient_id: ing.ingredient_id, quantity: ing.quantity, unit: ing.unit, is_optional: ing.is_optional }));
+          }} aggregate={(rows) => {
+            const groups = {};
+            rows.forEach(r => {
+              const k = r.product_name;
+              if (!k) return;
+              if (!groups[k]) groups[k] = { meta: r, ingredients: [] };
+              if (r.ingredient_name) groups[k].ingredients.push({ ingredient_name: r.ingredient_name, ingredient_id: r.ingredient_id, quantity: parseFloat(r.quantity) || 0, unit: r.unit, is_optional: r.is_optional === 'true' || r.is_optional === true });
+            });
+            return Object.values(groups).map(g => ({
+              product_name: g.meta.product_name, product_id: g.meta.product_id,
+              batch_size: parseFloat(g.meta.batch_size) || 0, batch_unit: g.meta.batch_unit || 'pcs',
+              yield_percentage: parseFloat(g.meta.yield_percentage) || 100, version: g.meta.version || '1.0',
+              is_active: g.meta.is_active !== 'false', instructions: g.meta.instructions || '',
+              ingredients: g.ingredients,
+            }));
+          }} />
+          <Button size="sm" onClick={() => { setForm({ product_name: '', product_id: '', batch_size: '', batch_unit: 'pcs', yield_percentage: 100, version: '1.0', instructions: '', is_active: true, ingredients: [] }); setEditId(null); setShowModal(true); }}>
+            <Plus className="w-4 h-4 mr-1.5" /> New Recipe
+          </Button>
+        </div>
       </div>
 
       <div className="relative max-w-sm">

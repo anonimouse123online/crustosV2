@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Search, Edit, Trash2 } from 'lucide-react';
+import ImportExport from '@/components/ImportExport';
 import { useToast } from '@/components/ui/use-toast';
 
 const CATEGORIES = ['bread', 'cake', 'pastry', 'beverage', 'bundle', 'service'];
@@ -51,9 +52,17 @@ export default function Products() {
           <h1 className="text-xl font-sora font-bold">Products</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{products.length} products in catalog</p>
         </div>
-        <Button size="sm" onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
-          <Plus className="w-4 h-4 mr-1.5" /> Add Product
-        </Button>
+        <div className="flex items-center gap-2">
+          <ImportExport entityName="Product" queryKey={['products']} data={products} filename="products" columns={[
+            { key: 'name' }, { key: 'sku' }, { key: 'barcode' }, { key: 'category' }, { key: 'product_type' },
+            { key: 'selling_price', type: 'number' }, { key: 'cost_price', type: 'number' }, { key: 'unit' },
+            { key: 'shelf_life_days', type: 'number' }, { key: 'reorder_point', type: 'number' }, { key: 'safety_stock', type: 'number' },
+            { key: 'image_url' }, { key: 'status' }, { key: 'description' },
+          ]} />
+          <Button size="sm" onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
+            <Plus className="w-4 h-4 mr-1.5" /> Add Product
+          </Button>
+        </div>
       </div>
 
       <div className="relative max-w-sm">

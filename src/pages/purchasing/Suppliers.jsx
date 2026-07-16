@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Search, Edit, Trash2, Star, Phone, Mail } from 'lucide-react';
+import ImportExport from '@/components/ImportExport';
 import { useToast } from '@/components/ui/use-toast';
 
 const PAYMENT_TERMS = ['cod', 'net7', 'net15', 'net30', 'net60'];
@@ -42,9 +43,15 @@ export default function Suppliers() {
           <h1 className="text-xl font-sora font-bold">Suppliers</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{suppliers.length} suppliers</p>
         </div>
-        <Button size="sm" onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
-          <Plus className="w-4 h-4 mr-1.5" /> Add Supplier
-        </Button>
+        <div className="flex items-center gap-2">
+          <ImportExport entityName="Supplier" queryKey={['suppliers']} data={suppliers} filename="suppliers" columns={[
+            { key: 'name' }, { key: 'code' }, { key: 'contact_person' }, { key: 'email' }, { key: 'phone' },
+            { key: 'address' }, { key: 'payment_terms' }, { key: 'rating', type: 'number' }, { key: 'status' }, { key: 'notes' },
+          ]} />
+          <Button size="sm" onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
+            <Plus className="w-4 h-4 mr-1.5" /> Add Supplier
+          </Button>
+        </div>
       </div>
 
       <div className="relative max-w-sm">

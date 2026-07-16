@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Search } from 'lucide-react';
+import ImportExport from '@/components/ImportExport';
 import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
 
@@ -40,9 +41,31 @@ export default function InventoryTransactions() {
           <h1 className="text-xl font-sora font-bold">Inventory Transactions</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{transactions.length} transactions recorded</p>
         </div>
-        <Button size="sm" onClick={() => { setForm(emptyForm); setShowModal(true); }}>
-          <Plus className="w-4 h-4 mr-1.5" /> Record Transaction
-        </Button>
+        <div className="flex items-center gap-2">
+          <ImportExport entityName="InventoryTransaction" queryKey={['inv_transactions']} data={transactions} filename="inventory_transactions" columns={[
+            { key: 'item_type' }, { key: 'item_id' }, { key: 'item_name' }, { key: 'transaction_type' },
+            { key: 'quantity', type: 'number' }, { key: 'unit' }, { key: 'unit_cost', type: 'number' },
+            { key: 'branch_id' }, { key: 'branch_name' }, { key: 'transaction_date' },
+            { key: 'reference_id' }, { key: 'reference_type' }, { key: 'notes' },
+          ]} transform={(r) => ({
+            item_type: r.item_type || 'ingredient',
+            item_id: r.item_id || r.item_name,
+            item_name: r.item_name || '',
+            transaction_type: r.transaction_type || 'adjustment',
+            quantity: parseFloat(r.quantity) || 0,
+            unit: r.unit || 'kg',
+            unit_cost: r.unit_cost ? parseFloat(r.unit_cost) : undefined,
+            branch_id: r.branch_id || undefined,
+            branch_name: r.branch_name || undefined,
+            transaction_date: r.transaction_date || undefined,
+            reference_id: r.reference_id || undefined,
+            reference_type: r.reference_type || undefined,
+            notes: r.notes || undefined,
+          })} />
+          <Button size="sm" onClick={() => { setForm(emptyForm); setShowModal(true); }}>
+            <Plus className="w-4 h-4 mr-1.5" /> Record Transaction
+          </Button>
+        </div>
       </div>
 
       <div className="relative max-w-sm">
