@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Plus, Search, Edit, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
 import ImportExport from '@/components/ImportExport';
+import BomImport from '@/components/BomImport';
 import { useToast } from '@/components/ui/use-toast';
 
 export default function Recipes() {
@@ -73,6 +74,7 @@ export default function Recipes() {
               ingredients: g.ingredients,
             }));
           }} />
+          <BomImport />
           <Button size="sm" onClick={() => { setForm({ product_name: '', product_id: '', batch_size: '', batch_unit: 'pcs', yield_percentage: 100, version: '1.0', instructions: '', is_active: true, ingredients: [] }); setEditId(null); setShowModal(true); }}>
             <Plus className="w-4 h-4 mr-1.5" /> New Recipe
           </Button>

@@ -18,6 +18,10 @@
     "batch_unit": {
       "type": "string"
     },
+    "minimum_batch_qty": {
+      "type": "number",
+      "default": 1
+    },
     "yield_percentage": {
       "type": "number",
       "default": 100
