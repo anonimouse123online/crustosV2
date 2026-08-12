@@ -38,8 +38,39 @@ export default function PurchaseOrders() {
     onSuccess: () => { qc.invalidateQueries(['purchase_orders']); setShowModal(false); toast({ title: 'Purchase order saved' }); },
   });
 
-  const updateStatus = async (id, status) => {
+  const updateStatus = async (order, status) => {
+    const id = order.id;
     await base44.entities.PurchaseOrder.update(id, { status });
+    if (status === 'received' && order.status !== 'received') {
+      const items = order.items || [];
+      const today = format(new Date(), 'yyyy-MM-dd');
+      await base44.entities.InventoryTransaction.bulkCreate(
+        items.filter(i => i.ingredient_id).map(i => ({
+          branch_id: order.branch_id,
+          branch_name: order.branch_name,
+          item_type: 'ingredient',
+          item_id: i.ingredient_id,
+          item_name: i.ingredient_name,
+          transaction_type: 'purchase_receipt',
+          quantity: i.quantity,
+          unit: i.unit,
+          unit_cost: i.unit_price,
+          reference_id: id,
+          reference_type: 'purchase_order',
+          transaction_date: today,
+          notes: `Receipt for ${order.po_number || `PO-${id?.slice(-6)}`}`,
+        }))
+      );
+      const ingMap = Object.fromEntries(ingredients.map(i => [i.id, i]));
+      await base44.entities.Ingredient.bulkUpdate(
+        items.filter(i => i.ingredient_id).map(i => ({
+          id: i.ingredient_id,
+          current_stock: (ingMap[i.ingredient_id]?.current_stock || 0) + (i.quantity || 0),
+        }))
+      );
+      qc.invalidateQueries(['ingredients']);
+      qc.invalidateQueries(['inventory_transactions']);
+    }
     qc.invalidateQueries(['purchase_orders']);
     toast({ title: `PO marked as ${status}` });
   };
@@ -103,8 +134,8 @@ export default function PurchaseOrders() {
                   <td className="px-4 py-3"><Badge variant="outline" className={`text-[10px] ${STATUS_COLORS[order.status]}`}>{order.status?.replace('_', ' ')}</Badge></td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
-                      {order.status === 'draft' && <button onClick={() => updateStatus(order.id, 'submitted')} className="text-muted-foreground hover:text-blue-600" title="Submit"><SendHorizonal className="w-3.5 h-3.5" /></button>}
-                      {order.status === 'submitted' && <button onClick={() => updateStatus(order.id, 'received')} className="text-muted-foreground hover:text-emerald-600" title="Mark Received"><CheckCircle className="w-3.5 h-3.5" /></button>}
+                      {order.status === 'draft' && <button onClick={() => updateStatus(order, 'submitted')} className="text-muted-foreground hover:text-blue-600" title="Submit"><SendHorizonal className="w-3.5 h-3.5" /></button>}
+                      {order.status === 'submitted' && <button onClick={() => updateStatus(order, 'received')} className="text-muted-foreground hover:text-emerald-600" title="Mark Received"><CheckCircle className="w-3.5 h-3.5" /></button>}
                       <button onClick={() => { setForm({ ...order, items: order.items || [] }); setEditId(order.id); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>
                     </div>
                   </td>
