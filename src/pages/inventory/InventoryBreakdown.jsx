@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog';
 import { Save, Layers, Download, Upload, FileSpreadsheet } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { exportToCsv, downloadTemplate, parseCsvFile } from '@/lib/csvUtils';
@@ -63,6 +64,7 @@ export default function InventoryBreakdown() {
   const [branchId, setBranchId] = useState('');
   const [shift, setShift] = useState('AM');
   const [rows, setRows] = useState({});
+  const [pendingProduced, setPendingProduced] = useState(null);
   const [importing, setImporting] = useState(false);
   const fileRef = useRef(null);
   const { toast } = useToast();
@@ -108,6 +110,7 @@ export default function InventoryBreakdown() {
       init[p.id] = {
         kg: saved ? (saved.kg ?? 0) : 0,
         beg: saved ? (saved.beg_qty ?? 0) : (priorBalances[p.id] || 0),
+        produced: saved ? (saved.produced_qty ?? 0) : 0,
         pull_out: saved ? (saved.pull_out_qty ?? 0) : 0,
         price: saved ? (saved.unit_price ?? 0) : (p.selling_price || 0),
       };
@@ -116,8 +119,9 @@ export default function InventoryBreakdown() {
   }, [products, todayRows, priorBalances]);
 
   const setField = (pid, field, val) => setRows(r => ({ ...r, [pid]: { ...r[pid], [field]: val } }));
+  const setKg = (pid, val) => setRows(r => ({ ...r, [pid]: { ...r[pid], kg: val, produced: val } }));
 
-  const totalQty = (r) => (parseFloat(r.beg) || 0) + (parseFloat(r.kg) || 0) - (parseFloat(r.pull_out) || 0);
+  const totalQty = (r) => (parseFloat(r.beg) || 0) + (parseFloat(r.produced) || 0) - (parseFloat(r.pull_out) || 0);
   const totalAmount = (r) => totalQty(r) * (parseFloat(r.price) || 0);
 
   const grandTotalQty = products.reduce((s, p) => s + (rows[p.id] ? totalQty(rows[p.id]) : 0), 0);
@@ -140,7 +144,7 @@ export default function InventoryBreakdown() {
           product_name: p.name,
           kg: parseInt(r.kg) || 0,
           beg_qty: parseFloat(r.beg) || 0,
-          produced_qty: parseInt(r.kg) || 0,
+          produced_qty: parseFloat(r.produced) || 0,
           pull_out_qty: parseFloat(r.pull_out) || 0,
           balance_qty: totalQty(r),
           unit_price: parseFloat(r.price) || 0,
@@ -288,14 +292,14 @@ export default function InventoryBreakdown() {
               </thead>
               <tbody>
                 {products.map(p => {
-                  const r = rows[p.id] || { kg: 0, beg: 0, pull_out: 0, price: 0 };
+                  const r = rows[p.id] || { kg: 0, beg: 0, produced: 0, pull_out: 0, price: 0 };
                   const tq = totalQty(r);
                   const ta = totalAmount(r);
                   return (
                     <tr key={p.id} className="border-b last:border-0 hover:bg-muted/30">
                       <td className="px-3 py-2 font-medium sticky left-0 bg-card">{cleanName(p.name)}</td>
-                      <td className="px-3 py-2"><Input type="number" step="1" min="0" value={r.kg} onChange={e => setField(p.id, 'kg', e.target.value)} className="h-8 w-20 text-sm text-right ml-auto" /></td>
-                      <td className="px-3 py-2 text-right font-medium text-muted-foreground">{parseFloat(r.kg) || 0}</td>
+                      <td className="px-3 py-2"><Input type="number" step="1" min="0" value={r.kg} onChange={e => setKg(p.id, e.target.value)} className="h-8 w-20 text-sm text-right ml-auto" /></td>
+                      <td className="px-3 py-2"><Input type="number" value={r.produced} onChange={e => setField(p.id, 'produced', e.target.value)} onBlur={e => { const v = parseFloat(e.target.value) || 0; if (v !== (parseFloat(r.kg) || 0)) setPendingProduced({ pid: p.id, val: v }); }} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.beg} onChange={e => setField(p.id, 'beg', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.pull_out} onChange={e => setField(p.id, 'pull_out', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.price} onChange={e => setField(p.id, 'price', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
@@ -316,10 +320,25 @@ export default function InventoryBreakdown() {
             </table>
           </div>
           <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5" /> Produced / In Prod auto-calculates from Kg · Total Qty (Ending) = Beg + Kg − Pull Out · Total Amount = Total Qty × Price · Prior shift/day Balance auto-fills Beg · Import skips exact duplicates and overwrites changed rows.
+            <Layers className="w-3.5 h-3.5" /> Produced / In Prod auto-calculates from Kg (overridable with confirmation) · Total Qty (Ending) = Beg + Produced − Pull Out · Total Amount = Total Qty × Price · Prior shift/day Balance auto-fills Beg · Import skips exact duplicates and overwrites changed rows.
           </p>
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!pendingProduced} onOpenChange={(open) => { if (!open) setPendingProduced(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Override Produced / In Prod value?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Produced / In Prod is auto-calculated from the Kg input. Keep the overridden value of <span className="font-semibold text-foreground">{pendingProduced?.val}</span>?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => pendingProduced && setField(pendingProduced.pid, 'produced', String(parseFloat(rows[pendingProduced.pid]?.kg) || 0))}>Revert to auto (Kg)</AlertDialogCancel>
+            <AlertDialogAction>Keep override</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
