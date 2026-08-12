@@ -15,6 +15,7 @@ export default function InventoryChecks() {
   const [checkDate, setCheckDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [branchId, setBranchId] = useState('all');
   const [endings, setEndings] = useState({});
+  const [beginnings, setBeginnings] = useState({});
   const { toast } = useToast();
   const qc = useQueryClient();
 
@@ -44,14 +45,14 @@ export default function InventoryChecks() {
 
   const filteredIngredients = ingredients.filter(i => branchId === 'all' || true);
 
-  const getBeginning = (ing) => (priorEndings[ing.id] !== undefined ? priorEndings[ing.id] : (ing.current_stock || 0));
+  const getBeginning = (ing) => (beginnings[ing.id] !== undefined && beginnings[ing.id] !== '' ? parseFloat(beginnings[ing.id]) : (priorEndings[ing.id] !== undefined ? priorEndings[ing.id] : (ing.current_stock || 0)));
 
   const saveMutation = useMutation({
     mutationFn: async () => {
       const rows = filteredIngredients
         .filter(i => endings[i.id] !== undefined && endings[i.id] !== '' && !todayRecorded.has(i.id))
         .map(i => {
-          const beg = getBeginning(i);
+          const beg = parseFloat(getBeginning(i)) || 0;
           const end = parseFloat(endings[i.id]) || 0;
           return {
             check_date: checkDate,
@@ -139,7 +140,13 @@ export default function InventoryChecks() {
                     <tr key={ing.id} className="border-b last:border-0 hover:bg-muted/30">
                       <td className="px-4 py-2.5 font-medium">{ing.name}</td>
                       <td className="px-4 py-2.5 text-xs text-muted-foreground">{ing.unit}</td>
-                      <td className="px-4 py-2.5 text-right font-medium">{beg.toFixed(2)}</td>
+                      <td className="px-4 py-2.5 text-right">
+                        {recorded ? (
+                          <span className="text-sm font-medium">{(todaysChecks.find(c => c.item_id === ing.id)?.beginning_qty || 0).toFixed(2)}</span>
+                        ) : (
+                          <Input type="number" placeholder={beg.toFixed(2)} value={beginnings[ing.id] ?? ''} onChange={e => setBeginnings(s => ({ ...s, [ing.id]: e.target.value }))} className="h-8 w-28 text-sm text-right ml-auto" />
+                        )}
+                      </td>
                       <td className="px-4 py-2.5 text-center text-muted-foreground"><ArrowRight className="w-3.5 h-3.5 inline" /></td>
                       <td className="px-4 py-2.5 text-right">
                         {recorded ? (
