@@ -19,6 +19,7 @@ const navItems = [
       { label: 'Products', path: '/inventory/products' },
       { label: 'Transactions', path: '/inventory/transactions' },
       { label: 'Daily Check', path: '/inventory/checks' },
+      { label: 'Breakdown', path: '/inventory/breakdown' },
     ]
   },
   {
