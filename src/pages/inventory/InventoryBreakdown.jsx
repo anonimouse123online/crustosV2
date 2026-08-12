@@ -56,6 +56,7 @@ const coerceRow = (r) => {
 };
 
 const rowKey = (r) => `${r.breakdown_date}|${r.branch_id || ''}|${r.shift || 'AM'}|${r.product_id}`;
+const stripWeight = (name) => (name || '').replace(/\s*\d+(\.\d+)?\s*(kg|g|lbs|lb|oz)\b/gi, '').replace(/\s+/g, ' ').trim();
 const TRACKED = ['kg', 'beg_qty', 'produced_qty', 'pull_out_qty', 'balance_qty', 'unit_price', 'total_qty', 'total_amount'];
 
 export default function InventoryBreakdown() {
@@ -309,7 +310,7 @@ export default function InventoryBreakdown() {
                   const ta = totalAmount(r);
                   return (
                     <tr key={p.id} className="border-b last:border-0 hover:bg-muted/30">
-                      <td className="px-3 py-2 font-medium sticky left-0 bg-card">{p.name}</td>
+                      <td className="px-3 py-2 font-medium sticky left-0 bg-card">{stripWeight(p.name)}</td>
                       <td className="px-3 py-2"><Input type="number" step="1" min="0" value={r.kg} onChange={e => setField(p.id, 'kg', e.target.value)} className="h-8 w-20 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.beg} onChange={e => setField(p.id, 'beg', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.produced} onChange={e => setField(p.id, 'produced', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
