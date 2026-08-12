@@ -34,9 +34,8 @@ const coerceRow = (r) => {
   const beg = parseFloat(r.beg_qty) || 0;
   const produced = parseFloat(r.produced_qty) || 0;
   const pullOut = parseFloat(r.pull_out_qty) || 0;
-  const balance = parseFloat(r.balance_qty) || 0;
   const price = parseFloat(r.unit_price) || 0;
-  const totalQty = beg + produced + pullOut + balance;
+  const totalQty = beg + produced - pullOut;
   return {
     breakdown_date: r.breakdown_date || '',
     branch_id: r.branch_id || '',
@@ -48,7 +47,7 @@ const coerceRow = (r) => {
     beg_qty: beg,
     produced_qty: produced,
     pull_out_qty: pullOut,
-    balance_qty: balance,
+    balance_qty: totalQty,
     unit_price: price,
     total_qty: totalQty,
     total_amount: +(totalQty * price).toFixed(2),
@@ -56,7 +55,7 @@ const coerceRow = (r) => {
 };
 
 const rowKey = (r) => `${r.breakdown_date}|${r.branch_id || ''}|${r.shift || 'AM'}|${r.product_id}`;
-const stripWeight = (name) => (name || '').replace(/\s*\d+(\.\d+)?\s*(kg|g|lbs|lb|oz)\b/gi, '').replace(/\s+/g, ' ').trim();
+const cleanName = (name) => (name || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*\d+(\.\d+)?\s*(kg|g|lbs|lb|oz)\b/gi, '').replace(/\s+/g, ' ').trim();
 const TRACKED = ['kg', 'beg_qty', 'produced_qty', 'pull_out_qty', 'balance_qty', 'unit_price', 'total_qty', 'total_amount'];
 
 export default function InventoryBreakdown() {
@@ -124,7 +123,6 @@ export default function InventoryBreakdown() {
         beg: saved ? (saved.beg_qty ?? 0) : (priorBalances[p.id] || 0),
         produced: saved ? (saved.produced_qty ?? 0) : (producedMap[p.id] || 0),
         pull_out: saved ? (saved.pull_out_qty ?? 0) : 0,
-        balance: saved ? (saved.balance_qty ?? 0) : 0,
         price: saved ? (saved.unit_price ?? 0) : (p.selling_price || 0),
       };
     });
@@ -133,7 +131,7 @@ export default function InventoryBreakdown() {
 
   const setField = (pid, field, val) => setRows(r => ({ ...r, [pid]: { ...r[pid], [field]: val } }));
 
-  const totalQty = (r) => (parseFloat(r.beg) || 0) + (parseFloat(r.produced) || 0) + (parseFloat(r.pull_out) || 0) + (parseFloat(r.balance) || 0);
+  const totalQty = (r) => (parseFloat(r.beg) || 0) + (parseFloat(r.produced) || 0) - (parseFloat(r.pull_out) || 0);
   const totalAmount = (r) => totalQty(r) * (parseFloat(r.price) || 0);
 
   const grandTotalQty = products.reduce((s, p) => s + (rows[p.id] ? totalQty(rows[p.id]) : 0), 0);
@@ -158,12 +156,12 @@ export default function InventoryBreakdown() {
           beg_qty: parseFloat(r.beg) || 0,
           produced_qty: parseFloat(r.produced) || 0,
           pull_out_qty: parseFloat(r.pull_out) || 0,
-          balance_qty: parseFloat(r.balance) || 0,
+          balance_qty: totalQty(r),
           unit_price: parseFloat(r.price) || 0,
           total_qty: totalQty(r),
           total_amount: totalAmount(r),
         };
-      }).filter(r => r.total_qty > 0 || r.balance_qty > 0 || r.kg > 0);
+      }).filter(r => r.total_qty > 0 || r.kg > 0);
       if (payload.length === 0) throw new Error('No quantities entered');
       return base44.entities.InventoryBreakdown.bulkCreate(payload);
     },
@@ -297,25 +295,23 @@ export default function InventoryBreakdown() {
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Beg (today)</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Produced / In Prod</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Pull Out</th>
-                  <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Balance</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Price</th>
-                  <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Total Qty</th>
+                  <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Total Qty (Ending)</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Total Amount</th>
                 </tr>
               </thead>
               <tbody>
                 {products.map(p => {
-                  const r = rows[p.id] || { kg: 0, beg: 0, produced: 0, pull_out: 0, balance: 0, price: 0 };
+                  const r = rows[p.id] || { kg: 0, beg: 0, produced: 0, pull_out: 0, price: 0 };
                   const tq = totalQty(r);
                   const ta = totalAmount(r);
                   return (
                     <tr key={p.id} className="border-b last:border-0 hover:bg-muted/30">
-                      <td className="px-3 py-2 font-medium sticky left-0 bg-card">{stripWeight(p.name)}</td>
+                      <td className="px-3 py-2 font-medium sticky left-0 bg-card">{cleanName(p.name)}</td>
                       <td className="px-3 py-2"><Input type="number" step="1" min="0" value={r.kg} onChange={e => setField(p.id, 'kg', e.target.value)} className="h-8 w-20 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.beg} onChange={e => setField(p.id, 'beg', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.produced} onChange={e => setField(p.id, 'produced', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.pull_out} onChange={e => setField(p.id, 'pull_out', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
-                      <td className="px-3 py-2"><Input type="number" value={r.balance} onChange={e => setField(p.id, 'balance', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.price} onChange={e => setField(p.id, 'price', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2 text-right font-semibold">{tq.toFixed(2)}</td>
                       <td className="px-3 py-2 text-right font-semibold text-primary">₱{ta.toFixed(2)}</td>
@@ -326,7 +322,7 @@ export default function InventoryBreakdown() {
               <tfoot>
                 <tr className="border-t-2 bg-muted/40 font-bold">
                   <td className="px-3 py-2.5 sticky left-0 bg-muted/40">TOTAL</td>
-                  <td colSpan={6}></td>
+                  <td colSpan={5}></td>
                   <td className="px-3 py-2.5 text-right">{grandTotalQty.toFixed(2)}</td>
                   <td className="px-3 py-2.5 text-right text-primary">₱{grandTotalAmount.toFixed(2)}</td>
                 </tr>
@@ -334,7 +330,7 @@ export default function InventoryBreakdown() {
             </table>
           </div>
           <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5" /> Total Qty = Beg + Produced + Pull Out + Balance · Total Amount = Total Qty × Price · Prior shift/day Balance auto-fills Beg · Import skips exact duplicates and overwrites changed rows.
+            <Layers className="w-3.5 h-3.5" /> Total Qty (Ending) = Beg + Produced − Pull Out · Total Amount = Total Qty × Price · Prior shift/day Balance auto-fills Beg · Import skips exact duplicates and overwrites changed rows.
           </p>
         </CardContent>
       </Card>
