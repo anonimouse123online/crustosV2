@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Search, Edit, Trash2, SendHorizonal, CheckCircle } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, SendHorizonal, CheckCircle, RefreshCw } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
 
@@ -75,6 +75,44 @@ export default function PurchaseOrders() {
     toast({ title: `PO marked as ${status}` });
   };
 
+  const repostReceipt = async (order) => {
+    const existing = await base44.entities.InventoryTransaction.filter({ reference_id: order.id, transaction_type: 'purchase_receipt' });
+    if (existing.length > 0) {
+      toast({ title: 'Already posted', description: 'Inventory was already updated for this PO', variant: 'destructive' });
+      return;
+    }
+    const items = (order.items || []).filter(i => i.ingredient_id);
+    if (items.length === 0) {
+      toast({ title: 'No items to post', variant: 'destructive' });
+      return;
+    }
+    const today = format(new Date(), 'yyyy-MM-dd');
+    await base44.entities.InventoryTransaction.bulkCreate(
+      items.map(i => ({
+        branch_id: order.branch_id,
+        branch_name: order.branch_name,
+        item_type: 'ingredient',
+        item_id: i.ingredient_id,
+        item_name: i.ingredient_name,
+        transaction_type: 'purchase_receipt',
+        quantity: i.quantity,
+        unit: i.unit,
+        unit_cost: i.unit_price,
+        reference_id: order.id,
+        reference_type: 'purchase_order',
+        transaction_date: today,
+        notes: `Receipt for ${order.po_number || `PO-${order.id?.slice(-6)}`}`,
+      }))
+    );
+    const ingMap = Object.fromEntries(ingredients.map(i => [i.id, i]));
+    await base44.entities.Ingredient.bulkUpdate(
+      items.map(i => ({ id: i.ingredient_id, current_stock: (ingMap[i.ingredient_id]?.current_stock || 0) + (i.quantity || 0) }))
+    );
+    qc.invalidateQueries(['ingredients']);
+    qc.invalidateQueries(['inventory_transactions']);
+    toast({ title: 'Inventory updated', description: `${items.length} items posted to inventory` });
+  };
+
   const addItemLine = () => setForm(f => ({ ...f, items: [...f.items, { ingredient_id: '', ingredient_name: '', quantity: '', unit: 'kg', unit_price: '', total_price: 0 }] }));
   const updateItem = (idx, field, val) => {
     setForm(f => ({
@@ -136,6 +174,7 @@ export default function PurchaseOrders() {
                     <div className="flex gap-2">
                       {order.status === 'draft' && <button onClick={() => updateStatus(order, 'submitted')} className="text-muted-foreground hover:text-blue-600" title="Submit"><SendHorizonal className="w-3.5 h-3.5" /></button>}
                       {order.status === 'submitted' && <button onClick={() => updateStatus(order, 'received')} className="text-muted-foreground hover:text-emerald-600" title="Mark Received"><CheckCircle className="w-3.5 h-3.5" /></button>}
+                      {order.status === 'received' && <button onClick={() => repostReceipt(order)} className="text-muted-foreground hover:text-primary" title="Re-post to inventory"><RefreshCw className="w-3.5 h-3.5" /></button>}
                       <button onClick={() => { setForm({ ...order, items: order.items || [] }); setEditId(order.id); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>
                     </div>
                   </td>
