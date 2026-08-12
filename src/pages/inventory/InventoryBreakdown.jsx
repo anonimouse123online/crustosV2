@@ -69,9 +69,8 @@ export default function InventoryBreakdown() {
   const qc = useQueryClient();
 
   const { data: branches = [] } = useQuery({ queryKey: ['branches'], queryFn: () => base44.entities.Branch.filter({ status: 'active' }) });
-  const { data: products = [] } = useQuery({ queryKey: ['products'], queryFn: () => base44.entities.Product.filter({ status: 'active' }) });
+  const { data: products = [] } = useQuery({ queryKey: ['products', 'active'], queryFn: () => base44.entities.Product.filter({ status: 'active' }) });
   const { data: breakdowns = [] } = useQuery({ queryKey: ['inventory_breakdowns'], queryFn: () => base44.entities.InventoryBreakdown.list('-breakdown_date', 1000) });
-  const { data: prodOrders = [] } = useQuery({ queryKey: ['production_orders'], queryFn: () => base44.entities.ProductionOrder.list('-created_date', 500) });
 
   useEffect(() => {
     if (!branchId && branches.length > 0) setBranchId(branches[0].id);
@@ -92,18 +91,6 @@ export default function InventoryBreakdown() {
     return map;
   }, [breakdowns, breakdownDate, branchId, shift]);
 
-  // Produced qty per product for selected date (in_progress + completed)
-  const producedMap = useMemo(() => {
-    const map = {};
-    prodOrders
-      .filter(o => o.planned_date === breakdownDate && (o.branch_id || '') === (branchId || ''))
-      .forEach(o => {
-        const qty = o.status === 'completed' ? (o.actual_quantity || 0) : (o.planned_quantity || 0);
-        map[o.product_id] = (map[o.product_id] || 0) + qty;
-      });
-    return map;
-  }, [prodOrders, breakdownDate, branchId]);
-
   // Today's saved breakdowns for this date+branch+shift
   const todayRows = useMemo(() => {
     const map = {};
@@ -121,17 +108,16 @@ export default function InventoryBreakdown() {
       init[p.id] = {
         kg: saved ? (saved.kg ?? 0) : 0,
         beg: saved ? (saved.beg_qty ?? 0) : (priorBalances[p.id] || 0),
-        produced: saved ? (saved.produced_qty ?? 0) : (producedMap[p.id] || 0),
         pull_out: saved ? (saved.pull_out_qty ?? 0) : 0,
         price: saved ? (saved.unit_price ?? 0) : (p.selling_price || 0),
       };
     });
     setRows(init);
-  }, [products, todayRows, priorBalances, producedMap]);
+  }, [products, todayRows, priorBalances]);
 
   const setField = (pid, field, val) => setRows(r => ({ ...r, [pid]: { ...r[pid], [field]: val } }));
 
-  const totalQty = (r) => (parseFloat(r.beg) || 0) + (parseFloat(r.produced) || 0) - (parseFloat(r.pull_out) || 0);
+  const totalQty = (r) => (parseFloat(r.beg) || 0) + (parseFloat(r.kg) || 0) - (parseFloat(r.pull_out) || 0);
   const totalAmount = (r) => totalQty(r) * (parseFloat(r.price) || 0);
 
   const grandTotalQty = products.reduce((s, p) => s + (rows[p.id] ? totalQty(rows[p.id]) : 0), 0);
@@ -154,7 +140,7 @@ export default function InventoryBreakdown() {
           product_name: p.name,
           kg: parseInt(r.kg) || 0,
           beg_qty: parseFloat(r.beg) || 0,
-          produced_qty: parseFloat(r.produced) || 0,
+          produced_qty: parseInt(r.kg) || 0,
           pull_out_qty: parseFloat(r.pull_out) || 0,
           balance_qty: totalQty(r),
           unit_price: parseFloat(r.price) || 0,
@@ -292,8 +278,8 @@ export default function InventoryBreakdown() {
                 <tr className="border-b bg-muted/50">
                   <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider sticky left-0 bg-muted/50">Product</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Kg</th>
-                  <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Beg (today)</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Produced / In Prod</th>
+                  <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Beg (today)</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Pull Out</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Price</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Total Qty (Ending)</th>
@@ -302,15 +288,15 @@ export default function InventoryBreakdown() {
               </thead>
               <tbody>
                 {products.map(p => {
-                  const r = rows[p.id] || { kg: 0, beg: 0, produced: 0, pull_out: 0, price: 0 };
+                  const r = rows[p.id] || { kg: 0, beg: 0, pull_out: 0, price: 0 };
                   const tq = totalQty(r);
                   const ta = totalAmount(r);
                   return (
                     <tr key={p.id} className="border-b last:border-0 hover:bg-muted/30">
                       <td className="px-3 py-2 font-medium sticky left-0 bg-card">{cleanName(p.name)}</td>
                       <td className="px-3 py-2"><Input type="number" step="1" min="0" value={r.kg} onChange={e => setField(p.id, 'kg', e.target.value)} className="h-8 w-20 text-sm text-right ml-auto" /></td>
+                      <td className="px-3 py-2 text-right font-medium text-muted-foreground">{parseFloat(r.kg) || 0}</td>
                       <td className="px-3 py-2"><Input type="number" value={r.beg} onChange={e => setField(p.id, 'beg', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
-                      <td className="px-3 py-2"><Input type="number" value={r.produced} onChange={e => setField(p.id, 'produced', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.pull_out} onChange={e => setField(p.id, 'pull_out', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.price} onChange={e => setField(p.id, 'price', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2 text-right font-semibold">{tq.toFixed(2)}</td>
@@ -330,7 +316,7 @@ export default function InventoryBreakdown() {
             </table>
           </div>
           <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5" /> Total Qty (Ending) = Beg + Produced − Pull Out · Total Amount = Total Qty × Price · Prior shift/day Balance auto-fills Beg · Import skips exact duplicates and overwrites changed rows.
+            <Layers className="w-3.5 h-3.5" /> Produced / In Prod auto-calculates from Kg · Total Qty (Ending) = Beg + Kg − Pull Out · Total Amount = Total Qty × Price · Prior shift/day Balance auto-fills Beg · Import skips exact duplicates and overwrites changed rows.
           </p>
         </CardContent>
       </Card>
