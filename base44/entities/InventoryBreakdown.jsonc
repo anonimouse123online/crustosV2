@@ -12,11 +12,23 @@
       "type": "string",
       "format": "date"
     },
+    "shift": {
+      "type": "string",
+      "enum": [
+        "AM",
+        "PM"
+      ],
+      "default": "AM"
+    },
     "product_id": {
       "type": "string"
     },
     "product_name": {
       "type": "string"
+    },
+    "kg": {
+      "type": "number",
+      "default": 0
     },
     "beg_qty": {
       "type": "number",

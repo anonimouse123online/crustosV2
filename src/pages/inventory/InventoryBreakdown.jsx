@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -6,14 +6,65 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Save, Layers } from 'lucide-react';
+import { Save, Layers, Download, Upload, FileSpreadsheet } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import { exportToCsv, downloadTemplate, parseCsvFile } from '@/lib/csvUtils';
 import { format } from 'date-fns';
+
+const SHIFT_ORDER = { AM: 0, PM: 1 };
+const EXPORT_COLUMNS = [
+  { key: 'breakdown_date', label: 'breakdown_date' },
+  { key: 'branch_id', label: 'branch_id' },
+  { key: 'branch_name', label: 'branch_name' },
+  { key: 'shift', label: 'shift' },
+  { key: 'product_id', label: 'product_id' },
+  { key: 'product_name', label: 'product_name' },
+  { key: 'kg', label: 'kg' },
+  { key: 'beg_qty', label: 'beg_qty' },
+  { key: 'produced_qty', label: 'produced_qty' },
+  { key: 'pull_out_qty', label: 'pull_out_qty' },
+  { key: 'balance_qty', label: 'balance_qty' },
+  { key: 'unit_price', label: 'unit_price' },
+  { key: 'total_qty', label: 'total_qty' },
+  { key: 'total_amount', label: 'total_amount' },
+];
+const EXPORT_KEYS = EXPORT_COLUMNS.map(c => c.key);
+
+const coerceRow = (r) => {
+  const beg = parseFloat(r.beg_qty) || 0;
+  const produced = parseFloat(r.produced_qty) || 0;
+  const pullOut = parseFloat(r.pull_out_qty) || 0;
+  const balance = parseFloat(r.balance_qty) || 0;
+  const price = parseFloat(r.unit_price) || 0;
+  const totalQty = beg + produced + pullOut + balance;
+  return {
+    breakdown_date: r.breakdown_date || '',
+    branch_id: r.branch_id || '',
+    branch_name: r.branch_name || '',
+    shift: (r.shift || 'AM').toUpperCase() === 'PM' ? 'PM' : 'AM',
+    product_id: r.product_id || '',
+    product_name: r.product_name || '',
+    kg: parseInt(r.kg) || 0,
+    beg_qty: beg,
+    produced_qty: produced,
+    pull_out_qty: pullOut,
+    balance_qty: balance,
+    unit_price: price,
+    total_qty: totalQty,
+    total_amount: +(totalQty * price).toFixed(2),
+  };
+};
+
+const rowKey = (r) => `${r.breakdown_date}|${r.branch_id || ''}|${r.shift || 'AM'}|${r.product_id}`;
+const TRACKED = ['kg', 'beg_qty', 'produced_qty', 'pull_out_qty', 'balance_qty', 'unit_price', 'total_qty', 'total_amount'];
 
 export default function InventoryBreakdown() {
   const [breakdownDate, setBreakdownDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [branchId, setBranchId] = useState('');
+  const [shift, setShift] = useState('AM');
   const [rows, setRows] = useState({});
+  const [importing, setImporting] = useState(false);
+  const fileRef = useRef(null);
   const { toast } = useToast();
   const qc = useQueryClient();
 
@@ -26,15 +77,20 @@ export default function InventoryBreakdown() {
     if (!branchId && branches.length > 0) setBranchId(branches[0].id);
   }, [branches, branchId]);
 
-  // Prior day balance per product (most recent breakdown before selected date, same branch)
+  // Prior balance per product: most recent breakdown before (date, shift) for same branch
   const priorBalances = useMemo(() => {
     const map = {};
     breakdowns
-      .filter(b => b.breakdown_date < breakdownDate && (b.branch_id || '') === (branchId || ''))
-      .sort((a, b) => (a.breakdown_date < b.breakdown_date ? 1 : -1))
+      .filter(b => (b.branch_id || '') === (branchId || ''))
+      .filter(b => {
+        if (b.breakdown_date < breakdownDate) return true;
+        if (b.breakdown_date === breakdownDate && (SHIFT_ORDER[b.shift] ?? 0) < (SHIFT_ORDER[shift] ?? 0)) return true;
+        return false;
+      })
+      .sort((a, b) => a.breakdown_date < b.breakdown_date ? 1 : a.breakdown_date > b.breakdown_date ? -1 : ((SHIFT_ORDER[b.shift] ?? 0) - (SHIFT_ORDER[a.shift] ?? 0)))
       .forEach(b => { if (map[b.product_id] === undefined) map[b.product_id] = b.balance_qty || 0; });
     return map;
-  }, [breakdowns, breakdownDate, branchId]);
+  }, [breakdowns, breakdownDate, branchId, shift]);
 
   // Produced qty per product for selected date (in_progress + completed)
   const producedMap = useMemo(() => {
@@ -48,12 +104,14 @@ export default function InventoryBreakdown() {
     return map;
   }, [prodOrders, breakdownDate, branchId]);
 
-  // Today's saved breakdowns
+  // Today's saved breakdowns for this date+branch+shift
   const todayRows = useMemo(() => {
     const map = {};
-    breakdowns.filter(b => b.breakdown_date === breakdownDate && (b.branch_id || '') === (branchId || '')).forEach(b => { map[b.product_id] = b; });
+    breakdowns
+      .filter(b => b.breakdown_date === breakdownDate && (b.branch_id || '') === (branchId || '') && (b.shift || 'AM') === shift)
+      .forEach(b => { map[b.product_id] = b; });
     return map;
-  }, [breakdowns, breakdownDate, branchId]);
+  }, [breakdowns, breakdownDate, branchId, shift]);
 
   // Initialize row inputs from computed/saved values
   useEffect(() => {
@@ -61,6 +119,7 @@ export default function InventoryBreakdown() {
     products.forEach(p => {
       const saved = todayRows[p.id];
       init[p.id] = {
+        kg: saved ? (saved.kg ?? 0) : 0,
         beg: saved ? (saved.beg_qty ?? 0) : (priorBalances[p.id] || 0),
         produced: saved ? (saved.produced_qty ?? 0) : (producedMap[p.id] || 0),
         pull_out: saved ? (saved.pull_out_qty ?? 0) : 0,
@@ -83,7 +142,7 @@ export default function InventoryBreakdown() {
     mutationFn: async () => {
       const existing = Object.values(todayRows);
       if (existing.length > 0) {
-        await base44.entities.InventoryBreakdown.deleteMany({ breakdown_date: breakdownDate, branch_id: branchId || '' });
+        await base44.entities.InventoryBreakdown.deleteMany({ breakdown_date: breakdownDate, branch_id: branchId || '', shift });
       }
       const payload = products.map(p => {
         const r = rows[p.id] || {};
@@ -91,8 +150,10 @@ export default function InventoryBreakdown() {
           breakdown_date: breakdownDate,
           branch_id: branchId || '',
           branch_name: branches.find(b => b.id === branchId)?.name || '',
+          shift,
           product_id: p.id,
           product_name: p.name,
+          kg: parseInt(r.kg) || 0,
           beg_qty: parseFloat(r.beg) || 0,
           produced_qty: parseFloat(r.produced) || 0,
           pull_out_qty: parseFloat(r.pull_out) || 0,
@@ -101,7 +162,7 @@ export default function InventoryBreakdown() {
           total_qty: totalQty(r),
           total_amount: totalAmount(r),
         };
-      }).filter(r => r.total_qty > 0 || r.balance_qty > 0);
+      }).filter(r => r.total_qty > 0 || r.balance_qty > 0 || r.kg > 0);
       if (payload.length === 0) throw new Error('No quantities entered');
       return base44.entities.InventoryBreakdown.bulkCreate(payload);
     },
@@ -112,6 +173,68 @@ export default function InventoryBreakdown() {
     onError: (err) => toast({ title: 'Save failed', description: err.message, variant: 'destructive' }),
   });
 
+  const handleExport = () => {
+    const rowsToExport = (breakdowns || []).map(b => ({
+      breakdown_date: b.breakdown_date,
+      branch_id: b.branch_id || '',
+      branch_name: b.branch_name || '',
+      shift: b.shift || 'AM',
+      product_id: b.product_id,
+      product_name: b.product_name || '',
+      kg: b.kg ?? 0,
+      beg_qty: b.beg_qty ?? 0,
+      produced_qty: b.produced_qty ?? 0,
+      pull_out_qty: b.pull_out_qty ?? 0,
+      balance_qty: b.balance_qty ?? 0,
+      unit_price: b.unit_price ?? 0,
+      total_qty: b.total_qty ?? 0,
+      total_amount: b.total_amount ?? 0,
+    }));
+    exportToCsv('inventory_breakdowns', rowsToExport, EXPORT_KEYS);
+  };
+
+  const handleImport = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    try {
+      const parsed = await parseCsvFile(file);
+      const records = parsed.map(coerceRow).filter(r => r.product_id && r.breakdown_date);
+      if (records.length === 0) {
+        toast({ title: 'No valid rows to import', variant: 'destructive' });
+        setImporting(false);
+        e.target.value = '';
+        return;
+      }
+      const existingMap = {};
+      (breakdowns || []).forEach(b => { existingMap[rowKey(b)] = b; });
+      const toCreate = [];
+      const toUpdate = [];
+      let skipped = 0;
+      records.forEach(rec => {
+        const ex = existingMap[rowKey(rec)];
+        if (!ex) {
+          toCreate.push(rec);
+        } else {
+          const changed = TRACKED.some(f => (ex[f] ?? 0) !== (rec[f] ?? 0));
+          if (changed) toUpdate.push({ id: ex.id, ...rec });
+          else skipped++;
+        }
+      });
+      if (toCreate.length > 0) await base44.entities.InventoryBreakdown.bulkCreate(toCreate);
+      if (toUpdate.length > 0) await base44.entities.InventoryBreakdown.bulkUpdate(toUpdate);
+      qc.invalidateQueries(['inventory_breakdowns']);
+      toast({
+        title: 'Import complete',
+        description: `${toCreate.length} created · ${toUpdate.length} updated · ${skipped} duplicates skipped`,
+      });
+    } catch (err) {
+      toast({ title: 'Import failed', description: err.message, variant: 'destructive' });
+    }
+    setImporting(false);
+    e.target.value = '';
+  };
+
   return (
     <div className="p-6 space-y-5">
       <div className="flex items-center justify-between">
@@ -119,11 +242,23 @@ export default function InventoryBreakdown() {
           <h1 className="text-xl font-sora font-bold">Inventory Breakdown</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Daily per-product movement: beginning, produced, pull-out, balance & value</p>
         </div>
+        <div className="flex items-center gap-2">
+          <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleImport} />
+          <Button variant="outline" size="sm" onClick={handleExport} disabled={!breakdowns || breakdowns.length === 0}>
+            <Download className="w-4 h-4 mr-1.5" /> Export CSV
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} disabled={importing}>
+            <Upload className="w-4 h-4 mr-1.5" /> {importing ? 'Importing...' : 'Import CSV'}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => downloadTemplate('inventory_breakdowns_template', EXPORT_KEYS)} title="Download CSV template">
+            <FileSpreadsheet className="w-4 h-4 mr-1.5" /> Template
+          </Button>
+        </div>
       </div>
 
       <Card className="border border-border">
         <CardContent className="p-4">
-          <div className="grid grid-cols-3 gap-3 mb-4">
+          <div className="grid grid-cols-4 gap-3 mb-4">
             <div>
               <Label className="text-xs">Date</Label>
               <Input type="date" value={breakdownDate} onChange={e => setBreakdownDate(e.target.value)} className="mt-1 h-9 text-sm" />
@@ -133,6 +268,16 @@ export default function InventoryBreakdown() {
               <Select value={branchId} onValueChange={setBranchId}>
                 <SelectTrigger className="mt-1 h-9 text-sm"><SelectValue placeholder="Select branch" /></SelectTrigger>
                 <SelectContent>{branches.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Shift</Label>
+              <Select value={shift} onValueChange={setShift}>
+                <SelectTrigger className="mt-1 h-9 text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="AM">AM</SelectItem>
+                  <SelectItem value="PM">PM</SelectItem>
+                </SelectContent>
               </Select>
             </div>
             <div className="flex items-end">
@@ -147,6 +292,7 @@ export default function InventoryBreakdown() {
               <thead>
                 <tr className="border-b bg-muted/50">
                   <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider sticky left-0 bg-muted/50">Product</th>
+                  <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Kg</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Beg (today)</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Produced / In Prod</th>
                   <th className="text-right px-3 py-2.5 text-xs font-semibold uppercase tracking-wider">Pull Out</th>
@@ -158,12 +304,13 @@ export default function InventoryBreakdown() {
               </thead>
               <tbody>
                 {products.map(p => {
-                  const r = rows[p.id] || { beg: 0, produced: 0, pull_out: 0, balance: 0, price: 0 };
+                  const r = rows[p.id] || { kg: 0, beg: 0, produced: 0, pull_out: 0, balance: 0, price: 0 };
                   const tq = totalQty(r);
                   const ta = totalAmount(r);
                   return (
                     <tr key={p.id} className="border-b last:border-0 hover:bg-muted/30">
                       <td className="px-3 py-2 font-medium sticky left-0 bg-card">{p.name}</td>
+                      <td className="px-3 py-2"><Input type="number" step="1" min="0" value={r.kg} onChange={e => setField(p.id, 'kg', e.target.value)} className="h-8 w-20 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.beg} onChange={e => setField(p.id, 'beg', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.produced} onChange={e => setField(p.id, 'produced', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
                       <td className="px-3 py-2"><Input type="number" value={r.pull_out} onChange={e => setField(p.id, 'pull_out', e.target.value)} className="h-8 w-24 text-sm text-right ml-auto" /></td>
@@ -178,7 +325,7 @@ export default function InventoryBreakdown() {
               <tfoot>
                 <tr className="border-t-2 bg-muted/40 font-bold">
                   <td className="px-3 py-2.5 sticky left-0 bg-muted/40">TOTAL</td>
-                  <td colSpan={5}></td>
+                  <td colSpan={6}></td>
                   <td className="px-3 py-2.5 text-right">{grandTotalQty.toFixed(2)}</td>
                   <td className="px-3 py-2.5 text-right text-primary">₱{grandTotalAmount.toFixed(2)}</td>
                 </tr>
@@ -186,7 +333,7 @@ export default function InventoryBreakdown() {
             </table>
           </div>
           <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5" /> Total Qty = Beg + Produced + Pull Out + Balance · Total Amount = Total Qty × Price · Prior day's Balance auto-fills today's Beg.
+            <Layers className="w-3.5 h-3.5" /> Total Qty = Beg + Produced + Pull Out + Balance · Total Amount = Total Qty × Price · Prior shift/day Balance auto-fills Beg · Import skips exact duplicates and overwrites changed rows.
           </p>
         </CardContent>
       </Card>
