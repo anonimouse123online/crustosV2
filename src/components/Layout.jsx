@@ -18,6 +18,7 @@ const navItems = [
       { label: 'Ingredients', path: '/inventory/ingredients' },
       { label: 'Products', path: '/inventory/products' },
       { label: 'Transactions', path: '/inventory/transactions' },
+      { label: 'Daily Check', path: '/inventory/checks' },
     ]
   },
   {

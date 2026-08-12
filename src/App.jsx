@@ -14,6 +14,7 @@ import InventoryOverview from '@/pages/inventory/InventoryOverview';
 import Ingredients from '@/pages/inventory/Ingredients';
 import Products from '@/pages/inventory/Products';
 import InventoryTransactions from '@/pages/inventory/InventoryTransactions';
+import InventoryChecks from '@/pages/inventory/InventoryChecks';
 import ProductionOrders from '@/pages/production/ProductionOrders';
 import Recipes from '@/pages/production/Recipes';
 import AISuggestions from '@/pages/production/AISuggestions';
@@ -51,6 +52,7 @@ const AuthenticatedApp = () => {
         <Route path="/inventory/ingredients" element={<Ingredients />} />
         <Route path="/inventory/products" element={<Products />} />
         <Route path="/inventory/transactions" element={<InventoryTransactions />} />
+        <Route path="/inventory/checks" element={<InventoryChecks />} />
         <Route path="/production" element={<ProductionOrders />} />
         <Route path="/production/recipes" element={<Recipes />} />
         <Route path="/production/ai-suggestions" element={<AISuggestions />} />
