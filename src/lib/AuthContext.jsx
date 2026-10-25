@@ -35,9 +35,21 @@ export const AuthProvider = ({ children }) => {
 
   const reloadStaffUsers = useCallback(async () => {
     try {
-      const users = await base44.entities.StaffUser.list('-created_date', 500);
-      setStaffUsers(users || []);
-      return users || [];
+      let users = (await base44.entities.StaffUser.list('-created_date', 500)) || [];
+      // First run — register the built-in administrator as a real, editable account
+      if (users.length === 0) {
+        const created = await base44.entities.StaffUser.create({
+          full_name: MASTER_ADMIN.full_name,
+          username: MASTER_ADMIN.username,
+          password: await hashPassword(MASTER_ADMIN.password),
+          email: MASTER_ADMIN.email,
+          role: MASTER_ADMIN.role,
+          status: 'active',
+        });
+        users = created ? [created] : [];
+      }
+      setStaffUsers(users);
+      return users;
     } catch (e) {
       setStaffUsers([]);
       return [];
@@ -65,22 +77,18 @@ export const AuthProvider = ({ children }) => {
   }, [reloadStaffUsers]);
 
   const login = async (username, password) => {
-    if (username === MASTER_ADMIN.username && password === MASTER_ADMIN.password) {
-      const session = makeSession(MASTER_ADMIN);
-      localStorage.setItem('panaderia_auth', JSON.stringify(session));
-      setUser(session);
-      setIsAuthenticated(true);
-      setAuthError(null);
-      return { success: true };
-    }
-
     const hashed = await hashPassword(password);
     const users = await reloadStaffUsers();
-    const match = users.find(u =>
+    let match = users.find(u =>
       u.username === username &&
       u.password === hashed &&
       (u.status || 'active') === 'active'
     );
+
+    // Recovery path: only while no staff accounts exist at all
+    if (!match && users.length === 0 && username === MASTER_ADMIN.username && password === MASTER_ADMIN.password) {
+      match = MASTER_ADMIN;
+    }
 
     if (match) {
       const session = makeSession(match);
