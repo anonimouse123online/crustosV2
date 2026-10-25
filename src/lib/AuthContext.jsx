@@ -1,15 +1,27 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { hashPassword } from '@/lib/settings';
 
 const AuthContext = createContext();
 
-const ADMIN_CREDENTIALS = {
+// Permanent master admin — guarantees you can never be locked out of the system
+const MASTER_ADMIN = {
   username: 'rodney',
   password: 'lodi',
   role: 'admin',
   full_name: 'Rodney',
   email: 'rodney@panaderia.local',
 };
+
+const makeSession = (u) => ({
+  username: u.username,
+  role: u.role || 'cashier',
+  full_name: u.full_name,
+  email: u.email,
+  branch_id: u.branch_id || '',
+  branch_name: u.branch_name || '',
+  login_time: new Date().toISOString(),
+});
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -19,42 +31,66 @@ export const AuthProvider = ({ children }) => {
   const [authError, setAuthError] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [appPublicSettings, setAppPublicSettings] = useState(null);
+  const [staffUsers, setStaffUsers] = useState([]);
 
-  useEffect(() => {
+  const reloadStaffUsers = useCallback(async () => {
     try {
-      const stored = localStorage.getItem('panaderia_auth');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && parsed.username === ADMIN_CREDENTIALS.username) {
-          setUser(parsed);
-          setIsAuthenticated(true);
-        }
-      }
+      const users = await base44.entities.StaffUser.list('-created_date', 500);
+      setStaffUsers(users || []);
+      return users || [];
     } catch (e) {
-      // ignore
+      setStaffUsers([]);
+      return [];
     }
-    setIsLoadingAuth(false);
-    setAuthChecked(true);
   }, []);
 
-  const login = (username, password) => {
-    if (
-      username === ADMIN_CREDENTIALS.username &&
-      password === ADMIN_CREDENTIALS.password
-    ) {
-      const session = {
-        username: ADMIN_CREDENTIALS.username,
-        role: ADMIN_CREDENTIALS.role,
-        full_name: ADMIN_CREDENTIALS.full_name,
-        email: ADMIN_CREDENTIALS.email,
-        login_time: new Date().toISOString(),
-      };
+  useEffect(() => {
+    (async () => {
+      try {
+        const stored = localStorage.getItem('panaderia_auth');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && parsed.username) {
+            setUser(parsed);
+            setIsAuthenticated(true);
+          }
+        }
+      } catch (e) {
+        // ignore corrupted session
+      }
+      await reloadStaffUsers();
+      setIsLoadingAuth(false);
+      setAuthChecked(true);
+    })();
+  }, [reloadStaffUsers]);
+
+  const login = async (username, password) => {
+    if (username === MASTER_ADMIN.username && password === MASTER_ADMIN.password) {
+      const session = makeSession(MASTER_ADMIN);
       localStorage.setItem('panaderia_auth', JSON.stringify(session));
       setUser(session);
       setIsAuthenticated(true);
       setAuthError(null);
       return { success: true };
     }
+
+    const hashed = await hashPassword(password);
+    const users = await reloadStaffUsers();
+    const match = users.find(u =>
+      u.username === username &&
+      u.password === hashed &&
+      (u.status || 'active') === 'active'
+    );
+
+    if (match) {
+      const session = makeSession(match);
+      localStorage.setItem('panaderia_auth', JSON.stringify(session));
+      setUser(session);
+      setIsAuthenticated(true);
+      setAuthError(null);
+      return { success: true };
+    }
+
     return { success: false, error: 'Invalid username or password' };
   };
 
@@ -73,6 +109,8 @@ export const AuthProvider = ({ children }) => {
       authError,
       appPublicSettings,
       authChecked,
+      staffUsers,
+      reloadStaffUsers,
       login,
       logout,
       navigateToLogin: () => {},

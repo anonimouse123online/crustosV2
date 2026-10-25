@@ -1,0 +1,59 @@
+{
+  "name": "AppSetting",
+  "type": "object",
+  "properties": {
+    "company_name": {
+      "type": "string",
+      "default": "Panaderia"
+    },
+    "address": {
+      "type": "string"
+    },
+    "contact_number": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "tin": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string",
+      "default": "PHP"
+    },
+    "currency_symbol": {
+      "type": "string",
+      "default": "\u20b1"
+    },
+    "tax_rate": {
+      "type": "number",
+      "default": 12
+    },
+    "receipt_footer": {
+      "type": "string"
+    },
+    "default_branch_id": {
+      "type": "string"
+    },
+    "default_branch_name": {
+      "type": "string"
+    },
+    "low_stock_threshold": {
+      "type": "number",
+      "default": 10
+    },
+    "default_reorder_point": {
+      "type": "number",
+      "default": 20
+    },
+    "default_safety_stock": {
+      "type": "number",
+      "default": 5
+    },
+    "low_stock_alerts": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

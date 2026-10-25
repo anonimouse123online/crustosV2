@@ -18,8 +18,8 @@ export default function Login() {
     setError('');
     setLoading(true);
 
-    setTimeout(() => {
-      const result = login(username, password);
+    setTimeout(async () => {
+      const result = await login(username, password);
       if (!result.success) {
         setError(result.error);
       }
@@ -77,7 +77,7 @@ export default function Login() {
 
           <div className="mb-8">
             <h2 className="font-sora text-xl font-bold text-foreground">Welcome back</h2>
-            <p className="text-sm text-muted-foreground mt-1">Sign in to your admin account</p>
+            <p className="text-sm text-muted-foreground mt-1">Sign in to your staff account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -141,7 +141,7 @@ export default function Login() {
 
           <div className="mt-6 pt-6 border-t border-border text-center">
             <p className="text-xs text-muted-foreground">
-              Admin access only · Contact your system administrator
+              Staff access only · Contact your system administrator
             </p>
           </div>
         </div>

@@ -25,6 +25,7 @@ import MRP from '@/pages/purchasing/MRP';
 import Forecasting from '@/pages/Forecasting';
 import Analytics from '@/pages/Analytics';
 import Branches from '@/pages/Branches';
+import Settings from '@/pages/Settings';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isAuthenticated } = useAuth();
@@ -64,6 +65,7 @@ const AuthenticatedApp = () => {
         <Route path="/forecasting" element={<Forecasting />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/branches" element={<Branches />} />
+        <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

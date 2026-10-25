@@ -3,10 +3,12 @@ import { useState } from 'react';
 import {
   LayoutDashboard, ShoppingCart, Package, UtensilsCrossed, Factory,
   ShoppingBag, TrendingUp, BarChart3, ChevronLeft, ChevronRight,
-  Croissant, Bell, ChevronDown, Store
+  Croissant, Bell, ChevronDown, Store, Settings, LogOut
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/lib/AuthContext';
+import { ROLE_LABELS } from '@/lib/settings';
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, path: '/' },
@@ -41,12 +43,14 @@ const navItems = [
   { label: 'Forecasting', icon: TrendingUp, path: '/forecasting' },
   { label: 'Analytics', icon: BarChart3, path: '/analytics' },
   { label: 'Branches', icon: Store, path: '/branches' },
+  { label: 'Settings', icon: Settings, path: '/settings' },
 ];
 
 export default function Layout() {
   const [collapsed, setCollapsed] = useState(false);
   const [openGroups, setOpenGroups] = useState({ Inventory: true, Production: true, Purchasing: true });
   const location = useLocation();
+  const { user, logout } = useAuth();
 
   const toggleGroup = (label) => setOpenGroups(prev => ({ ...prev, [label]: !prev[label] }));
 
@@ -156,9 +160,17 @@ export default function Layout() {
               <Badge className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-primary">3</Badge>
             </Button>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <div className="w-7 h-7 bg-primary/10 text-primary rounded-full flex items-center justify-center font-semibold text-xs">A</div>
-              <span className="hidden sm:block">Admin</span>
+              <div className="w-7 h-7 bg-primary/10 text-primary rounded-full flex items-center justify-center font-semibold text-xs">
+                {(user?.full_name || user?.username || 'U').charAt(0).toUpperCase()}
+              </div>
+              <div className="hidden sm:block leading-tight">
+                <p className="text-foreground font-medium text-xs">{user?.full_name || user?.username}</p>
+                <p className="text-[10px] text-muted-foreground">{ROLE_LABELS[user?.role] || 'Staff'}</p>
+              </div>
             </div>
+            <Button variant="ghost" size="icon" onClick={logout} title="Sign out">
+              <LogOut className="w-4 h-4" />
+            </Button>
           </div>
         </header>
 
