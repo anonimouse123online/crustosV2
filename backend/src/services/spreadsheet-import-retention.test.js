@@ -9,7 +9,7 @@ import {
   retainedWorkbookBuffer,
   SOURCE_EXPIRED_MESSAGE,
 } from './spreadsheet-import-retention.js';
-import { recoverSpreadsheetImports } from './spreadsheet-import-queue.js';
+import { claimQueuedImportJob, inProcessSpreadsheetWorkerEnabled, recoverSpreadsheetImports } from './spreadsheet-import-queue.js';
 
 test('retained PostgreSQL byte arrays remain readable and expire on the configured deadline', () => {
   const bytes = Buffer.from([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]);
@@ -123,17 +123,40 @@ test('expired source cleanup purges only terminal-job bytes and preserves job ro
   assert.doesNotMatch(statement, /DELETE FROM/);
 });
 
-test('backend restart recovery requeues only source-backed jobs that have not expired', async () => {
+test('backend recovery expires missing sources and only requeues stale processing jobs', async () => {
   const sql = [];
   const enqueued = [];
   const db = {
     $executeRaw: async strings => { sql.push(strings.join(' ')); return 0; },
-    $queryRaw: async strings => { sql.push(strings.join(' ')); return [{ id: 'queued-live' }, { id: 'processing-reset-live' }]; },
+    $queryRaw: async strings => { sql.push(strings.join(' ')); return [{ id: 'queued-live' }]; },
   };
   await recoverSpreadsheetImports({ db, enqueue: id => enqueued.push(id) });
-  assert.deepEqual(enqueued, ['queued-live','processing-reset-live']);
+  assert.deepEqual(enqueued, ['queued-live']);
   assert.ok(sql.some(statement => statement.includes("status='failed'") && statement.includes('source_expires_at <= NOW()')));
-  assert.ok(sql.some(statement => statement.includes("status='queued'") && statement.includes("status='processing'") && statement.includes('source_data IS NOT NULL')));
+  assert.ok(sql.some(statement => statement.includes("status='queued'") && statement.includes("status='processing'") && statement.includes('source_data IS NOT NULL') && statement.includes("INTERVAL '5 minutes'")));
   assert.ok(sql.some(statement => statement.includes("WHERE status='queued'") && statement.includes('source_expires_at > NOW()')));
   assert.ok(sql.some(statement => statement.includes('source_data=NULL')));
+});
+
+test('PostgreSQL queued-job claims are atomic across worker instances', async () => {
+  const job = { id: 'queued-one', status: 'queued' };
+  const db = {
+    $queryRaw: async (strings, id) => {
+      const sql = strings.join(' ');
+      assert.match(sql, /WHERE id=.*status='queued'/);
+      assert.match(sql, /RETURNING id/);
+      if (job.id !== id || job.status !== 'queued') return [];
+      job.status = 'processing';
+      return [{ id }];
+    },
+  };
+  assert.deepEqual(await claimQueuedImportJob(db, 'queued-one'), { id: 'queued-one' });
+  assert.equal(await claimQueuedImportJob(db, 'queued-one'), null);
+  assert.equal(job.status, 'processing');
+});
+
+test('in-process import workers stay local in production and can be enabled by the worker service', () => {
+  assert.equal(inProcessSpreadsheetWorkerEnabled({ NODE_ENV: 'development' }), true);
+  assert.equal(inProcessSpreadsheetWorkerEnabled({ NODE_ENV: 'production' }), false);
+  assert.equal(inProcessSpreadsheetWorkerEnabled({ NODE_ENV: 'production', IMPORT_WORKER_MODE: 'true' }), true);
 });

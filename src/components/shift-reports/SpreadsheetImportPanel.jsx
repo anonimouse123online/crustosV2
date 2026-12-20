@@ -12,6 +12,13 @@ import { getImportConfirmationBlockers, isImportConfirmationDisabled } from '@/l
 
 const money = value => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(Number(value || 0));
 const SOURCE_ROW_PAGE_SIZE = 250;
+const ACTIVE_SPREADSHEET_JOB_KEY = 'crustos_active_spreadsheet_job';
+export const shouldRestoreActiveSpreadsheetJob = status => status === 'review_ready';
+export const clearActiveSpreadsheetJob = (jobId, storage = globalThis.localStorage) => {
+  if (!jobId || !storage || storage.getItem(ACTIVE_SPREADSHEET_JOB_KEY) !== String(jobId)) return false;
+  storage.removeItem(ACTIVE_SPREADSHEET_JOB_KEY);
+  return true;
+};
 export const sourceRowMatchesIdentity = (row, identity) => Boolean(row && identity?.sourceRowId && row.sourceRowId === identity.sourceRowId && row.sourceSheet === identity.sourceSheet && Number(row.sourceRow) === Number(identity.sourceRow));
 export const findSourceRowIndex = (rows, identity) => rows.findIndex(row => sourceRowMatchesIdentity(row, identity));
 export const getLinkedReportNavigationPath = reportId => reportId ? `/shift-reports/${encodeURIComponent(reportId)}` : null;
@@ -138,7 +145,7 @@ export default function SpreadsheetImportPanel({ user, restoreJobId = '', initia
   const importBranchName = branches.find(branch => branch.id === preview?.importJob?.branchId)?.name || chosenBranch?.name || user?.operational_branch_name || preview?.source?.branchName || '';
   const importFileName = preview?.source?.fileName || preview?.importJob?.sourceFileName || '';
   const markSourceExpired = jobId => {
-    if (localStorage.getItem('crustos_active_spreadsheet_job') === jobId) localStorage.removeItem('crustos_active_spreadsheet_job');
+    if (localStorage.getItem(ACTIVE_SPREADSHEET_JOB_KEY) === jobId) localStorage.removeItem(ACTIVE_SPREADSHEET_JOB_KEY);
     setJobProgress({ id: jobId, status: 'source_expired', stage: 'source_expired', progress: 100, errors: { code: 'IMPORT_SOURCE_EXPIRED', message: 'Source file expired — please upload again.' } });
   };
 
@@ -171,7 +178,7 @@ export default function SpreadsheetImportPanel({ user, restoreJobId = '', initia
     const sheets=Object.fromEntries(structure.sheets.map(sheet=>[sheet.name,{skip:false,headerRow:sheet.headerCandidates[0]?.row||1,fields:{},businessDate:null,shiftType:null}]));
     setManualMapping({jobId,layoutHash:structure.layoutHash,sheets,structure:structure.sheets});
     setJobProgress({id:jobId,status:'mapping_required',stage:'mapping_required',progress:100,errors:{message:message||'Map the workbook columns to continue.'}});
-    localStorage.setItem('crustos_active_spreadsheet_job',jobId);
+    localStorage.setItem(ACTIVE_SPREADSHEET_JOB_KEY,jobId);
   };
 
   const completeQueuedJob = async jobId => {
@@ -215,19 +222,19 @@ export default function SpreadsheetImportPanel({ user, restoreJobId = '', initia
     event.preventDefault();
     if (!file || !branchId) return;
     setBusy(true); setPreview(null); setInvestigationTarget(null); setVisibleRows(25); setRowSearch(''); setFilteredRowCount(null); setApproveManualFallback(false); setApproveNewPrices(false);
-    localStorage.removeItem('crustos_active_spreadsheet_job');
+    localStorage.removeItem(ACTIVE_SPREADSHEET_JOB_KEY);
     try {
       setJobProgress({ stage: 'uploading', progress: 0 });
       let result = await api.spreadsheetImport.preview(file, branchId, progress => setJobProgress({stage:'uploading',progress}),aiConsent);
       if (result.importJob?.status === 'queued' || result.importJob?.status === 'processing' || result.importJob?.status==='mapping_required') {
-        const jobId=result.importJob.id;localStorage.setItem('crustos_active_spreadsheet_job',jobId);
+        const jobId=result.importJob.id;localStorage.setItem(ACTIVE_SPREADSHEET_JOB_KEY,jobId);
         if (freshUpload) { navigate('/shift-reports?importMode=1', { replace: true }); return; }
         if(result.importJob.status==='mapping_required') await loadMappingRequired(jobId,result.errors?.message);
         else await completeQueuedJob(jobId);
         return;
       }
       if(result.importJob?.id) {
-        localStorage.setItem('crustos_active_spreadsheet_job',result.importJob.id);
+        localStorage.setItem(ACTIVE_SPREADSHEET_JOB_KEY,result.importJob.id);
         if (freshUpload) { navigate('/shift-reports?importMode=1', { replace: true }); return; }
       }
       setPreview({ ...result, rowOffset: 0 });
@@ -304,7 +311,7 @@ export default function SpreadsheetImportPanel({ user, restoreJobId = '', initia
     setConfirming(true);
     try {
       const result = await api.spreadsheetImport.confirm(preview.importJob.id, { mode, confirmed: true, ...(mode === 'historical_import' ? { historicalImportAccepted: true } : { approveNewCatalogPricing: true, manualFallbackApproved: approveManualFallback }) });
-      localStorage.setItem('crustos_active_spreadsheet_job', preview.importJob.id);
+      localStorage.setItem(ACTIVE_SPREADSHEET_JOB_KEY, preview.importJob.id);
       setPreview(current => ({ ...current, importJob: { ...current.importJob, status: result.status, stage: 'completed', progress: 100 }, reviewSummary: result.reviewSummary || current.reviewSummary, imported: result }));
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['branch-pending-imports'] }),
@@ -537,7 +544,7 @@ export default function SpreadsheetImportPanel({ user, restoreJobId = '', initia
     // An explicit saved-job URL owns the review state. The Import Another action
     // also starts with a blank form instead of restoring the previous active job.
     if (restoreJobId || freshUpload) return () => { mounted=false; };
-    const jobId=localStorage.getItem('crustos_active_spreadsheet_job');
+    const jobId=localStorage.getItem(ACTIVE_SPREADSHEET_JOB_KEY);
     if(!jobId) return () => { mounted=false; };
     (async()=>{
       try {
@@ -547,11 +554,11 @@ export default function SpreadsheetImportPanel({ user, restoreJobId = '', initia
         if(detail.errors?.code==='IMPORT_SOURCE_EXPIRED'&&detail.status!=='review_ready'&&detail.status!=='confirmed'){markSourceExpired(jobId);return;}
         if(detail.status==='mapping_required'){await loadMappingRequired(jobId,detail.errors?.message);return;}
         if(['failed','cancelled'].includes(detail.status)) { setJobProgress(detail); return; }
-        if(['review_ready','confirmed'].includes(detail.status)) {
+        if(shouldRestoreActiveSpreadsheetJob(detail.status)) {
           navigate(`/shift-reports?importJobId=${encodeURIComponent(jobId)}`, { replace: true });
           return;
         }
-      } catch { if(mounted) localStorage.removeItem('crustos_active_spreadsheet_job'); }
+      } catch { if(mounted) localStorage.removeItem(ACTIVE_SPREADSHEET_JOB_KEY); }
     })();
     return ()=>{mounted=false;};
   },[]);
@@ -561,9 +568,9 @@ export default function SpreadsheetImportPanel({ user, restoreJobId = '', initia
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2 text-base"><FileSpreadsheet className="h-4 w-4" />{confirmedJob ? 'Confirmed spreadsheet import' : 'Prepare a Shift Report workbook'}</CardTitle>
-          <p className="text-sm text-muted-foreground">{confirmedJob ? 'This confirmed import is restored from its saved job. Authorized bakery reviewers can correct source rows while preserving original workbook values; saved draft reports remain unapproved.' : 'Preview an XLSX workbook and review its source rows and investigation findings. Preview saves a review job only; no business records are created until you confirm the import.'}</p>
+          <p className="text-sm text-muted-foreground">{confirmedJob ? 'This confirmed import is open for review from its saved job. Authorized bakery reviewers can correct source rows while preserving original workbook values; saved draft reports remain unapproved.' : 'Preview an XLSX workbook and review its source rows and investigation findings. Preview saves a review job only; no business records are created until you confirm the import.'}</p>
         </div>
-        {confirmedJob && canManageImport && !effectiveReadOnly && <Button size="sm" variant="outline" onClick={() => navigate('/shift-reports?importMode=1&newImport=1')}><FileSpreadsheet className="mr-2 h-4 w-4" />Import Another Spreadsheet</Button>}
+        {confirmedJob && canManageImport && !effectiveReadOnly && <Button size="sm" variant="outline" onClick={() => { clearActiveSpreadsheetJob(preview?.importJob?.id); navigate('/shift-reports?importMode=1&newImport=1', { replace: true }); }}>Done Import</Button>}
       </div>
     </CardHeader>
     <CardContent className="space-y-4">

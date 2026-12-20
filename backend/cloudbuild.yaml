@@ -1,0 +1,23 @@
+steps:
+  - id: build-backend-image
+    name: gcr.io/cloud-builders/docker
+    dir: backend
+    args:
+      - build
+      - --network=cloudbuild
+      - --tag
+      - crustos-backend:cloud-build-test
+      - --file
+      - Dockerfile
+      - .
+
+  - id: migrate-and-test-with-temporary-postgres
+    name: gcr.io/cloud-builders/docker
+    dir: backend
+    entrypoint: bash
+    args:
+      - scripts/cloud-build-postgres-smoke.sh
+    waitFor:
+      - build-backend-image
+
+timeout: 1800s

@@ -7,11 +7,12 @@ import { router } from './routes.js';
 import { logger } from './logger.js';
 import { AppError } from './errors.js';
 import { prisma } from './db.js';
+import { frontendOrigins } from './runtime-config.js';
 
 export const app = express();
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({ origin: (process.env.FRONTEND_ORIGIN || 'http://localhost:5173').split(',').map(s => s.trim()), credentials: false }));
+app.use(cors({ origin: frontendOrigins(), credentials: false }));
 app.use(express.json({ limit: '1mb' }));
 app.use(pinoHttp({ logger }));
 app.use('/api', rateLimit({ windowMs: 60_000, limit: 300 }));

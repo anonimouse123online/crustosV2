@@ -1,0 +1,36 @@
+.gcloudignore
+.gitignore
+.git/
+
+# Never upload environment files or local credentials.
+.env*
+.npmrc
+secrets/
+credentials/
+.aws/
+.ssh/
+.kube/
+.config/gcloud/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.asc
+*.jks
+*.keystore
+*.tfstate*
+id_rsa*
+id_ed25519*
+*service-account*.json
+*service_account*.json
+*serviceaccount*.json
+*credentials*.json
+*secret*.json
+
+# Local dependencies and generated output.
+node_modules/
+.pytest_cache/
+coverage/
+dist/

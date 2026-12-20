@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import * as XLSX from 'xlsx';
 import { prisma } from './db.js';
 
-test('POST /api/spreadsheet-import/preview parses, persists, and reuses an authenticated workbook job', async () => {
+test('POST /api/spreadsheet-import/preview parses, persists, and keeps fresh uploads as distinct jobs', async () => {
   const originals = {
     secret: process.env.JWT_SECRET,
     groqKey: process.env.GROQ_API_KEY,
@@ -26,7 +26,9 @@ test('POST /api/spreadsheet-import/preview parses, persists, and reuses an authe
   const owner = { id: 'preview-owner', username: 'preview-owner', fullName: 'Preview Owner', role: 'owner', branchId: null, status: 'active', branch: null, ownedBranch: branch };
   const unassignedAdmin = { ...admin, id: 'preview-unassigned', branchId: null, branch: null };
   let jobId;
-  const stored = { id: null, branchId: branch.id, createdById: admin.id, sourceFileName: 'JULY-2026.xlsx', sourceHash: null, sourceData: null, sourceExpiresAt: null, sourcePurgedAt: null, status: 'queued', stage: 'queued', progress: 0, sourceRowCount: 0, payload: null, distribution: null, aiMetadata: null, errors: null, createdAt: new Date() };
+  const initialStored = { id: null, branchId: branch.id, createdById: admin.id, sourceFileName: 'JULY-2026.xlsx', sourceHash: null, sourceData: null, sourceExpiresAt: null, sourcePurgedAt: null, status: 'queued', stage: 'queued', progress: 0, sourceRowCount: 0, payload: null, distribution: null, aiMetadata: null, errors: null, createdAt: new Date() };
+  let stored = initialStored;
+  const storedJobs = new Map();
   let insertCount = 0;
   let groqCalls = 0;
   let failNextAuditBatch = false;
@@ -76,23 +78,25 @@ test('POST /api/spreadsheet-import/preview parses, persists, and reuses an authe
       if (sql.includes('INSERT INTO spreadsheet_import_jobs')) {
         insertCount += 1;
         const [id, branchId, createdById, sourceFileName, sourceHash, sourceData, sourceExpiresAt, aiJson] = values;
-        Object.assign(stored, { id, branchId, createdById, sourceFileName, sourceHash, sourceData: new Uint8Array(sourceData), sourceExpiresAt, aiMetadata: JSON.parse(aiJson) });
+        stored = { ...initialStored, id, branchId, createdById, sourceFileName, sourceHash, sourceData: new Uint8Array(sourceData), sourceExpiresAt, aiMetadata: JSON.parse(aiJson) };
+        storedJobs.set(id, stored);
         return [{ id, status: stored.status, stage: stored.stage, progress: stored.progress }];
       }
-      if (sql.includes('FROM spreadsheet_import_jobs WHERE id =')) return [stored];
-      if (sql.includes('SELECT status,payload FROM spreadsheet_import_jobs')&&sql.includes('FOR UPDATE')) return [{status:stored.status,payload:stored.payload}];
-      if (sql.includes('SELECT payload FROM spreadsheet_import_jobs')&&sql.includes('FOR UPDATE')) return [{payload:stored.payload}];
+      if (sql.includes('FROM spreadsheet_import_jobs WHERE id =')) return [storedJobs.get(values[0])].filter(Boolean);
+      if (sql.includes('SELECT status,payload FROM spreadsheet_import_jobs')&&sql.includes('FOR UPDATE')) { const job=storedJobs.get(values[0]);return job?[{status:job.status,payload:job.payload}]:[]; }
+      if (sql.includes('SELECT payload FROM spreadsheet_import_jobs')&&sql.includes('FOR UPDATE')) { const job=storedJobs.get(values[0]);return job?[{payload:job.payload}]:[]; }
       if (sql.includes('FROM account_audit_events')) return auditEvents.filter(event=>event.details.jobId===values[1]&&event.details.findingId===values[2]);
       throw new Error(`Unexpected preview query: ${sql}`);
     };
     prisma.$executeRaw = async (strings, ...values) => {
       const sql = strings.join(' ');
       if (sql.includes("SET status='review_ready'")) {
-        stored.status = 'review_ready'; stored.stage = 'review_ready'; stored.progress = 100;
-        stored.sourceRowCount = values[0]; stored.payload = JSON.parse(values[1]); stored.distribution = JSON.parse(values[2]); stored.aiMetadata = JSON.parse(values[3]);
+        const job = storedJobs.get(values.at(-1)) || stored;
+        job.status = 'review_ready'; job.stage = 'review_ready'; job.progress = 100;
+        job.sourceRowCount = values[0]; job.payload = JSON.parse(values[1]); job.distribution = JSON.parse(values[2]); job.aiMetadata = JSON.parse(values[3]);
         return 1;
       }
-      if (sql.includes('SET payload=')) { stored.payload=JSON.parse(values[0]);return 1; }
+      if (sql.includes('SET payload=')) { const job=storedJobs.get(values.at(-1))||stored;job.payload=JSON.parse(values[0]);return 1; }
       throw new Error(`Unexpected preview update: ${sql}`);
     };
     globalThis.fetch = async (url, options) => {
@@ -133,8 +137,9 @@ test('POST /api/spreadsheet-import/preview parses, persists, and reuses an authe
     const repeatedResponse = await postPreview();
     const repeated = await repeatedResponse.json();
     assert.equal(repeatedResponse.status, 200);
-    assert.equal(repeated.importJob.id, jobId, 'a repeated upload reuses only the live, source-backed preview job');
-    assert.equal(insertCount, 1, 'a repeated upload does not create a duplicate job');
+    assert.notEqual(repeated.importJob.id, jobId, 'a fresh upload gets its own job rather than reopening the prior upload');
+    assert.equal(insertCount, 2, 'each explicit fresh upload persists its own job');
+    stored = storedJobs.get(jobId);
 
     const restoredResponse = await fetch(`${baseUrl}/api/spreadsheet-import/${jobId}`, { headers: { authorization: `Bearer ${token}`, 'x-branch-context': branch.id } });
     const restored = await restoredResponse.json();

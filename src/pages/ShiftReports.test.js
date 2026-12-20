@@ -51,8 +51,8 @@ test('Super Admin Shift Reports renders assigned bakery and no cross-branch sele
   assert.match(html, /Shift Reporting Monitor/);
   assert.match(html, /Monitor shift reports for ww/);
   assert.match(html, /New Shift Report/);
-  assert.match(html, /Import Spreadsheet/);
-  assert.match(html, /href="\/shift-reports\?importMode=1"/);
+  assert.match(html, /Import New Spreadsheet/);
+  assert.match(html, /href="\/shift-reports\?importMode=1&amp;newImport=1"/);
   assert.doesNotMatch(html, /Branch filter|All active branches/);
 });
 
@@ -62,11 +62,11 @@ test('Branch Owner can open the assigned bakery spreadsheet workflow', () => {
     { id: 'assigned-bakery', name: 'Assigned Bakery', status: 'active' },
     { id: 'foreign-bakery', name: 'Foreign Bakery', status: 'active' },
   ]);
-  globalThis.__crustosTestLocation = { pathname: '/shift-reports', search: '?importMode=1' };
+  globalThis.__crustosTestLocation = { pathname: '/shift-reports', search: '?importMode=1&newImport=1' };
   try {
     const auth = React.createElement(AuthContext.Provider, { value: { user: { id: 'owner-user', role: 'owner', operational_branch_id: 'assigned-bakery', operational_branch_name: 'Assigned Bakery' } } }, React.createElement(ShiftReports));
     const html = renderToString(React.createElement(QueryClientProvider, { client }, auth));
-    assert.match(html, /Import Spreadsheet/);
+    assert.match(html, /Import New Spreadsheet/);
     assert.match(html, /Excel workbook/);
     assert.match(html, /Preview workbook/);
     assert.match(html, /Assigned Bakery/);
@@ -78,13 +78,13 @@ test('Branch Owner can open the assigned bakery spreadsheet workflow', () => {
   }
 });
 
-test('Import Spreadsheet opens the existing complete import panel and returns to monitoring', () => {
+test('Import New Spreadsheet opens the blank import panel and returns to monitoring', () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, refetchOnMount: false } } });
-  globalThis.__crustosTestLocation = { pathname: '/shift-reports', search: '?importMode=1' };
+  globalThis.__crustosTestLocation = { pathname: '/shift-reports', search: '?importMode=1&newImport=1' };
   try {
     const auth = React.createElement(AuthContext.Provider, { value: { user: { id: 'admin-user', role: 'admin', operational_branch_id: 'ww-id', operational_branch_name: 'ww' } } }, React.createElement(ShiftReports));
     const html = renderToString(React.createElement(QueryClientProvider, { client }, auth));
-    assert.match(html, /Import Spreadsheet/);
+    assert.match(html, /Import New Spreadsheet/);
     assert.match(html, /Excel workbook/);
     assert.match(html, /Preview workbook/);
     assert.match(html, /href="\/shift-reports"[^>]*>.*Back to Shift Reporting Monitor/s);

@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "node src/server.js",
     "start": "node src/server.js",
+    "start:worker": "node src/worker-server.js",
     "test": "node --test --test-isolation=none",
     "db:generate": "prisma generate",
     "db:migrate": "node src/scripts/ensure-local-db.js && prisma migrate dev",
     "db:deploy": "node src/scripts/ensure-local-db.js && prisma migrate deploy",
+    "db:deploy:production": "node src/scripts/ensure-production-migration.js && prisma migrate deploy",
     "db:setup-admin": "node src/scripts/ensure-local-db.js && node src/scripts/setup-admin.js",
     "db:seed-demo": "node src/scripts/ensure-local-db.js && node prisma/seed-demo.js",
     "db:remove-demo": "node src/scripts/ensure-local-db.js && node prisma/remove-demo.js",

@@ -5,19 +5,16 @@ import { logger } from './logger.js';
 import { prisma } from './db.js';
 import { recoverSpreadsheetImports } from './services/spreadsheet-import-queue.js';
 import { purgeExpiredImportSources } from './services/spreadsheet-import-retention.js';
-const requestedPort = Number(process.env.PORT || 5001);
-const host = process.env.HOST || undefined;
-if (!process.env.DATABASE_URL || !process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  logger.error('DATABASE_URL and a JWT_SECRET of at least 32 characters are required'); process.exit(1);
-}
+import { getRuntimeConfig } from './runtime-config.js';
+
+let runtime;
 try {
-  const database = new URL(process.env.DATABASE_URL);
-  if (!['localhost','127.0.0.1','::1'].includes(database.hostname) || !/^\/crustos_v2$/.test(database.pathname)) {
-    throw new Error('Only the local crustos_v2 development database is allowed');
-  }
+  runtime = getRuntimeConfig();
 } catch (error) {
-  logger.error({ message: error.message }, 'Refusing non-local or invalid database configuration'); process.exit(1);
+  logger.error({ message: error.message }, 'Refusing invalid backend configuration');
+  process.exit(1);
 }
+const { host, port: requestedPort, databaseName, isProduction } = runtime;
 
 function localHostFor(address) {
   const boundHost = host || address.address;
@@ -51,7 +48,7 @@ function printStartupBanner({ url, apiBaseUrl, healthUrl, databaseStatus }) {
     `Server URL:    ${url}`,
     `API Base URL:  ${apiBaseUrl}`,
     `Health Check:  ${healthUrl}`,
-    'Database:      PostgreSQL (crustos_v2)',
+    `Database:      PostgreSQL (${databaseName})`,
     `DB Status:     ${databaseStatus}`,
     '',
     '=========================================',
@@ -90,9 +87,11 @@ server.once('listening', async () => {
     databaseStatus,
   });
   if (databaseStatus === 'Connected') {
-    recoverSpreadsheetImports().catch(error => logger.error({ message: error.message }, 'Could not recover queued spreadsheet imports'));
-    const sourceCleanupTimer = setInterval(() => purgeExpiredImportSources().catch(error => logger.error({ message: error.message }, 'Could not purge expired spreadsheet sources')), 6 * 60 * 60 * 1000);
-    sourceCleanupTimer.unref();
+    if (!isProduction) {
+      recoverSpreadsheetImports().catch(error => logger.error({ message: error.message }, 'Could not recover queued spreadsheet imports'));
+      const sourceCleanupTimer = setInterval(() => purgeExpiredImportSources().catch(error => logger.error({ message: error.message }, 'Could not purge expired spreadsheet sources')), 6 * 60 * 60 * 1000);
+      sourceCleanupTimer.unref();
+    }
   }
 });
 

@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { parentPort, workerData } from 'node:worker_threads';
 import { PrismaClient } from '@prisma/client';
+import { claimQueuedImportJob } from './spreadsheet-import-claims.js';
 import { analyzeSpreadsheetImport } from './spreadsheet-import-analysis.js';
 import { shiftWorkbookLayoutHash } from './spreadsheet-import.js';
 import { buildSpreadsheetInvestigationReport } from './spreadsheet-investigation.js';
@@ -10,9 +11,15 @@ import { retainedWorkbookBuffer, SOURCE_EXPIRED_MESSAGE } from './spreadsheet-im
 const prisma = new PrismaClient();
 const { jobId } = workerData;
 const stage = async (name, progress) => prisma.$executeRaw`UPDATE spreadsheet_import_jobs SET status='processing',stage=${name},progress=${progress},updated_at=NOW() WHERE id=${jobId} AND status<>'cancelled'`;
+const heartbeat = setInterval(() => {
+  prisma.$executeRaw`UPDATE spreadsheet_import_jobs SET updated_at=NOW() WHERE id=${jobId} AND status='processing'`.catch(() => {});
+}, 30_000);
+heartbeat.unref();
 try {
+  const claim = await claimQueuedImportJob(prisma, jobId);
+  if (!claim) throw Object.assign(new Error('Import job was already claimed.'), { code: 'IMPORT_NOT_CLAIMED' });
   const [job] = await prisma.$queryRaw`SELECT id, branch_id AS "branchId", created_by_id AS "createdById", source_file_name AS "sourceFileName", source_hash AS "sourceHash", source_data AS "sourceData", source_expires_at AS "sourceExpiresAt", source_purged_at AS "sourcePurgedAt", ai_metadata AS "aiMetadata", status FROM spreadsheet_import_jobs WHERE id=${jobId}`;
-  if (!job || job.status !== 'queued') throw Object.assign(new Error('Import job was cancelled.'), { code: 'IMPORT_CANCELLED' });
+  if (!job || job.status !== 'processing') throw Object.assign(new Error('Import job was cancelled or claimed elsewhere.'), { code: 'IMPORT_CANCELLED' });
   await stage('parsing_excel', 10);
   const branch = await prisma.branch.findUnique({ where: { id: job.branchId, status: 'active' }, select: { id: true, name: true } });
   if (!branch) throw Object.assign(new Error('The target bakery is inactive or unavailable.'), { code: 'IMPORT_BRANCH_INACTIVE' });
@@ -32,10 +39,13 @@ try {
   if (current?.status === 'cancelled') throw Object.assign(new Error('Import job was cancelled.'), { code: 'IMPORT_CANCELLED' });
   await prisma.$executeRaw`UPDATE spreadsheet_import_jobs SET status='review_ready',stage='review_ready',progress=100,source_row_count=${parsed.rows.length},payload=${JSON.stringify({ ...reviewedPlan, rows: reviewedPlan.rows })}::jsonb,distribution=${JSON.stringify(reviewedPlan.distribution)}::jsonb,ai_metadata=${JSON.stringify(ai)}::jsonb,errors=NULL,updated_at=NOW() WHERE id=${jobId} AND status<>'cancelled'`;
 } catch (error) {
-  const safeError = { code: String(error.code || 'IMPORT_PROCESSING_FAILED').slice(0,80), message: String(error.message || 'Spreadsheet analysis failed.').slice(0,500) };
-  const needsMapping=error.code==='SPREADSHEET_MAPPING_REQUIRED';
-  await prisma.$executeRaw`UPDATE spreadsheet_import_jobs SET status=${needsMapping?'mapping_required':'failed'},stage=${needsMapping?'mapping_required':'failed'},progress=100,errors=${JSON.stringify(safeError)}::jsonb,ai_metadata=${JSON.stringify(needsMapping?{status:'manual_mapping_required',result:'not_analyzed',errorCode:safeError.code}:{status:'failed',result:'failed',errorCode:safeError.code})}::jsonb,updated_at=NOW() WHERE id=${jobId} AND status<>'cancelled'`.catch(() => {});
+  if (error.code !== 'IMPORT_NOT_CLAIMED') {
+    const safeError = { code: String(error.code || 'IMPORT_PROCESSING_FAILED').slice(0,80), message: String(error.message || 'Spreadsheet analysis failed.').slice(0,500) };
+    const needsMapping=error.code==='SPREADSHEET_MAPPING_REQUIRED';
+    await prisma.$executeRaw`UPDATE spreadsheet_import_jobs SET status=${needsMapping?'mapping_required':'failed'},stage=${needsMapping?'mapping_required':'failed'},progress=100,errors=${JSON.stringify(safeError)}::jsonb,ai_metadata=${JSON.stringify(needsMapping?{status:'manual_mapping_required',result:'not_analyzed',errorCode:safeError.code}:{status:'failed',result:'failed',errorCode:safeError.code})}::jsonb,updated_at=NOW() WHERE id=${jobId} AND status<>'cancelled'`.catch(() => {});
+  }
 } finally {
+  clearInterval(heartbeat);
   await prisma.$disconnect().catch(() => {});
   parentPort?.postMessage({ jobId, completed: true });
 }

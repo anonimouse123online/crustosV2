@@ -75,7 +75,7 @@ export default function ShiftReports() {
   const isLoading = isImportWorkflowOnly ? false : isImportedView ? importedRecordsQuery.isLoading : summaryQuery.isLoading || listQuery.isLoading;
   const isError = isImportedView ? importedRecordsQuery.isError : summaryQuery.isError || listQuery.isError;
   const error = isImportedView ? importedRecordsQuery.error : summaryQuery.error || listQuery.error;
-  const title = isImportWorkflowOnly ? 'Import Spreadsheet' : isImportedView ? 'Imported Shift Reports' : isReview ? 'Shift Report Review Queue' : isAdmin ? 'Shift Reporting Monitor' : isOwner ? 'Branch Shift Reports' : 'My Shift Reports';
+  const title = isImportWorkflowOnly ? (isFreshImport ? 'Import New Spreadsheet' : 'Import Spreadsheet') : isImportedView ? 'Imported Shift Reports' : isReview ? 'Shift Report Review Queue' : isAdmin ? 'Shift Reporting Monitor' : isOwner ? 'Branch Shift Reports' : 'My Shift Reports';
   const summary = summaryQuery.data;
   const overviewReports = summary?.reporting;
 
@@ -84,7 +84,7 @@ export default function ShiftReports() {
       {isImportView && <Button asChild size="sm" variant="outline"><Link to="/shift-reports"><ClipboardList className="mr-2 h-4 w-4" />Back to Shift Reporting Monitor</Link></Button>}
       {isImportedView && returnReportId && <Button asChild size="sm" variant="outline"><Link to={`/shift-reports/${encodeURIComponent(returnReportId)}`}>Back to Shift Report</Link></Button>}
       {!isImportView && canCreate && <Button asChild size="default" className="min-h-11 px-5 text-sm font-semibold"><Link to="/shift-reports/new"><Plus className="mr-2 h-4 w-4" />New Shift Report</Link></Button>}
-      {!isImportView && (isAdmin || isOwner) && !isReview && <Button asChild size="default" variant="outline" className="min-h-11 px-5 text-sm font-semibold"><Link to="/shift-reports?importMode=1"><FileSpreadsheet className="mr-2 h-4 w-4" />Import Spreadsheet</Link></Button>}
+      {!isImportView && (isAdmin || isOwner) && !isReview && <Button asChild size="default" variant="outline" className="min-h-11 px-5 text-sm font-semibold"><Link to="/shift-reports?importMode=1&newImport=1"><FileSpreadsheet className="mr-2 h-4 w-4" />Import New Spreadsheet</Link></Button>}
       {!isImportView && <Button size="icon" variant="outline" aria-label="Refresh shift reports" onClick={() => { summaryQuery.refetch(); listQuery.refetch(); }} disabled={summaryQuery.isFetching || listQuery.isFetching}><RefreshCw className={`h-4 w-4 ${summaryQuery.isFetching || listQuery.isFetching ? 'animate-spin' : ''}`} /></Button>}
     </>} />
 
