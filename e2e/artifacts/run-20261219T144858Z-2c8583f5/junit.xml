@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="16" time="29.520" timestamp="2026-12-19T22:49:14.056945+08:00" hostname="LAPTOP-JVURUA64"><testcase classname="e2e.test_branches" name="test_admin_switches_branch_and_cashier_cannot_access_other_branch" time="4.145" /><testcase classname="e2e.test_branches" name="test_expired_token_is_rejected" time="0.806" /><testcase classname="e2e.test_branches" name="test_negative_product_price_is_rejected" time="0.842"><failure message="AssertionError: HTTP 201: {'id': 'cmxuj9bek0001vreogq13tn5s', 'name': 'E2E Invalid Price 1797691759', 'sku': 'E2E-INVALID-1797691759', 'category': 'bread', 'productType': 'finished_good', 'sellingPrice': '-0.01', 'costPrice': '0', 'unit': 'pcs', 'imageUrl': None, 'shelfLifeDays': None, 'reorderPoint': '0', 'safetyStock': '0', 'status': 'active', 'barcode': None, 'description': None, 'branchId': 'cmxuj93yd0000vr44zz5gmb8a', 'createdAt': '2026-12-19T14:49:19.868Z', 'updatedAt': '2026-12-19T14:49:1...&#10;[+2 more lines; full report in element text]">page = &lt;Page url='http://127.0.0.1:58220/inventory/products'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuj93yd0000vr44zz5gmb8a', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuj93yj0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuj946z000jvr44vpspi4f6', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x00000287248AA210&gt;
+
+    @pytest.mark.scenario("Security: invalid product selling prices are rejected")
+    def test_negative_product_price_is_rejected(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/inventory/products")
+        name = f"E2E Invalid Price {int(time.time())}"
+        sku = f"E2E-INVALID-{int(time.time())}"
+        diagnostics.step("Send a structurally valid synthetic product request with a negative selling price.")
+        response = api_request(
+            page,
+            "POST",
+            "products",
+            payload={
+                "name": name,
+                "sku": sku,
+                "category": "bread",
+                "productType": "finished_good",
+                "sellingPrice": -0.01,
+                "costPrice": 0,
+                "unit": "pcs",
+                "shelfLifeDays": None,
+                "reorderPoint": 0,
+                "safetyStock": 0,
+                "status": "active",
+                "branchId": fixtures["branchAlpha"]["id"],
+            },
+        )
+        created = response_json(response)
+        if 200 &lt;= response.status &lt; 300 and isinstance(created, dict) and created.get("id"):
+            cleanup = api_request(page, "DELETE", f"products/{created['id']}")
+            assert cleanup.status in (200, 204), f"Synthetic invalid-price product cleanup failed: {cleanup.status}"
+        diagnostics.expected = "Negative selling price receives HTTP 400-499 and is not persisted."
+        diagnostics.actual = f"HTTP {response.status}: {created}"
+&gt;       assert 400 &lt;= response.status &lt; 500, diagnostics.actual
+E       AssertionError: HTTP 201: {'id': 'cmxuj9bek0001vreogq13tn5s', 'name': 'E2E Invalid Price 1797691759', 'sku': 'E2E-INVALID-1797691759', 'category': 'bread', 'productType': 'finished_good', 'sellingPrice': '-0.01', 'costPrice': '0', 'unit': 'pcs', 'imageUrl': None, 'shelfLifeDays': None, 'reorderPoint': '0', 'safetyStock': '0', 'status': 'active', 'barcode': None, 'description': None, 'branchId': 'cmxuj93yd0000vr44zz5gmb8a', 'createdAt': '2026-12-19T14:49:19.868Z', 'updatedAt': '2026-12-19T14:49:19.868Z'}
+E       assert 400 &lt;= 201
+E        +  where 201 = &lt;APIResponse url='http://127.0.0.1:58219/api/products' status=201 status_text='Created'&gt;.status
+
+e2e\test_branches.py:105: AssertionError</failure></testcase><testcase classname="e2e.test_dashboard" name="test_admin_opens_dashboard" time="0.704" /><testcase classname="e2e.test_import" name="test_import_preview_and_approve_drafts" time="2.331" /><testcase classname="e2e.test_import" name="test_incomplete_workbook_shows_validation_warning" time="2.168" /><testcase classname="e2e.test_inventory" name="test_inventory_transactions_update_branch_stock" time="3.113" /><testcase classname="e2e.test_login" name="test_login_opens_dashboard" time="0.769" /><testcase classname="e2e.test_pos" name="test_complete_sale_and_verify_ledger" time="1.052" /><testcase classname="e2e.test_products" name="test_create_product_from_form" time="0.971"><failure message="AssertionError: HTTP 500: {&quot;error&quot;:{&quot;code&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;Internal server error&quot;}}">page = &lt;Page url='http://127.0.0.1:58220/inventory/products'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x0000028724E56350&gt;
+
+    @pytest.mark.scenario("Products: create from the product form")
+    def test_create_product_from_form(page, e2e_accounts, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/inventory/products")
+        diagnostics.step("Create a synthetic bakery product using the visible product form and its default optional fields.")
+        name = f"E2E Test Loaf {uuid.uuid4().hex[:6]}"
+        sku = f"E2E-SKU-{uuid.uuid4().hex[:8]}"
+        page.get_by_role("button", name="Add Product").click()
+        dialog = page.get_by_role("dialog")
+        inputs = dialog.locator("input")
+        inputs.nth(0).fill(name)
+        inputs.nth(1).fill(sku)
+        inputs.nth(3).fill("31.25")
+        with page.expect_response(
+            lambda response: response.request.method == "POST" and response.url.endswith("/api/products"),
+            timeout=15_000,
+        ) as response_info:
+            dialog.get_by_role("button", name="Save").click()
+        response = response_info.value
+        if response.status != 201:
+            diagnostics.expected = "Product form saves a valid product with HTTP 201."
+            diagnostics.actual = f"HTTP {response.status}: {response.text()}"
+&gt;           raise AssertionError(diagnostics.actual)
+E           AssertionError: HTTP 500: {"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}}
+
+e2e\test_products.py:31: AssertionError</failure></testcase><testcase classname="e2e.test_products" name="test_edit_search_and_persist_product_price" time="1.593" /><testcase classname="e2e.test_reports" name="test_shift_report_date_filter_and_sales_totals" time="2.140" /><testcase classname="e2e.test_shifts" name="test_morning_and_night_shift_reports_are_confirmed_and_audited" time="2.762" /><testcase classname="e2e.test_shifts" name="test_negative_shift_quantity_requires_explanation" time="1.202" /><testcase classname="e2e.test_shifts" name="test_owner_self_confirmation_creates_audit_event" time="1.576"><failure message="AssertionError: Saved report selfConfirmed=False; history actions=['draft_created', 'opening_stock_entered', 'draft_updated', 'submitted', 'self_confirmed']; self-confirmation event flag=True">page = &lt;Page url='http://127.0.0.1:58220/shift-reports/cmxuj9r14002pvreos8mi90g9'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuj93yd0000vr44zz5gmb8a', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuj93yj0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuj946z000jvr44vpspi4f6', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x0000028724480D50&gt;
+
+    @pytest.mark.scenario("Shift Reports: branch owner self-confirmation is audited")
+    def test_owner_self_confirmation_creates_audit_event(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["owner"], diagnostics)
+        business_date = manila_business_date(page, days_ago=7)
+        product = fixtures["products"]["pandesal"]
+        report = create_shift_report(
+            page, business_date=business_date, shift="morning", product_id=product["id"], product_name=product["name"],
+            beginning=2, ending=1, cash_sales="10.00", opening_cash="100.00", closing_cash="110.00", diagnostics=diagnostics,
+        )
+        diagnostics.step("Confirm the owner's own submitted report and verify the self-confirmation audit event.")
+        page.goto(f"{BASE_URL}/shift-reports/{report['id']}")
+        page.get_by_role("button", name="Confirm Report").first.click()
+        page.get_by_label("I reviewed the report and the reconciliation information shown above.").check()
+        page.get_by_role("button", name="Confirm Report").last.click()
+        expect(page.get_by_text("self-confirmed", exact=False).first).to_be_visible(timeout=15_000)
+        saved_report = api_get(page, f"shift-reports/{report['id']}")
+        history = api_get(page, f"shift-reports/{report['id']}/history")
+        confirmations = [event for event in history["events"] if event["action"] == "self_confirmed"]
+        actions = [event["action"] for event in history["events"]]
+        diagnostics.check("Self-confirmation audit event exists", True, bool(confirmations))
+        diagnostics.check("Self-confirmation audit flag", True, confirmations[0].get("selfConfirmed"))
+        saved_self_confirmed = saved_report.get("selfConfirmed", saved_report.get("self_confirmed"))
+        if saved_self_confirmed is not True:
+            diagnostics.expected = "Report detail selfConfirmed is true after the reporter self-confirms the report."
+            diagnostics.actual = (
+                f"Saved report selfConfirmed={saved_self_confirmed!r}; history actions={actions!r}; "
+                f"self-confirmation event flag={confirmations[0].get('selfConfirmed')!r}"
+            )
+&gt;           raise AssertionError(diagnostics.actual)
+E           AssertionError: Saved report selfConfirmed=False; history actions=['draft_created', 'opening_stock_entered', 'draft_updated', 'submitted', 'self_confirmed']; self-confirmation event flag=True
+
+e2e\test_shifts.py:123: AssertionError</failure></testcase><testcase classname="e2e.test_shifts" name="test_concurrent_submit_requests_create_one_revision" time="2.938"><failure message="AssertionError: HTTP responses=[(500, '{&quot;error&quot;:{&quot;code&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;Internal server error&quot;}}'), (200, '{&quot;id&quot;:&quot;cmxuj9s0r0036vreofof3h1xv&quot;,&quot;branchId&quot;:&quot;cmxuj93yd0000vr44zz5gmb8a&quot;,&quot;businessDate&quot;:&quot;2026-12-14T00:00:00.000Z&quot;,&quot;shiftType&quot;:&quot;night&quot;,&quot;status&quot;:&quot;submitted&quot;,&quot;idempotencyKey&quot;:&quot;9f38c98a-40c6-47ca-a0e3-617a23f51990&quot;,&quot;reporterId&quot;:&quot;cmxuj94530009vr44a0akxghi&quot;,&quot;importJobId&quot;:null,&quot;reviewerId&quot;:null,&quot;shiftStartedAt&quot;:null,&quot;shiftEndedAt&quot;:null,&quot;cashSales&quot;:&quot;0&quot;,&quot;gcashSales&quot;:&quot;0&quot;,&quot;mayaSales&quot;:&quot;0&quot;,...&#10;[truncated; full report in element text]">page = &lt;Page url='http://127.0.0.1:58220/pos'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuj93yd0000vr44zz5gmb8a', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuj93yj0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuj946z000jvr44vpspi4f6', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x0000028725A68710&gt;
+
+    @pytest.mark.scenario("Shift Reports: concurrent submissions do not create duplicate revisions")
+    def test_concurrent_submit_requests_create_one_revision(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["cashier"], diagnostics)
+        business_date = manila_business_date(page, days_ago=5)
+        idempotency_key = str(uuid.uuid4())
+        created_response = api_request(
+            page,
+            "POST",
+            "shift-reports",
+            payload={"businessDate": business_date, "shiftType": "night", "idempotencyKey": idempotency_key, "branchId": fixtures["branchAlpha"]["id"]},
+        )
+        assert created_response.status == 201, response_json(created_response)
+        report_id = response_json(created_response)["report"]["id"]
+        saved_response = api_request(
+            page,
+            "PUT",
+            f"shift-reports/{report_id}/draft",
+            payload={"version": 1, "cashSales": "0.00", "openingCash": "0.00", "countedClosingCash": "0.00", "productSales": []},
+        )
+        assert saved_response.status == 200, response_json(saved_response)
+    
+        token = page.evaluate("localStorage.getItem('crustos_access_token')")
+    
+        def submit_once():
+            request = urllib.request.Request(
+                f"{API_BASE_URL}/shift-reports/{report_id}/submit",
+                data=b"{}",
+                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=20) as response:
+                    return response.status, response.read().decode("utf-8")
+            except urllib.error.HTTPError as error:
+                return error.code, error.read().decode("utf-8")
+    
+        diagnostics.step("Send two simultaneous submissions for the same draft report.")
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _index: submit_once(), range(2)))
+        statuses = sorted(status for status, _body in results)
+        history = api_get(page, f"shift-reports/{report_id}/history")
+        submitted_events = [event for event in history["events"] if event["action"] == "submitted"]
+        reports = api_get(page, f"shift-reports?businessDate={business_date}")
+        report_count = sum(1 for row in reports if row.get("id") == report_id)
+        if statuses != [200, 409] or len(submitted_events) != 1 or report_count != 1:
+            diagnostics.expected = "Concurrent submission resolves to HTTP 200 and HTTP 409, with one report and one submitted audit event."
+            diagnostics.actual = (
+                f"HTTP responses={[(status, body) for status, body in results]!r}; "
+                f"submitted audit events={len(submitted_events)}; saved report count={report_count}"
+            )
+&gt;           raise AssertionError(diagnostics.actual)
+E           AssertionError: HTTP responses=[(500, '{"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}}'), (200, '{"id":"cmxuj9s0r0036vreofof3h1xv","branchId":"cmxuj93yd0000vr44zz5gmb8a","businessDate":"2026-12-14T00:00:00.000Z","shiftType":"night","status":"submitted","idempotencyKey":"9f38c98a-40c6-47ca-a0e3-617a23f51990","reporterId":"cmxuj94530009vr44a0akxghi","importJobId":null,"reviewerId":null,"shiftStartedAt":null,"shiftEndedAt":null,"cashSales":"0","gcashSales":"0","mayaSales":"0","cardSales":"0","bankTransferSales":"0","otherNonCashSales":"0","refunds":"0","discounts":"0","cashRefundsPaid":"0","reportedSalesTotal":"0","openingCash":"0","countedClosingCash":"0","expectedClosingCash":"0","cashVariance":"0","cashierExplanation":null,"notes":null,"revision":1,"version":3,"submittedAt":"2026-12-19T14:49:41.466Z","approvedAt":null,"correctionRequestedAt":null,"rejectedAt":null,"createdAt":"2026-12-19T14:49:41.403Z","updatedAt":"2026-12-19T14:49:41.478Z","branch":{"id":"cmxuj93yd0000vr44zz5gmb8a","name":"E2E Alpha Bakery","code":"E2E-A-2C8583F5","status":"active"},"reporter":{"id":"cmxuj94530009vr44a0akxghi","fullName":"Synthetic cashier account","username":"e2e_cashier","role":"cashier"},"reviewer":null,"importJob":null,"expenses":[],"cashMovements":[],"salesAdjustments":[],"productSales":[],"salesImage":null,"confirmedBy":null,"confirmedAt":null,"selfConfirmed":false,"confirmationWarnings":[],"totalExpenses":"0.00","drawerCashExpenses":"0.00","varianceKind":"balanced","totalQuantitySold":0,"grossProductSales":"0.00","totalRecordedPayments":"0.00","salesReconciliationDifference":"0.00"}')]; submitted audit events=1; saved report count=1
+
+e2e\test_shifts.py:177: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,858 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  active
+  inactive
+  pending
+}
+
+enum UserRole {
+  admin
+  manager
+  owner
+  cashier
+  production_staff
+}
+
+enum ItemType {
+  product
+  ingredient
+}
+
+enum InventoryTxnType {
+  sale
+  production_in
+  production_out
+  purchase_receipt
+  adjustment
+  adjustment_out
+  transfer_in
+  transfer_out
+  waste
+  opening
+}
+
+enum DiscountType {
+  none
+  senior
+  pwd
+  promotional
+  loyalty
+}
+
+enum PaymentMethod {
+  cash
+  gcash
+  maya
+  card
+  bank_transfer
+  store_credit
+}
+
+enum SaleStatus {
+  completed
+  voided
+  refunded
+}
+
+enum ProductionStatus {
+  draft
+  scheduled
+  in_progress
+  completed
+  cancelled
+}
+
+enum PurchaseStatus {
+  draft
+  submitted
+  confirmed
+  partially_received
+  received
+  cancelled
+}
+
+enum ForecastMethod {
+  moving_average
+  exponential_smoothing
+  ai_model
+}
+
+enum ShiftType {
+  morning
+  night
+}
+
+enum ShiftReportStatus {
+  draft
+  submitted
+  under_review
+  correction_requested
+  rejected
+  approved
+}
+
+enum ShiftExpensePaymentMethod {
+  cash
+  gcash
+  maya
+  card
+  bank_transfer
+  other
+}
+
+enum ShiftExpensePaymentSource {
+  shift_cash_drawer
+  branch_bank_account
+  gcash_wallet
+  personal_funds
+  other
+}
+
+enum ShiftExpenseCategory {
+  transportation
+  utilities
+  supplies
+  emergency_purchases
+  repairs_maintenance
+  miscellaneous
+}
+
+enum ShiftCashMovementType {
+  other_inflow
+  withdrawal_before_count
+  deposit_before_count
+  transfer_in
+  transfer_out
+}
+
+enum ShiftSalesAdjustmentDirection {
+  addition
+  deduction
+}
+
+model Branch {
+  id                      String                   @id @default(cuid())
+  name                    String
+  code                    String                   @unique
+  address                 String?
+  contactNumber           String?                  @map("contact_number")
+  managerName             String?                  @map("manager_name")
+  isCommissary            Boolean                  @default(false) @map("is_commissary")
+  status                  Status                   @default(active)
+  staff                   StaffUser[]              @relation("StaffBranch")
+  ownerId                 String?                  @unique @map("owner_id")
+  owner                   StaffUser?               @relation("BranchOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  createdById             String?                  @map("created_by_id")
+  createdBy               StaffUser?               @relation("BranchCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  ingredients             Ingredient[]
+  inventoryBalances       BranchInventoryBalance[]
+  products                Product[]
+  sales                   SaleTransaction[]
+  inventoryTransactions   InventoryTransaction[]
+  inventoryChecks         InventoryCheck[]
+  inventoryBreakdowns     InventoryBreakdown[]
+  productionOrders        ProductionOrder[]
+  purchaseOrders          PurchaseOrder[]
+  forecasts               Forecast[]
+  shiftReportingStartDate DateTime?                @map("shift_reporting_start_date") @db.Date
+  morningShiftEnabled     Boolean                  @default(true) @map("morning_shift_enabled")
+  nightShiftEnabled       Boolean                  @default(true) @map("night_shift_enabled")
+  shiftReports            ShiftReport[]
+  spreadsheetImports      SpreadsheetImportJob[]
+  spreadsheetImportMappings SpreadsheetImportMapping[]
+  createdAt               DateTime                 @default(now()) @map("created_at")
+  updatedAt               DateTime                 @updatedAt @map("updated_at")
+
+  @@index([createdById])
+  @@map("branches")
+}
+
+model StaffUser {
+  id                            String                   @id @default(cuid())
+  fullName                      String                   @map("full_name")
+  username                      String                   @unique
+  passwordHash                  String                   @map("password_hash")
+  email                         String?
+  role                          UserRole                 @default(cashier)
+  branchId                      String?                  @map("branch_id")
+  branch                        Branch?                  @relation("StaffBranch", fields: [branchId], references: [id], onDelete: Restrict)
+  ownedBranch                   Branch?                  @relation("BranchOwner")
+  createdBranches               Branch[]                 @relation("BranchCreator")
+  activationTokens              AccountActivationToken[]
+  auditEvents                   AccountAuditEvent[]      @relation("AccountAuditActor")
+  reconciledInventoryBalances   BranchInventoryBalance[] @relation("InventoryReconciler")
+  authoredInventoryTransactions InventoryTransaction[]   @relation("InventoryTransactionActor")
+  status                        Status                   @default(active)
+  notes                         String?
+  sales                         SaleTransaction[]
+  shiftReports                  ShiftReport[]            @relation("ShiftReporter")
+  uploadedShiftReportImages     ShiftReportImage[]
+  reviewedShiftReports          ShiftReport[]            @relation("ShiftReviewer")
+  shiftReportRevisions          ShiftReportRevision[]    @relation("ShiftRevisionAuthor")
+  shiftReportEvents             ShiftReportEvent[]       @relation("ShiftEventActor")
+  spreadsheetImports            SpreadsheetImportJob[]
+  approvedSpreadsheetMappings   SpreadsheetImportMapping[] @relation("SpreadsheetImportMappingApprover")
+  createdAt                     DateTime                 @default(now()) @map("created_at")
+  updatedAt                     DateTime                 @updatedAt @map("updated_at")
+
+  @@map("staff_users")
+}
+
+model Product {
+  id                    String                 @id @default(cuid())
+  name                  String
+  sku                   String?                @unique
+  category              String?
+  productType           String?                @map("product_type")
+  sellingPrice          Decimal                @map("selling_price") @db.Decimal(12, 2)
+  costPrice             Decimal?               @map("cost_price") @db.Decimal(12, 2)
+  unit                  String
+  imageUrl              String?                @map("image_url")
+  shelfLifeDays         Int?                   @map("shelf_life_days")
+  reorderPoint          Decimal?               @map("reorder_point") @db.Decimal(14, 4)
+  safetyStock           Decimal?               @map("safety_stock") @db.Decimal(14, 4)
+  status                Status                 @default(active)
+  barcode               String?                @unique
+  description           String?
+  branchId              String?                @map("branch_id")
+  branch                Branch?                @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  recipes               Recipe[]
+  sales                 SaleItem[]
+  shiftReportSales      ShiftReportProductSale[]
+  inventoryTransactions InventoryTransaction[] @relation("ProductInventory")
+  breakdowns            InventoryBreakdown[]
+  productionOrders      ProductionOrder[]
+  forecasts             Forecast[]
+  createdAt             DateTime               @default(now()) @map("created_at")
+  updatedAt             DateTime               @updatedAt @map("updated_at")
+
+  @@index([status, category])
+  @@map("products")
+}
+
+model Ingredient {
+  id                    String                   @id @default(cuid())
+  name                  String
+  sku                   String?                  @unique
+  category              String?
+  unit                  String
+  costPerUnit           Decimal                  @default(0) @map("cost_per_unit") @db.Decimal(12, 4)
+  currentStock          Decimal                  @default(0) @map("current_stock") @db.Decimal(14, 4)
+  reorderPoint          Decimal?                 @map("reorder_point") @db.Decimal(14, 4)
+  safetyStock           Decimal?                 @map("safety_stock") @db.Decimal(14, 4)
+  maxStock              Decimal?                 @map("max_stock") @db.Decimal(14, 4)
+  minOrderQty           Decimal?                 @map("min_order_qty") @db.Decimal(14, 4)
+  leadTimeDays          Int?                     @map("lead_time_days")
+  preferredSupplierId   String?                  @map("preferred_supplier_id")
+  preferredSupplier     Supplier?                @relation(fields: [preferredSupplierId], references: [id], onDelete: SetNull)
+  branchId              String?                  @map("branch_id")
+  branch                Branch?                  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  status                Status                   @default(active)
+  recipeLines           RecipeIngredient[]
+  purchaseLines         PurchaseOrderItem[]
+  inventoryTransactions InventoryTransaction[]   @relation("IngredientInventory")
+  branchBalances        BranchInventoryBalance[]
+  inventoryChecks       InventoryCheck[]
+  createdAt             DateTime                 @default(now()) @map("created_at")
+  updatedAt             DateTime                 @updatedAt @map("updated_at")
+
+  @@index([status, category])
+  @@map("ingredients")
+}
+
+model BranchInventoryBalance {
+  id             String     @id @default(cuid())
+  branchId       String     @map("branch_id")
+  branch         Branch     @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  ingredientId   String     @map("ingredient_id")
+  ingredient     Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  quantity       Decimal    @default(0) @db.Decimal(14, 4)
+  reorderPoint   Decimal    @default(0) @map("reorder_point") @db.Decimal(14, 4)
+  safetyStock    Decimal?   @map("safety_stock") @db.Decimal(14, 4)
+  isReconciled   Boolean    @default(false) @map("is_reconciled")
+  reconciledAt   DateTime?  @map("reconciled_at")
+  reconciledById String?    @map("reconciled_by_id")
+  reconciledBy   StaffUser? @relation("InventoryReconciler", fields: [reconciledById], references: [id], onDelete: SetNull)
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  @@unique([branchId, ingredientId])
+  @@index([branchId, isReconciled, updatedAt])
+  @@index([reconciledById])
+  @@map("branch_inventory_balances")
+}
+
+model AccountActivationToken {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  user       StaffUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique @map("token_hash")
+  purpose    String    @default("activation")
+  expiresAt  DateTime  @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, expiresAt])
+  @@map("account_activation_tokens")
+}
+
+model AccountAuditEvent {
+  id           String     @id @default(cuid())
+  actorId      String?    @map("actor_id")
+  actor        StaffUser? @relation("AccountAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  targetUserId String?    @map("target_user_id")
+  branchId     String?    @map("branch_id")
+  action       String
+  details      Json?
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@index([targetUserId, createdAt])
+  @@index([branchId, createdAt])
+  @@map("account_audit_events")
+}
+
+model Supplier {
+  id             String          @id @default(cuid())
+  name           String
+  code           String?         @unique
+  contactPerson  String?         @map("contact_person")
+  email          String?
+  phone          String?
+  address        String?
+  paymentTerms   String?         @map("payment_terms")
+  rating         Decimal?        @db.Decimal(3, 2)
+  status         Status          @default(active)
+  notes          String?
+  ingredients    Ingredient[]
+  purchaseOrders PurchaseOrder[]
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@map("suppliers")
+}
+
+model Recipe {
+  id               String             @id @default(cuid())
+  productId        String             @map("product_id")
+  product          Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  version          String             @default("1.0")
+  batchSize        Decimal            @map("batch_size") @db.Decimal(14, 4)
+  batchUnit        String?            @map("batch_unit")
+  minimumBatchQty  Decimal            @default(1) @map("minimum_batch_qty") @db.Decimal(14, 4)
+  yieldPercentage  Decimal            @default(100) @map("yield_percentage") @db.Decimal(7, 3)
+  instructions     String?
+  isActive         Boolean            @default(true) @map("is_active")
+  ingredients      RecipeIngredient[]
+  productionOrders ProductionOrder[]
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+
+  @@index([productId, isActive])
+  @@map("recipes")
+}
+
+model RecipeIngredient {
+  id           String     @id @default(cuid())
+  recipeId     String     @map("recipe_id")
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredientId String     @map("ingredient_id")
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  quantity     Decimal    @db.Decimal(14, 4)
+  unit         String
+  isOptional   Boolean    @default(false) @map("is_optional")
+
+  @@unique([recipeId, ingredientId])
+  @@map("recipe_ingredients")
+}
+
+model InventoryTransaction {
+  id               String           @id @default(cuid())
+  idempotencyKey   String?          @unique @map("idempotency_key")
+  branchId         String?          @map("branch_id")
+  branch           Branch?          @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  itemType         ItemType         @map("item_type")
+  productId        String?          @map("product_id")
+  product          Product?         @relation("ProductInventory", fields: [productId], references: [id], onDelete: Restrict)
+  ingredientId     String?          @map("ingredient_id")
+  ingredient       Ingredient?      @relation("IngredientInventory", fields: [ingredientId], references: [id], onDelete: Restrict)
+  createdById      String?          @map("created_by_id")
+  createdBy        StaffUser?       @relation("InventoryTransactionActor", fields: [createdById], references: [id], onDelete: SetNull)
+  itemNameSnapshot String           @map("item_name")
+  transactionType  InventoryTxnType @map("transaction_type")
+  quantity         Decimal          @db.Decimal(14, 4)
+  unit             String?
+  unitCost         Decimal?         @map("unit_cost") @db.Decimal(12, 4)
+  referenceId      String?          @map("reference_id")
+  referenceType    String?          @map("reference_type")
+  notes            String?
+  transactionDate  DateTime         @default(now()) @map("transaction_date")
+  lotNumber        String?          @map("lot_number")
+  expiryDate       DateTime?        @map("expiry_date")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  @@index([branchId, transactionDate])
+  @@index([createdById, createdAt])
+  @@index([referenceType, referenceId])
+  @@map("inventory_transactions")
+}
+
+model InventoryCheck {
+  id               String      @id @default(cuid())
+  idempotencyKey   String?     @unique @map("idempotency_key")
+  branchId         String?     @map("branch_id")
+  branch           Branch?     @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  checkDate        DateTime    @map("check_date")
+  businessDate     DateTime    @map("business_date")
+  itemType         ItemType    @map("item_type")
+  itemId           String      @map("item_id")
+  ingredient       Ingredient? @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  itemNameSnapshot String      @map("item_name")
+  unit             String?
+  beginningQty     Decimal     @map("beginning_qty") @db.Decimal(14, 4)
+  endingQty        Decimal     @map("ending_qty") @db.Decimal(14, 4)
+  variance         Decimal     @db.Decimal(14, 4)
+  recordedBy       String?     @map("recorded_by")
+  notes            String?
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  @@unique([branchId, itemType, itemId, businessDate])
+  @@index([branchId, checkDate])
+  @@map("inventory_checks")
+}
+
+model InventoryBreakdown {
+  id            String   @id @default(cuid())
+  branchId      String?  @map("branch_id")
+  branch        Branch?  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  breakdownDate DateTime @map("breakdown_date")
+  shift         String   @default("AM")
+  productId     String   @map("product_id")
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  kg            Decimal  @default(0) @db.Decimal(14, 4)
+  beginningQty  Decimal  @default(0) @map("beg_qty") @db.Decimal(14, 4)
+  producedQty   Decimal  @default(0) @map("produced_qty") @db.Decimal(14, 4)
+  pullOutQty    Decimal  @default(0) @map("pull_out_qty") @db.Decimal(14, 4)
+  balanceQty    Decimal  @default(0) @map("balance_qty") @db.Decimal(14, 4)
+  unitPrice     Decimal  @default(0) @map("unit_price") @db.Decimal(12, 2)
+  totalQty      Decimal  @default(0) @map("total_qty") @db.Decimal(14, 4)
+  totalAmount   Decimal  @default(0) @map("total_amount") @db.Decimal(12, 2)
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@unique([branchId, breakdownDate, shift, productId])
+  @@map("inventory_breakdowns")
+}
+
+model ProductionOrder {
+  id              String                      @id @default(cuid())
+  orderNumber     String?                     @unique @map("order_number")
+  branchId        String?                     @map("branch_id")
+  branch          Branch?                     @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  productId       String                      @map("product_id")
+  product         Product                     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  recipeId        String?                     @map("recipe_id")
+  recipe          Recipe?                     @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  plannedQuantity Decimal                     @map("planned_quantity") @db.Decimal(14, 4)
+  actualQuantity  Decimal?                    @map("actual_quantity") @db.Decimal(14, 4)
+  unit            String?
+  plannedDate     DateTime                    @map("planned_date")
+  status          ProductionStatus            @default(draft)
+  operatorId      String?                     @map("operator_id")
+  operatorName    String?                     @map("operator_name")
+  wasteQuantity   Decimal?                    @map("waste_quantity") @db.Decimal(14, 4)
+  notes           String?
+  aiSuggested     Boolean                     @default(false) @map("ai_suggested")
+  ingredientsUsed ProductionOrderIngredient[]
+  createdAt       DateTime                    @default(now()) @map("created_at")
+  updatedAt       DateTime                    @updatedAt @map("updated_at")
+
+  @@index([branchId, status, plannedDate])
+  @@map("production_orders")
+}
+
+model ProductionOrderIngredient {
+  id                     String          @id @default(cuid())
+  productionOrderId      String          @map("production_order_id")
+  productionOrder        ProductionOrder @relation(fields: [productionOrderId], references: [id], onDelete: Cascade)
+  ingredientId           String          @map("ingredient_id")
+  ingredientNameSnapshot String          @map("ingredient_name")
+  plannedQuantity        Decimal         @map("planned_quantity") @db.Decimal(14, 4)
+  actualQuantity         Decimal?        @map("actual_quantity") @db.Decimal(14, 4)
+  unit                   String
+
+  @@map("production_order_ingredients")
+}
+
+model PurchaseOrder {
+  id               String              @id @default(cuid())
+  poNumber         String?             @unique @map("po_number")
+  supplierId       String              @map("supplier_id")
+  supplier         Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  branchId         String?             @map("branch_id")
+  branch           Branch?             @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  orderDate        DateTime            @map("order_date")
+  expectedDelivery DateTime?           @map("expected_delivery")
+  status           PurchaseStatus      @default(draft)
+  items            PurchaseOrderItem[]
+  subtotal         Decimal             @default(0) @db.Decimal(12, 2)
+  taxAmount        Decimal             @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount      Decimal             @default(0) @map("total_amount") @db.Decimal(12, 2)
+  notes            String?
+  aiSuggested      Boolean             @default(false) @map("ai_suggested")
+  receivedAt       DateTime?           @map("received_at")
+  createdAt        DateTime            @default(now()) @map("created_at")
+  updatedAt        DateTime            @updatedAt @map("updated_at")
+
+  @@index([branchId, status, orderDate])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id                     String        @id @default(cuid())
+  purchaseOrderId        String        @map("purchase_order_id")
+  purchaseOrder          PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  ingredientId           String        @map("ingredient_id")
+  ingredient             Ingredient    @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  ingredientNameSnapshot String        @map("ingredient_name")
+  quantity               Decimal       @db.Decimal(14, 4)
+  unit                   String
+  unitPrice              Decimal       @map("unit_price") @db.Decimal(12, 4)
+  totalPrice             Decimal       @map("total_price") @db.Decimal(12, 2)
+  receivedQuantity       Decimal       @default(0) @map("received_quantity") @db.Decimal(14, 4)
+
+  @@map("purchase_order_items")
+}
+
+model SaleTransaction {
+  id                  String        @id @default(cuid())
+  idempotencyKey      String?       @unique @map("idempotency_key")
+  branchId            String        @map("branch_id")
+  branch              Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  transactionNumber   String        @unique @map("transaction_number")
+  cashierId           String?       @map("cashier_id")
+  cashier             StaffUser?    @relation(fields: [cashierId], references: [id], onDelete: SetNull)
+  cashierName         String?       @map("cashier_name")
+  customerId          String?       @map("customer_id")
+  customerName        String?       @map("customer_name")
+  transactionDate     DateTime      @map("transaction_date")
+  transactionTime     String?       @map("transaction_time")
+  items               SaleItem[]
+  subtotal            Decimal       @db.Decimal(12, 2)
+  discountAmount      Decimal       @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  discountType        DiscountType  @default(none) @map("discount_type")
+  taxAmount           Decimal       @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount         Decimal       @map("total_amount") @db.Decimal(12, 2)
+  paymentMethod       PaymentMethod @map("payment_method")
+  amountTendered      Decimal?      @map("amount_tendered") @db.Decimal(12, 2)
+  changeAmount        Decimal?      @map("change_amount") @db.Decimal(12, 2)
+  status              SaleStatus    @default(completed)
+  voidReason          String?       @map("void_reason")
+  loyaltyPointsEarned Int           @default(0) @map("loyalty_points_earned")
+  loyaltyPointsUsed   Int           @default(0) @map("loyalty_points_used")
+  createdAt           DateTime      @default(now()) @map("created_at")
+
+  @@index([branchId, transactionDate])
+  @@map("sale_transactions")
+}
+
+model SaleItem {
+  id                  String          @id @default(cuid())
+  saleTransactionId   String          @map("sale_transaction_id")
+  saleTransaction     SaleTransaction @relation(fields: [saleTransactionId], references: [id], onDelete: Restrict)
+  productId           String          @map("product_id")
+  product             Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productNameSnapshot String          @map("product_name")
+  quantity            Decimal         @db.Decimal(14, 4)
+  unitPrice           Decimal         @map("unit_price") @db.Decimal(12, 2)
+  discountAmount      Decimal         @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  subtotal            Decimal         @db.Decimal(12, 2)
+
+  @@map("sale_items")
+}
+
+model ShiftReport {
+  id                    String                 @id @default(cuid())
+  branchId              String                 @map("branch_id")
+  branch                Branch                 @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  businessDate          DateTime               @map("business_date") @db.Date
+  shiftType             ShiftType              @map("shift_type")
+  status                ShiftReportStatus      @default(draft)
+  idempotencyKey        String                 @unique @map("idempotency_key")
+  requestHash           String                 @map("request_hash")
+  reporterId            String                 @map("reporter_id")
+  reporter              StaffUser              @relation("ShiftReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  importJobId           String?                @map("import_job_id")
+  importJob             SpreadsheetImportJob?  @relation(fields: [importJobId], references: [id], onDelete: Restrict)
+  reviewerId            String?                @map("reviewer_id")
+  reviewer              StaffUser?             @relation("ShiftReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  shiftStartedAt        DateTime?              @map("shift_started_at")
+  shiftEndedAt          DateTime?              @map("shift_ended_at")
+  cashSales             Decimal                @default(0) @map("cash_sales") @db.Decimal(14, 2)
+  gcashSales            Decimal                @default(0) @map("gcash_sales") @db.Decimal(14, 2)
+  mayaSales             Decimal                @default(0) @map("maya_sales") @db.Decimal(14, 2)
+  cardSales             Decimal                @default(0) @map("card_sales") @db.Decimal(14, 2)
+  bankTransferSales     Decimal                @default(0) @map("bank_transfer_sales") @db.Decimal(14, 2)
+  otherNonCashSales     Decimal                @default(0) @map("other_non_cash_sales") @db.Decimal(14, 2)
+  refunds               Decimal                @default(0) @db.Decimal(14, 2)
+  discounts             Decimal                @default(0) @db.Decimal(14, 2)
+  cashRefundsPaid       Decimal                @default(0) @map("cash_refunds_paid") @db.Decimal(14, 2)
+  reportedSalesTotal    Decimal                @default(0) @map("reported_sales_total") @db.Decimal(14, 2)
+  openingCash           Decimal                @default(0) @map("opening_cash") @db.Decimal(14, 2)
+  countedClosingCash    Decimal?               @map("counted_closing_cash") @db.Decimal(14, 2)
+  expectedClosingCash   Decimal?               @map("expected_closing_cash") @db.Decimal(14, 2)
+  cashVariance          Decimal?               @map("cash_variance") @db.Decimal(14, 2)
+  cashierExplanation    String?                @map("cashier_explanation")
+  notes                 String?
+  revision              Int                    @default(0)
+  version               Int                    @default(1)
+  submittedAt           DateTime?              @map("submitted_at")
+  approvedAt            DateTime?              @map("approved_at")
+  correctionRequestedAt DateTime?              @map("correction_requested_at")
+  rejectedAt            DateTime?              @map("rejected_at")
+  createdAt             DateTime               @default(now()) @map("created_at")
+  updatedAt             DateTime               @updatedAt @map("updated_at")
+  expenses              ShiftExpense[]
+  cashMovements         ShiftCashMovement[]
+  salesAdjustments      ShiftSalesAdjustment[]
+  productSales          ShiftReportProductSale[]
+  salesImage            ShiftReportImage?
+  revisions             ShiftReportRevision[]
+  events                ShiftReportEvent[]
+
+  @@unique([branchId, businessDate, shiftType])
+  @@index([branchId, businessDate, status])
+  @@index([reporterId, businessDate])
+  @@index([status, submittedAt])
+  @@index([importJobId])
+  @@map("shift_reports")
+}
+
+model ShiftExpense {
+  id            String                    @id @default(cuid())
+  reportId      String                    @map("report_id")
+  report        ShiftReport               @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  category      ShiftExpenseCategory
+  description   String
+  amount        Decimal                   @db.Decimal(14, 2)
+  paymentMethod ShiftExpensePaymentMethod @map("payment_method")
+  paymentSource ShiftExpensePaymentSource @map("payment_source")
+  notes         String?
+  createdAt     DateTime                  @default(now()) @map("created_at")
+  updatedAt     DateTime                  @updatedAt @map("updated_at")
+
+  @@index([reportId, category])
+  @@map("shift_expenses")
+}
+
+model ShiftCashMovement {
+  id           String                @id @default(cuid())
+  reportId     String                @map("report_id")
+  report       ShiftReport           @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  movementType ShiftCashMovementType @map("movement_type")
+  amount       Decimal               @db.Decimal(14, 2)
+  description  String
+  createdAt    DateTime              @default(now()) @map("created_at")
+
+  @@index([reportId, movementType])
+  @@map("shift_cash_movements")
+}
+
+model ShiftSalesAdjustment {
+  id          String                        @id @default(cuid())
+  reportId    String                        @map("report_id")
+  report      ShiftReport                   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  direction   ShiftSalesAdjustmentDirection
+  description String
+  amount      Decimal                       @db.Decimal(14, 2)
+  createdAt   DateTime                      @default(now()) @map("created_at")
+
+  @@index([reportId, direction])
+  @@map("shift_sales_adjustments")
+}
+
+model ShiftReportProductSale {
+  id                 String      @id @default(cuid())
+  reportId           String      @map("report_id")
+  report             ShiftReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  productId          String      @map("product_id")
+  product            Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productNameSnapshot String     @map("product_name_snapshot")
+  kg                 Decimal?    @db.Decimal(10, 3)
+  beginningQty       Int         @default(0) @map("beginning_qty")
+  producedQty        Int         @default(0) @map("produced_qty")
+  pullOutQty         Int         @default(0) @map("pull_out_qty")
+  deliveryOutQty     Int         @default(0) @map("delivery_out_qty")
+  returnsInQty       Int         @default(0) @map("returns_in_qty")
+  endingBalance      Int         @default(0) @map("ending_balance")
+  inventoryCounted   Boolean     @default(false) @map("inventory_counted")
+  openingStockSource String      @default("manual") @map("opening_stock_source")
+  openingStockExplanation String? @map("opening_stock_explanation")
+  discrepancyExplanation String? @map("discrepancy_explanation")
+  sourceRemarks       String?  @map("source_remarks") @db.VarChar(1000)
+  quantitySold       Int         @map("quantity_sold")
+  unitPrice          Decimal     @map("unit_price") @db.Decimal(12, 2)
+  lineTotal          Decimal     @map("line_total") @db.Decimal(14, 2)
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+
+  @@unique([reportId, productId])
+  @@index([productId])
+  @@map("shift_report_product_sales")
+}
+
+model ShiftReportImage {
+  id           String      @id @default(cuid())
+  reportId     String      @unique @map("report_id")
+  report       ShiftReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  uploadedById String      @map("uploaded_by_id")
+  uploadedBy   StaffUser   @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  fileName     String      @map("file_name") @db.VarChar(180)
+  mimeType     String      @map("mime_type") @db.VarChar(40)
+  data         Bytes       @db.ByteA
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@map("shift_report_images")
+}
+
+model ShiftReportRevision {
+  id           String      @id @default(cuid())
+  reportId     String      @map("report_id")
+  report       ShiftReport @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  revision     Int
+  authorId     String      @map("author_id")
+  author       StaffUser   @relation("ShiftRevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  snapshotKind String      @default("submitted") @map("snapshot_kind")
+  snapshot     Json
+  submittedAt  DateTime    @default(now()) @map("submitted_at")
+
+  @@unique([reportId, revision, snapshotKind])
+  @@index([reportId, submittedAt])
+  @@map("shift_report_revisions")
+}
+
+model ShiftReportEvent {
+  id         String             @id @default(cuid())
+  reportId   String             @map("report_id")
+  report     ShiftReport        @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  actorId    String             @map("actor_id")
+  actor      StaffUser          @relation("ShiftEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  fromStatus ShiftReportStatus? @map("from_status")
+  toStatus   ShiftReportStatus  @map("to_status")
+  action     String
+  note       String?
+  revision   Int                @default(0)
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  @@index([reportId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("shift_report_events")
+}
+
+model SpreadsheetImportJob {
+  id             String   @id @default(cuid())
+  branchId       String   @map("branch_id")
+  branch         Branch   @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  createdById    String   @map("created_by_id")
+  createdBy      StaffUser @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  sourceFileName String   @map("source_file_name") @db.VarChar(240)
+  sourceHash     String   @map("source_hash") @db.Char(64)
+  sourceData     Bytes?   @map("source_data") @db.ByteA
+  sourceExpiresAt DateTime @map("source_expires_at")
+  sourcePurgedAt DateTime? @map("source_purged_at")
+  status         String   @default("queued") @db.VarChar(32)
+  stage          String   @default("uploading") @db.VarChar(32)
+  progress       Int      @default(0)
+  sourceRowCount Int      @default(0) @map("source_row_count")
+  payload        Json?
+  distribution   Json?
+  aiMetadata     Json?    @map("ai_metadata")
+  errors         Json?
+  confirmedAt    DateTime? @map("confirmed_at")
+  cancelledAt    DateTime? @map("cancelled_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  shiftReports   ShiftReport[]
+
+  @@index([branchId, sourceHash, createdAt])
+  @@index([branchId, status, createdAt])
+  @@index([sourceExpiresAt, status])
+  @@index([createdById, createdAt])
+  @@map("spreadsheet_import_jobs")
+}
+
+model SpreadsheetImportMapping {
+  id           String   @id @default(cuid())
+  branchId     String   @map("branch_id")
+  branch       Branch   @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  layoutHash   String   @map("layout_hash") @db.Char(64)
+  version      Int
+  templates    Json
+  model        String?
+  approvedById String   @map("approved_by_id")
+  approvedBy   StaffUser @relation("SpreadsheetImportMappingApprover", fields: [approvedById], references: [id], onDelete: Restrict)
+  approvedAt   DateTime @default(now()) @map("approved_at")
+  expiresAt    DateTime? @map("expires_at")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([branchId, layoutHash, version])
+  @@index([branchId, layoutHash, active, expiresAt])
+  @@index([approvedById, approvedAt])
+  @@map("spreadsheet_import_mappings")
+}
+
+model AppSetting {
+  id                  String   @id @default(cuid())
+  companyName         String   @default("Panaderia") @map("company_name")
+  address             String?
+  contactNumber       String?  @map("contact_number")
+  email               String?
+  tin                 String?
+  currency            String   @default("PHP")
+  currencySymbol      String   @default("₱") @map("currency_symbol")
+  taxRate             Decimal  @default(12) @map("tax_rate") @db.Decimal(7, 3)
+  receiptFooter       String?  @map("receipt_footer")
+  defaultBranchId     String?  @map("default_branch_id")
+  defaultBranchName   String?  @map("default_branch_name")
+  lowStockThreshold   Decimal  @default(10) @map("low_stock_threshold") @db.Decimal(14, 4)
+  defaultReorderPoint Decimal  @default(20) @map("default_reorder_point") @db.Decimal(14, 4)
+  defaultSafetyStock  Decimal  @default(5) @map("default_safety_stock") @db.Decimal(14, 4)
+  lowStockAlerts      Boolean  @default(true) @map("low_stock_alerts")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@map("app_settings")
+}
+
+model Forecast {
+  id              String         @id @default(cuid())
+  productId       String         @map("product_id")
+  product         Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  branchId        String?        @map("branch_id")
+  branch          Branch?        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  forecastDate    DateTime       @map("forecast_date")
+  forecastQty     Decimal        @map("forecast_qty") @db.Decimal(14, 4)
+  confidenceLevel Decimal?       @map("confidence_level") @db.Decimal(7, 3)
+  method          ForecastMethod
+  actualQty       Decimal?       @map("actual_qty") @db.Decimal(14, 4)
+  mape            Decimal?       @db.Decimal(9, 4)
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  @@index([branchId, forecastDate])
+  @@map("forecasts")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  role      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}

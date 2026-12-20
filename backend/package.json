@@ -1,0 +1,40 @@
+{
+  "name": "crustos-v2-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test --test-isolation=none",
+    "db:generate": "prisma generate",
+    "db:migrate": "node src/scripts/ensure-local-db.js && prisma migrate dev",
+    "db:deploy": "node src/scripts/ensure-local-db.js && prisma migrate deploy",
+    "db:setup-admin": "node src/scripts/ensure-local-db.js && node src/scripts/setup-admin.js",
+    "db:seed-demo": "node src/scripts/ensure-local-db.js && node prisma/seed-demo.js",
+    "db:remove-demo": "node src/scripts/ensure-local-db.js && node prisma/remove-demo.js",
+    "bench:spreadsheet": "node src/scripts/benchmark-spreadsheet-import.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.8.2",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pino": "^9.7.0",
+    "pino-http": "^10.4.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "^6.8.2"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true
+  }
+}

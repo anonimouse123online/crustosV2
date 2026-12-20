@@ -1,16 +1,17 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Search, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone, Receipt, RotateCcw } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
+import { useAuth } from '@/lib/AuthContext';
+import { useSettings } from '@/hooks/useSettings';
 
 const DISCOUNT_TYPES = [
   { value: 'none', label: 'No Discount' },
@@ -37,16 +38,22 @@ export default function POS() {
   const [amountTendered, setAmountTendered] = useState('');
   const [showReceipt, setShowReceipt] = useState(false);
   const [lastTransaction, setLastTransaction] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const checkoutRef = useRef(null);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const operationalBranchId = user?.operational_branch_id || '';
+  const { settings } = useSettings();
 
   const { data: products = [] } = useQuery({
     queryKey: ['products_pos'],
-    queryFn: () => base44.entities.Product.filter({ status: 'active' }),
+    queryFn: () => api.entities.Product.filter({ status: 'active' }),
   });
 
   const categories = ['all', 'bread', 'cake', 'pastry', 'beverage', 'bundle'];
 
-  const filteredProducts = products.filter(p => {
+  const operationalProducts = products.filter(product => !['admin','owner'].includes(user?.role) || Boolean(operationalBranchId && (!product.branch_id || product.branch_id === operationalBranchId)));
+  const filteredProducts = operationalProducts.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
     const matchCat = selectedCategory === 'all' || p.category === selectedCategory;
     return matchSearch && matchCat;
@@ -73,29 +80,41 @@ export default function POS() {
   const subtotal = cart.reduce((sum, i) => sum + i.subtotal, 0);
   const discountRate = discountType === 'senior' || discountType === 'pwd' ? 0.20 : discountType === 'promotional' ? promoDiscount / 100 : 0;
   const discountAmount = subtotal * discountRate;
-  const tax = (subtotal - discountAmount) * 0.12;
+  const taxRate = Number(settings?.tax_rate ?? 12);
+  const tax = (subtotal - discountAmount) * (taxRate / 100);
   const total = subtotal - discountAmount + tax;
-  const change = parseFloat(amountTendered || 0) - total;
+  const change = parseFloat(amountTendered || '0') - total;
 
   const handleCheckout = async () => {
+    if (isSubmitting) return;
     if (cart.length === 0) return toast({ title: 'Cart is empty', variant: 'destructive' });
-    if (paymentMethod === 'cash' && parseFloat(amountTendered || 0) < total) {
+    if (paymentMethod === 'cash' && parseFloat(amountTendered || '0') < total) {
       return toast({ title: 'Insufficient payment', variant: 'destructive' });
     }
 
+    if (!checkoutRef.current) {
+      checkoutRef.current = {
+        idempotencyKey: globalThis.crypto?.randomUUID?.() || `POS-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        transactionNumber: `TXN-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      };
+    }
+    setIsSubmitting(true);
     const txn = {
-      branch_id: 'main',
-      branch_name: 'Main Branch',
-      transaction_number: `TXN-${Date.now()}`,
-      cashier_name: 'Admin',
+      branch_id: operationalBranchId,
+      branch_name: user?.branch_name || '',
+      transaction_number: checkoutRef.current.transactionNumber,
+      idempotency_key: checkoutRef.current.idempotencyKey,
+      cashier_id: user?.id,
+      cashier_name: user?.full_name || user?.username || '',
       items: cart,
       subtotal,
       discount_amount: discountAmount,
       discount_type: discountType,
+      promo_discount: discountType === 'promotional' ? promoDiscount : 0,
       tax_amount: tax,
       total_amount: total,
       payment_method: paymentMethod,
-      amount_tendered: parseFloat(amountTendered || total),
+      amount_tendered: parseFloat(amountTendered || String(total)),
       change_amount: Math.max(0, change),
       status: 'completed',
       transaction_date: format(new Date(), 'yyyy-MM-dd'),
@@ -103,8 +122,17 @@ export default function POS() {
       loyalty_points_earned: Math.floor(total / 100),
     };
 
-    const saved = await base44.entities.SaleTransaction.create(txn);
-    setLastTransaction({ ...txn, id: saved.id });
+    let saved;
+    try {
+      saved = await api.entities.SaleTransaction.create(txn);
+    } catch (error) {
+      toast({ title: 'Sale could not be completed', description: error.message, variant: 'destructive' });
+      return;
+    } finally {
+      setIsSubmitting(false);
+    }
+    checkoutRef.current = null;
+    setLastTransaction(saved);
     setShowReceipt(true);
     setCart([]);
     setAmountTendered('');
@@ -116,6 +144,7 @@ export default function POS() {
     <div className="flex h-full">
       {/* Product Grid */}
       <div className="flex-1 flex flex-col overflow-hidden border-r border-border">
+        {!operationalBranchId && ['admin','owner','manager','cashier','production_staff'].includes(user?.role) && <div role="alert" className="px-4 py-2 border-b bg-amber-50 text-xs text-amber-900">This account has no valid operational bakery assignment. POS is unavailable until it is provisioned.</div>}
         {/* Search + Filter */}
         <div className="p-4 border-b border-border bg-card space-y-3">
           <div className="relative">
@@ -201,12 +230,26 @@ export default function POS() {
               {DISCOUNT_TYPES.map(d => <SelectItem key={d.value} value={d.value} className="text-xs">{d.label}</SelectItem>)}
             </SelectContent>
           </Select>
+          {discountType === 'promotional' && (
+            <Input
+              aria-label="Promotional discount percentage"
+              type="number"
+
+              min="0"
+              max="100"
+              step="0.01"
+              placeholder="Promotional discount (%)"
+              value={promoDiscount}
+              onChange={e => setPromoDiscount(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
+              className="h-8 text-xs"
+            />
+          )}
 
           {/* Totals */}
           <div className="space-y-1 text-xs">
             <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>₱{subtotal.toFixed(2)}</span></div>
             {discountAmount > 0 && <div className="flex justify-between text-emerald-600"><span>Discount ({(discountRate*100).toFixed(0)}%)</span><span>-₱{discountAmount.toFixed(2)}</span></div>}
-            <div className="flex justify-between text-muted-foreground"><span>VAT (12%)</span><span>₱{tax.toFixed(2)}</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>VAT ({taxRate}%)</span><span>₱{tax.toFixed(2)}</span></div>
             <Separator />
             <div className="flex justify-between font-bold text-sm"><span>TOTAL</span><span className="text-primary">₱{total.toFixed(2)}</span></div>
           </div>
@@ -237,8 +280,8 @@ export default function POS() {
             </div>
           )}
 
-          <Button className="w-full" size="sm" onClick={handleCheckout} disabled={cart.length === 0}>
-            <Receipt className="w-4 h-4 mr-2" /> Complete Sale · ₱{total.toFixed(2)}
+          <Button className="w-full" size="sm" onClick={handleCheckout} disabled={!operationalBranchId || cart.length === 0 || isSubmitting}>
+            <Receipt className="w-4 h-4 mr-2" /> {isSubmitting ? 'Processing Sale…' : `Complete Sale · ₱${total.toFixed(2)}`}
           </Button>
           <Button variant="outline" size="sm" className="w-full" onClick={() => setCart([])}>
             <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Clear Order

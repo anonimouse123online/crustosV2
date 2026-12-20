@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Search, Edit, Trash2 } from 'lucide-react';
 import ImportExport from '@/components/ImportExport';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/lib/AuthContext';
+import { filterProductsForImport } from '@/lib/imported-records';
 
 const CATEGORIES = ['bread', 'cake', 'pastry', 'beverage', 'bundle', 'service'];
 const PRODUCT_TYPES = ['finished_good', 'composite', 'service', 'bundle', 'variable_weight'];
@@ -23,25 +26,39 @@ export default function Products() {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editId, setEditId] = useState(null);
+  const location = useLocation();
+  const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
 
-  const { data: products = [], isLoading } = useQuery({
-    queryKey: ['products'],
-    queryFn: () => base44.entities.Product.list(),
+  const importJobId = new URLSearchParams(location.search || '').get('importJobId')?.trim() || '';
+  const { data: catalogProducts = [], isLoading } = useQuery({
+    queryKey: ['products', user?.id],
+    queryFn: () => api.entities.Product.list('name', 1000),
+    enabled: !importJobId,
+  });
+  const importedRecordsQuery = useQuery({
+    queryKey: ['spreadsheet-import-records', user?.id, importJobId],
+    queryFn: () => api.spreadsheetImport.records(importJobId),
+    enabled: Boolean(importJobId),
+    retry: false,
   });
 
   const saveMutation = useMutation({
-    mutationFn: (data) => editId ? base44.entities.Product.update(editId, data) : base44.entities.Product.create(data),
-    onSuccess: () => { qc.invalidateQueries(['products']); setShowModal(false); toast({ title: editId ? 'Product updated' : 'Product created' }); },
+    mutationFn: /** @param {Record<string, any>} data */ (data) => editId ? api.entities.Product.update(editId, data) : api.entities.Product.create(data),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); setShowModal(false); toast({ title: editId ? 'Product updated' : 'Product created' }); },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Product.delete(id),
-    onSuccess: () => { qc.invalidateQueries(['products']); toast({ title: 'Product deleted' }); },
+    mutationFn: /** @param {string} id */ (id) => api.entities.Product.delete(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); toast({ title: 'Product deleted' }); },
   });
 
-  const filtered = products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
+  const products = importJobId ? importedRecordsQuery.data?.products || [] : catalogProducts;
+  const importedProducts = filterProductsForImport(products, importedRecordsQuery.data, importJobId);
+  const filtered = importedProducts.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
+  const productsLoading = isLoading || (Boolean(importJobId) && importedRecordsQuery.isLoading);
+  const canEditProduct = product => user?.role !== 'admin' || product.branch_id === user?.operational_branch_id;
 
   const categoryColors = { bread: 'bg-amber-50 text-amber-700 border-amber-200', cake: 'bg-pink-50 text-pink-700 border-pink-200', pastry: 'bg-orange-50 text-orange-700 border-orange-200', beverage: 'bg-blue-50 text-blue-700 border-blue-200', bundle: 'bg-purple-50 text-purple-700 border-purple-200', service: 'bg-gray-50 text-gray-700 border-gray-200' };
 
@@ -50,20 +67,27 @@ export default function Products() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-sora font-bold">Products</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{products.length} products in catalog</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{importJobId ? `${filtered.length} imported products shown` : `${products.length} products in catalog`}</p>
         </div>
         <div className="flex items-center gap-2">
-          <ImportExport entityName="Product" queryKey={['products']} data={products} filename="products" columns={[
+          <ImportExport entityName="Product" queryKey={['products']} data={importJobId ? filtered : products} filename="products" columns={[
             { key: 'name' }, { key: 'sku' }, { key: 'barcode' }, { key: 'category' }, { key: 'product_type' },
             { key: 'selling_price', type: 'number' }, { key: 'cost_price', type: 'number' }, { key: 'unit' },
             { key: 'shelf_life_days', type: 'number' }, { key: 'reorder_point', type: 'number' }, { key: 'safety_stock', type: 'number' },
             { key: 'image_url' }, { key: 'status' }, { key: 'description' },
           ]} />
-          <Button size="sm" onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
+          <Button size="sm" disabled={!user?.operational_branch_id} onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
             <Plus className="w-4 h-4 mr-1.5" /> Add Product
           </Button>
         </div>
       </div>
+      {!user?.operational_branch_id && <Card><CardContent className="p-4 text-sm">This account has no valid operational bakery assignment.</CardContent></Card>}
+
+      {importJobId && <Card className="border-emerald-300 bg-emerald-50"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div><p className="text-sm font-semibold">Imported products</p><p className="text-xs text-muted-foreground">{importedRecordsQuery.data?.source_file_name || 'Loading confirmed import'} · records are matched using saved product IDs.</p></div>
+        <Button asChild size="sm" variant="outline"><Link to="/inventory/products">Clear imported-record filter</Link></Button>
+      </CardContent></Card>}
+      {importJobId && importedRecordsQuery.isError && <Card role="alert"><CardContent className="p-4 text-sm text-destructive">Could not load products for this confirmed import. Confirm that the import belongs to your assigned bakery.</CardContent></Card>}
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -81,7 +105,7 @@ export default function Products() {
               </tr>
             </thead>
             <tbody>
-              {isLoading ? (
+              {productsLoading ? (
                 <tr><td colSpan={7}><div className="p-6 space-y-3">{Array(5).fill(0).map((_, i) => <div key={i} className="h-8 bg-muted animate-pulse rounded" />)}</div></td></tr>
               ) : filtered.length === 0 ? (
                 <tr><td colSpan={7} className="text-center py-10 text-muted-foreground text-sm">No products found</td></tr>
@@ -99,10 +123,10 @@ export default function Products() {
                   <td className="px-4 py-3 text-xs">{product.unit}</td>
                   <td className="px-4 py-3"><Badge variant="outline" className={product.status === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]' : 'text-[10px]'}>{product.status}</Badge></td>
                   <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <button onClick={() => { setForm({ ...product }); setEditId(product.id); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>
-                      <button onClick={() => deleteMutation.mutate(product.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
-                    </div>
+                    {canEditProduct(product) ? <div className="flex gap-2">
+                      <button aria-label={`Edit ${product.name}`} onClick={() => { setForm({ ...product }); setEditId(product.id); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>
+                      <button aria-label={`Delete ${product.name}`} onClick={() => deleteMutation.mutate(product.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+                    </div> : <span className="text-xs text-muted-foreground">Shared</span>}
                   </td>
                 </tr>
               ))}

@@ -1,14 +1,17 @@
+import { useEffect, useMemo } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
-import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { createAccountQueryClient } from '@/lib/query-client';
+import { BrowserRouter as Router, Route, Routes, useLocation, Link } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import Layout from '@/components/Layout';
+import AppErrorBoundary from '@/components/AppErrorBoundary';
 import Login from '@/pages/Login';
 
 // Pages
 import Dashboard from '@/pages/Dashboard';
+import GlobalDashboard from '@/pages/GlobalDashboard';
 import POS from '@/pages/POS';
 import InventoryOverview from '@/pages/inventory/InventoryOverview';
 import Ingredients from '@/pages/inventory/Ingredients';
@@ -26,9 +29,19 @@ import Forecasting from '@/pages/Forecasting';
 import Analytics from '@/pages/Analytics';
 import Branches from '@/pages/Branches';
 import Settings from '@/pages/Settings';
+import BranchDashboard from '@/pages/BranchDashboard';
+import ActivateAccount from '@/pages/ActivateAccount';
+import ShiftReports from '@/pages/ShiftReports';
+import ShiftReportForm from '@/pages/ShiftReportForm';
+import ShiftReportDetail from '@/pages/ShiftReportDetail';
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isAuthenticated } = useAuth();
+  const { user, isLoadingAuth, isAuthenticated } = useAuth();
+  const location = useLocation();
+  const queryClient = useMemo(() => createAccountQueryClient(), [user?.id, user?.role, user?.branch_id]);
+  useEffect(() => () => { queryClient.clear(); }, [queryClient]);
+
+  if (location.pathname === '/activate') return <ActivateAccount />;
 
   if (isLoadingAuth) {
     return (
@@ -46,41 +59,63 @@ const AuthenticatedApp = () => {
   }
 
   return (
+    <QueryClientProvider client={queryClient}>
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/pos" element={<POS />} />
-        <Route path="/inventory" element={<InventoryOverview />} />
-        <Route path="/inventory/ingredients" element={<Ingredients />} />
-        <Route path="/inventory/products" element={<Products />} />
-        <Route path="/inventory/transactions" element={<InventoryTransactions />} />
-        <Route path="/inventory/checks" element={<InventoryChecks />} />
-        <Route path="/inventory/breakdown" element={<InventoryBreakdown />} />
-        <Route path="/production" element={<ProductionOrders />} />
-        <Route path="/production/recipes" element={<Recipes />} />
-        <Route path="/production/ai-suggestions" element={<AISuggestions />} />
-        <Route path="/purchasing" element={<PurchaseOrders />} />
-        <Route path="/purchasing/suppliers" element={<Suppliers />} />
-        <Route path="/purchasing/mrp" element={<MRP />} />
-        <Route path="/forecasting" element={<Forecasting />} />
-        <Route path="/analytics" element={<Analytics />} />
-        <Route path="/branches" element={<Branches />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/global" element={<RoleGate roles={['admin']}><GlobalDashboard /></RoleGate>} />
+        <Route path="/pos" element={<RoleGate roles={['admin','manager','cashier','owner']}><POS /></RoleGate>} />
+        <Route path="/inventory" element={<RoleGate roles={['admin','manager','owner']}><InventoryOverview /></RoleGate>} />
+        <Route path="/inventory/ingredients" element={<RoleGate roles={['admin','manager','owner','production_staff']}><Ingredients /></RoleGate>} />
+        <Route path="/inventory/products" element={<RoleGate roles={['admin','manager','owner']}><Products /></RoleGate>} />
+        <Route path="/inventory/transactions" element={<RoleGate roles={['admin','manager','owner']}><InventoryTransactions /></RoleGate>} />
+        <Route path="/inventory/checks" element={<RoleGate roles={['admin','manager','owner']}><AppErrorBoundary><InventoryChecks /></AppErrorBoundary></RoleGate>} />
+        <Route path="/inventory/breakdown" element={<RoleGate roles={['admin','manager','owner']}><InventoryBreakdown /></RoleGate>} />
+        <Route path="/production" element={<RoleGate roles={['admin','manager','owner','production_staff']}><ProductionOrders /></RoleGate>} />
+        <Route path="/production/recipes" element={<RoleGate roles={['admin','manager','owner','production_staff']}><Recipes /></RoleGate>} />
+        <Route path="/production/ai-suggestions" element={<RoleGate roles={['admin','manager','owner']}><AISuggestions /></RoleGate>} />
+        <Route path="/purchasing" element={<RoleGate roles={['admin','manager','owner']}><PurchaseOrders /></RoleGate>} />
+        <Route path="/purchasing/suppliers" element={<RoleGate roles={['admin','manager','owner']}><Suppliers /></RoleGate>} />
+        <Route path="/purchasing/mrp" element={<RoleGate roles={['admin','manager','owner']}><MRP /></RoleGate>} />
+        <Route path="/forecasting" element={<RoleGate roles={['admin','manager','owner']}><Forecasting /></RoleGate>} />
+        <Route path="/analytics" element={<RoleGate roles={['admin','manager','owner']}><Analytics /></RoleGate>} />
+        <Route path="/shift-reports" element={<RoleGate roles={['admin','owner','manager','cashier','production_staff']}><ShiftReports /></RoleGate>} />
+        <Route path="/shift-reports/mine" element={<RoleGate roles={['admin','owner','manager','cashier','production_staff']}><ShiftReports /></RoleGate>} />
+        <Route path="/shift-reports/review" element={<RoleGate roles={['admin','owner']}><ShiftReports /></RoleGate>} />
+        <Route path="/shift-reports/new" element={<RoleGate roles={['admin','owner','manager','cashier','production_staff']}><ShiftReportForm /></RoleGate>} />
+        <Route path="/shift-reports/:id/edit" element={<RoleGate roles={['admin','owner','manager','cashier','production_staff']}><ShiftReportForm /></RoleGate>} />
+        <Route path="/shift-reports/:id" element={<RoleGate roles={['admin','owner','manager','cashier','production_staff']}><ShiftReportDetail /></RoleGate>} />
+        <Route path="/branches" element={<RoleGate roles={['admin']}><Branches /></RoleGate>} />
+        <Route path="/branches/:branchId/dashboard" element={<RoleGate roles={['admin']}><BranchDashboard /></RoleGate>} />
+        <Route path="/settings" element={<RoleGate roles={['admin','owner']}><Settings /></RoleGate>} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </QueryClientProvider>
   );
 };
+
+function RoleGate({ roles, children }) {
+  const { user } = useAuth();
+  if (roles.includes(user?.role)) return children;
+  return (
+    <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center gap-3 p-8 text-center">
+      <h1 className="text-xl font-sora font-bold">Access restricted</h1>
+      <p className="text-sm text-muted-foreground">Your account does not have permission to open this page.</p>
+      <Link className="text-sm font-medium text-primary underline-offset-4 hover:underline" to="/">Return to your dashboard</Link>
+    </div>
+  );
+}
 
 function App() {
   return (
     <AuthProvider>
-      <QueryClientProvider client={queryClientInstance}>
-        <Router>
-          <AuthenticatedApp />
-        </Router>
+      <Router>
+          <AppErrorBoundary>
+            <AuthenticatedApp />
+          </AppErrorBoundary>
+      </Router>
         <Toaster />
-      </QueryClientProvider>
     </AuthProvider>
   )
 }

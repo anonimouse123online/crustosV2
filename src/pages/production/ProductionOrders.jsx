@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -32,17 +32,17 @@ export default function ProductionOrders() {
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['production_orders'],
-    queryFn: () => base44.entities.ProductionOrder.list('-created_date'),
+    queryFn: () => api.entities.ProductionOrder.list('-created_date'),
   });
   const { data: products = [] } = useQuery({
     queryKey: ['products'],
-    queryFn: () => base44.entities.Product.filter({ status: 'active' }),
+    queryFn: () => api.entities.Product.filter({ status: 'active' }),
   });
 
   const saveMutation = useMutation({
-    mutationFn: (data) => editId ? base44.entities.ProductionOrder.update(editId, data) : base44.entities.ProductionOrder.create(data),
+    mutationFn: /** @param {Record<string, any>} data */ (data) => editId ? api.entities.ProductionOrder.update(editId, data) : api.entities.ProductionOrder.create(data),
     onSuccess: () => {
-      qc.invalidateQueries(['production_orders']);
+      qc.invalidateQueries({ queryKey: ['production_orders'] });
       setShowModal(false);
       setForm(emptyForm);
       setEditId(null);
@@ -51,8 +51,8 @@ export default function ProductionOrders() {
   });
 
   const updateStatus = async (id, status) => {
-    await base44.entities.ProductionOrder.update(id, { status });
-    qc.invalidateQueries(['production_orders']);
+    await api.entities.ProductionOrder.update(id, { status });
+    qc.invalidateQueries({ queryKey: ['production_orders'] });
     toast({ title: `Order marked as ${status}` });
   };
 

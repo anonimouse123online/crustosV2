@@ -1,0 +1,3919 @@
+{
+  "database": "crustos_v2",
+  "generatedAt": "2026-11-08T01:37:48.873Z",
+  "status": "preview only; nothing deleted or updated",
+  "plannedDelete": {
+    "branches": [
+      {
+        "id": "cmvtkzxfy0000vrqokvrnibow",
+        "name": "Crustos Demo — Main Bakery",
+        "code": "CRUSTOS-DEMO-V1-MAIN"
+      },
+      {
+        "id": "cmvtkzxg70001vrqoka5n8sse",
+        "name": "Crustos Demo — Downtown Outlet",
+        "code": "CRUSTOS-DEMO-V1-DOWNTOWN"
+      },
+      {
+        "id": "cmvwbfe0g0001vrgkrbxyanmm",
+        "name": "kurt sample",
+        "code": "123"
+      }
+    ],
+    "staff_users": [
+      {
+        "id": "cmvwdc3wm0001vr5wz3x4lhpj",
+        "username": "kurt12345",
+        "fullName": "kurt123",
+        "role": "owner",
+        "branchId": "cmvwbfe0g0001vrgkrbxyanmm"
+      }
+    ],
+    "tables": {
+      "branch_inventory_balances": {
+        "count": 0,
+        "byBranch": {}
+      },
+      "products": {
+        "count": 16,
+        "byBranch": {
+          "shared / unassigned": [
+            {
+              "id": "cmvtkzxh70017vrqofzyjcrf4",
+              "branchId": null,
+              "name": "Pandesal",
+              "sku": "CRUSTOS-DEMO-V1-SKU-PANDESAL",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxh90018vrqo7fclwvi5",
+              "branchId": null,
+              "name": "Spanish Bread",
+              "sku": "CRUSTOS-DEMO-V1-SKU-SPANISH",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxha0019vrqojyg6y9ri",
+              "branchId": null,
+              "name": "Ensaymada",
+              "sku": "CRUSTOS-DEMO-V1-SKU-ENSAYMADA",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhb001avrqor3ue11ot",
+              "branchId": null,
+              "name": "Cheese Bread",
+              "sku": "CRUSTOS-DEMO-V1-SKU-CHEESEBREAD",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "branchId": null,
+              "name": "Ube Bread",
+              "sku": "CRUSTOS-DEMO-V1-SKU-UBE",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhe001cvrqocq1nfksz",
+              "branchId": null,
+              "name": "Monay",
+              "sku": "CRUSTOS-DEMO-V1-SKU-MONAY",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhf001dvrqomyki8lvh",
+              "branchId": null,
+              "name": "Pan de Coco",
+              "sku": "CRUSTOS-DEMO-V1-SKU-PANDECOCO",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhg001evrqod52ht9us",
+              "branchId": null,
+              "name": "Banana Bread",
+              "sku": "CRUSTOS-DEMO-V1-SKU-BANANA",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhh001fvrqoitq9s6fs",
+              "branchId": null,
+              "name": "Chocolate Muffin",
+              "sku": "CRUSTOS-DEMO-V1-SKU-MUFFIN",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhj001gvrqogoh1nrfd",
+              "branchId": null,
+              "name": "Cinnamon Roll",
+              "sku": "CRUSTOS-DEMO-V1-SKU-CINNAMON",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhk001hvrqo1cde3pw2",
+              "branchId": null,
+              "name": "Cheese Roll",
+              "sku": "CRUSTOS-DEMO-V1-SKU-CHEESEROLL",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhl001ivrqofuyqsixn",
+              "branchId": null,
+              "name": "Egg Pie Slice",
+              "sku": "CRUSTOS-DEMO-V1-SKU-EGGPIE",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhm001jvrqoxap50tgb",
+              "branchId": null,
+              "name": "Whole Wheat Bread",
+              "sku": "CRUSTOS-DEMO-V1-SKU-WHOLEWHEAT",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhn001kvrqo2q7h8uze",
+              "branchId": null,
+              "name": "Chocolate Croissant",
+              "sku": "CRUSTOS-DEMO-V1-SKU-CROISSANT",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxhp001lvrqoyd4x83hl",
+              "branchId": null,
+              "name": "Butter Cookies",
+              "sku": "CRUSTOS-DEMO-V1-SKU-COOKIES",
+              "status": "active"
+            }
+          ],
+          "kurt sample (123)": [
+            {
+              "id": "fe9cfb6c-ba1e-46b1-ba10-d025ad2b15be",
+              "branchId": "cmvwbfe0g0001vrgkrbxyanmm",
+              "name": "Pandesal - Demo Test",
+              "sku": "DEV-KS-PANDESAL-001",
+              "status": "active"
+            }
+          ]
+        }
+      },
+      "ingredients": {
+        "count": 19,
+        "byBranch": {
+          "shared / unassigned": [
+            {
+              "id": "cmvtkzxgm000evrqoual3lw0y",
+              "branchId": null,
+              "name": "Brown sugar",
+              "sku": "CRUSTOS-DEMO-V1-ING-BROWN",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgf0008vrqobemyq7e7",
+              "branchId": null,
+              "name": "All-purpose flour",
+              "sku": "CRUSTOS-DEMO-V1-ING-APF",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgk000avrqodgb10pmg",
+              "branchId": null,
+              "name": "Bread flour",
+              "sku": "CRUSTOS-DEMO-V1-ING-BREAD",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgl000cvrqoewswwtgr",
+              "branchId": null,
+              "name": "White sugar",
+              "sku": "CRUSTOS-DEMO-V1-ING-SUGAR",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgo000gvrqoxjbll8cd",
+              "branchId": null,
+              "name": "Fine salt",
+              "sku": "CRUSTOS-DEMO-V1-ING-SALT",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgr000kvrqopabn5pyk",
+              "branchId": null,
+              "name": "Butter",
+              "sku": "CRUSTOS-DEMO-V1-ING-BUTTER",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgs000mvrqod7jcwuih",
+              "branchId": null,
+              "name": "Margarine",
+              "sku": "CRUSTOS-DEMO-V1-ING-MARG",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "branchId": null,
+              "name": "Fresh milk",
+              "sku": "CRUSTOS-DEMO-V1-ING-MILK",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgz000wvrqo9dqknhp8",
+              "branchId": null,
+              "name": "Coconut filling",
+              "sku": "CRUSTOS-DEMO-V1-ING-COCO",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxh40014vrqouxfjgtze",
+              "branchId": null,
+              "name": "Cooking oil",
+              "sku": "CRUSTOS-DEMO-V1-ING-OIL",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxh10010vrqonfckp4jc",
+              "branchId": null,
+              "name": "Baking powder",
+              "sku": "CRUSTOS-DEMO-V1-ING-BAKING",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxh20012vrqozjklpo5h",
+              "branchId": null,
+              "name": "Vanilla extract",
+              "sku": "CRUSTOS-DEMO-V1-ING-VANILLA",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxh0000yvrqoygussgrw",
+              "branchId": null,
+              "name": "Chocolate chips",
+              "sku": "CRUSTOS-DEMO-V1-ING-CHOC",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxh50016vrqo23c08yn6",
+              "branchId": null,
+              "name": "Condensed milk",
+              "sku": "CRUSTOS-DEMO-V1-ING-CONDENSED",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgp000ivrqog0fk29hu",
+              "branchId": null,
+              "name": "Instant yeast",
+              "sku": "CRUSTOS-DEMO-V1-ING-YEAST",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgx000svrqodx8mt14m",
+              "branchId": null,
+              "name": "Cheese",
+              "sku": "CRUSTOS-DEMO-V1-ING-CHEESE",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgv000qvrqob2avjl37",
+              "branchId": null,
+              "name": "Eggs",
+              "sku": "CRUSTOS-DEMO-V1-ING-EGGS",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgy000uvrqo32nj1z53",
+              "branchId": null,
+              "name": "Ube filling",
+              "sku": "CRUSTOS-DEMO-V1-ING-UBE",
+              "status": "active"
+            },
+            {
+              "id": "cmvwhy2vo0000vrisbxcfdaby",
+              "branchId": null,
+              "name": "dd",
+              "sku": "22",
+              "status": "active"
+            }
+          ]
+        }
+      },
+      "suppliers": {
+        "count": 6,
+        "byBranch": {
+          "shared / unassigned": [
+            {
+              "id": "cmvtkzxg90002vrqoz37lppiv",
+              "name": "Demo Flour & Milling Supply",
+              "code": "CRUSTOS-DEMO-V1-SUP-FLOUR",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgb0003vrqo678ws7z8",
+              "name": "Demo Dairy & Egg Cooperative",
+              "code": "CRUSTOS-DEMO-V1-SUP-DAIRY",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgc0004vrqofsr3obwq",
+              "name": "Demo Sugar & Sweeteners Trading",
+              "code": "CRUSTOS-DEMO-V1-SUP-SWEET",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxgd0005vrqo0z5a85ow",
+              "name": "Demo Bakery Packaging Supply",
+              "code": "CRUSTOS-DEMO-V1-SUP-PACK",
+              "status": "active"
+            },
+            {
+              "id": "cmvtkzxge0006vrqoq4nq4pzo",
+              "name": "Demo General Baking Materials",
+              "code": "CRUSTOS-DEMO-V1-SUP-BAKE",
+              "status": "active"
+            },
+            {
+              "id": "1f483b68-87cd-4ff2-b830-ee8eb889362c",
+              "name": "Demo Flour Supplier",
+              "code": "DEV-KS-SUP-001",
+              "status": "active"
+            }
+          ]
+        }
+      },
+      "recipes": {
+        "count": 15,
+        "byBranch": {
+          "shared / unassigned": [
+            {
+              "id": "cmvtkzxhr001nvrqofpyenaou",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxi20023vrqonz40f8ui",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxi9002jvrqov845thda",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxig002zvrqo9m7y99u8",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxio003dvrqodkhtsr7t",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxiu003rvrqofz9p8v1l",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxj20045vrqo7m6t1q03",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxj8004jvrqooy4u6up2",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxje004xvrqogxmm1b8l",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxjm005dvrqozv58fl08",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxjt005rvrqo4a1wzieu",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxk10065vrqolsdo2aoi",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxk8006lvrqocltu0zv7",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxkg006zvrqo03x1s8wy",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "version": "CRUSTOS_DEMO_V1-1"
+            },
+            {
+              "id": "cmvtkzxkn007dvrqoai476jui",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "version": "CRUSTOS_DEMO_V1-1"
+            }
+          ]
+        }
+      },
+      "recipe_ingredients": {
+        "count": 95,
+        "byBranch": {
+          "shared / unassigned": [
+            {
+              "id": "cmvtkzxhu001pvrqo4dtpor4z",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxhr001nvrqofpyenaou"
+            },
+            {
+              "id": "cmvtkzxhv001rvrqodmpw9a6g",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxhr001nvrqofpyenaou"
+            },
+            {
+              "id": "cmvtkzxhw001tvrqobj63i64x",
+              "ingredientId": "cmvtkzxgo000gvrqoxjbll8cd",
+              "recipeId": "cmvtkzxhr001nvrqofpyenaou"
+            },
+            {
+              "id": "cmvtkzxhx001vvrqo555qncd8",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxhr001nvrqofpyenaou"
+            },
+            {
+              "id": "cmvtkzxhy001xvrqongkx2gq5",
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "recipeId": "cmvtkzxhr001nvrqofpyenaou"
+            },
+            {
+              "id": "cmvtkzxhz001zvrqohd4yvym2",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxhr001nvrqofpyenaou"
+            },
+            {
+              "id": "cmvtkzxi00021vrqomokdn6l1",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "recipeId": "cmvtkzxhr001nvrqofpyenaou"
+            },
+            {
+              "id": "cmvtkzxi30025vrqof1nlwr8y",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxi20023vrqonz40f8ui"
+            },
+            {
+              "id": "cmvtkzxi40027vrqo26oynoyz",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxi20023vrqonz40f8ui"
+            },
+            {
+              "id": "cmvtkzxi50029vrqosfnngcnz",
+              "ingredientId": "cmvtkzxgm000evrqoual3lw0y",
+              "recipeId": "cmvtkzxi20023vrqonz40f8ui"
+            },
+            {
+              "id": "cmvtkzxi6002bvrqoez1835ac",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxi20023vrqonz40f8ui"
+            },
+            {
+              "id": "cmvtkzxi7002dvrqo0vcg1336",
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "recipeId": "cmvtkzxi20023vrqonz40f8ui"
+            },
+            {
+              "id": "cmvtkzxi8002fvrqogcpym945",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "recipeId": "cmvtkzxi20023vrqonz40f8ui"
+            },
+            {
+              "id": "cmvtkzxi8002hvrqoff0qmfix",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxi20023vrqonz40f8ui"
+            },
+            {
+              "id": "cmvtkzxia002lvrqoru40k870",
+              "ingredientId": "cmvtkzxgk000avrqodgb10pmg",
+              "recipeId": "cmvtkzxi9002jvrqov845thda"
+            },
+            {
+              "id": "cmvtkzxib002nvrqoedyq5s91",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxi9002jvrqov845thda"
+            },
+            {
+              "id": "cmvtkzxic002pvrqo4cdqjx87",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxi9002jvrqov845thda"
+            },
+            {
+              "id": "cmvtkzxid002rvrqo3qxv2oh0",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "recipeId": "cmvtkzxi9002jvrqov845thda"
+            },
+            {
+              "id": "cmvtkzxie002tvrqoepjmids1",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "recipeId": "cmvtkzxi9002jvrqov845thda"
+            },
+            {
+              "id": "cmvtkzxif002vvrqol77aomb9",
+              "ingredientId": "cmvtkzxgx000svrqodx8mt14m",
+              "recipeId": "cmvtkzxi9002jvrqov845thda"
+            },
+            {
+              "id": "cmvtkzxig002xvrqovb3xsbm2",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxi9002jvrqov845thda"
+            },
+            {
+              "id": "cmvtkzxii0031vrqomd1rm783",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxig002zvrqo9m7y99u8"
+            },
+            {
+              "id": "cmvtkzxij0033vrqodgw1uvy7",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxig002zvrqo9m7y99u8"
+            },
+            {
+              "id": "cmvtkzxik0035vrqo2a1e4uy0",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxig002zvrqo9m7y99u8"
+            },
+            {
+              "id": "cmvtkzxil0037vrqo0l5ix7a2",
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "recipeId": "cmvtkzxig002zvrqo9m7y99u8"
+            },
+            {
+              "id": "cmvtkzxim0039vrqo1ea2qnny",
+              "ingredientId": "cmvtkzxgx000svrqodx8mt14m",
+              "recipeId": "cmvtkzxig002zvrqo9m7y99u8"
+            },
+            {
+              "id": "cmvtkzxin003bvrqoefnjg74e",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxig002zvrqo9m7y99u8"
+            },
+            {
+              "id": "cmvtkzxip003fvrqousb2c5as",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxio003dvrqodkhtsr7t"
+            },
+            {
+              "id": "cmvtkzxiq003hvrqopx5bp4qt",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxio003dvrqodkhtsr7t"
+            },
+            {
+              "id": "cmvtkzxir003jvrqojr5c4uc9",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxio003dvrqodkhtsr7t"
+            },
+            {
+              "id": "cmvtkzxis003lvrqorrhg4gt1",
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "recipeId": "cmvtkzxio003dvrqodkhtsr7t"
+            },
+            {
+              "id": "cmvtkzxit003nvrqos24j1pkn",
+              "ingredientId": "cmvtkzxgy000uvrqo32nj1z53",
+              "recipeId": "cmvtkzxio003dvrqodkhtsr7t"
+            },
+            {
+              "id": "cmvtkzxit003pvrqoahl7gqhi",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxio003dvrqodkhtsr7t"
+            },
+            {
+              "id": "cmvtkzxiv003tvrqoh4b4f3u3",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxiu003rvrqofz9p8v1l"
+            },
+            {
+              "id": "cmvtkzxiw003vvrqo8scaq48m",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxiu003rvrqofz9p8v1l"
+            },
+            {
+              "id": "cmvtkzxix003xvrqotpcjl0bz",
+              "ingredientId": "cmvtkzxgo000gvrqoxjbll8cd",
+              "recipeId": "cmvtkzxiu003rvrqofz9p8v1l"
+            },
+            {
+              "id": "cmvtkzxiy003zvrqodmsoacgh",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxiu003rvrqofz9p8v1l"
+            },
+            {
+              "id": "cmvtkzxiz0041vrqobhq7nnyf",
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "recipeId": "cmvtkzxiu003rvrqofz9p8v1l"
+            },
+            {
+              "id": "cmvtkzxj10043vrqoyf0o842f",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxiu003rvrqofz9p8v1l"
+            },
+            {
+              "id": "cmvtkzxj30047vrqofmcgw9br",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxj20045vrqo7m6t1q03"
+            },
+            {
+              "id": "cmvtkzxj40049vrqow9j0tr2i",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxj20045vrqo7m6t1q03"
+            },
+            {
+              "id": "cmvtkzxj5004bvrqo5m7l1fd3",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxj20045vrqo7m6t1q03"
+            },
+            {
+              "id": "cmvtkzxj5004dvrqoonf9a7or",
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "recipeId": "cmvtkzxj20045vrqo7m6t1q03"
+            },
+            {
+              "id": "cmvtkzxj6004fvrqohyus85ir",
+              "ingredientId": "cmvtkzxgz000wvrqo9dqknhp8",
+              "recipeId": "cmvtkzxj20045vrqo7m6t1q03"
+            },
+            {
+              "id": "cmvtkzxj7004hvrqonb743nu8",
+              "ingredientId": "cmvtkzxh50016vrqo23c08yn6",
+              "recipeId": "cmvtkzxj20045vrqo7m6t1q03"
+            },
+            {
+              "id": "cmvtkzxj9004lvrqo481cvt75",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxj8004jvrqooy4u6up2"
+            },
+            {
+              "id": "cmvtkzxja004nvrqoyl2e86nd",
+              "ingredientId": "cmvtkzxgm000evrqoual3lw0y",
+              "recipeId": "cmvtkzxj8004jvrqooy4u6up2"
+            },
+            {
+              "id": "cmvtkzxja004pvrqoiqafbegy",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "recipeId": "cmvtkzxj8004jvrqooy4u6up2"
+            },
+            {
+              "id": "cmvtkzxjb004rvrqo9x5synof",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "recipeId": "cmvtkzxj8004jvrqooy4u6up2"
+            },
+            {
+              "id": "cmvtkzxjc004tvrqo4v8e9zrf",
+              "ingredientId": "cmvtkzxh10010vrqonfckp4jc",
+              "recipeId": "cmvtkzxj8004jvrqooy4u6up2"
+            },
+            {
+              "id": "cmvtkzxjd004vvrqoqnxx5f0s",
+              "ingredientId": "cmvtkzxh20012vrqozjklpo5h",
+              "recipeId": "cmvtkzxj8004jvrqooy4u6up2"
+            },
+            {
+              "id": "cmvtkzxjf004zvrqo1saufj1j",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxje004xvrqogxmm1b8l"
+            },
+            {
+              "id": "cmvtkzxjg0051vrqo0xcat98e",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxje004xvrqogxmm1b8l"
+            },
+            {
+              "id": "cmvtkzxji0053vrqo1n7jrdoc",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "recipeId": "cmvtkzxje004xvrqogxmm1b8l"
+            },
+            {
+              "id": "cmvtkzxjj0055vrqoxmx1aaq2",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxje004xvrqogxmm1b8l"
+            },
+            {
+              "id": "cmvtkzxjj0057vrqo122fsbgs",
+              "ingredientId": "cmvtkzxh0000yvrqoygussgrw",
+              "recipeId": "cmvtkzxje004xvrqogxmm1b8l"
+            },
+            {
+              "id": "cmvtkzxjk0059vrqogf8h1veq",
+              "ingredientId": "cmvtkzxh10010vrqonfckp4jc",
+              "recipeId": "cmvtkzxje004xvrqogxmm1b8l"
+            },
+            {
+              "id": "cmvtkzxjl005bvrqom9yhbrzg",
+              "ingredientId": "cmvtkzxh40014vrqouxfjgtze",
+              "recipeId": "cmvtkzxje004xvrqogxmm1b8l"
+            },
+            {
+              "id": "cmvtkzxjn005fvrqoqem2wvzb",
+              "ingredientId": "cmvtkzxgk000avrqodgb10pmg",
+              "recipeId": "cmvtkzxjm005dvrqozv58fl08"
+            },
+            {
+              "id": "cmvtkzxjo005hvrqof1fmk4mc",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxjm005dvrqozv58fl08"
+            },
+            {
+              "id": "cmvtkzxjp005jvrqoe3y2vrss",
+              "ingredientId": "cmvtkzxgm000evrqoual3lw0y",
+              "recipeId": "cmvtkzxjm005dvrqozv58fl08"
+            },
+            {
+              "id": "cmvtkzxjq005lvrqo8d4jti5x",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxjm005dvrqozv58fl08"
+            },
+            {
+              "id": "cmvtkzxjr005nvrqorzovza97",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "recipeId": "cmvtkzxjm005dvrqozv58fl08"
+            },
+            {
+              "id": "cmvtkzxjs005pvrqo5ser4l5a",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxjm005dvrqozv58fl08"
+            },
+            {
+              "id": "cmvtkzxju005tvrqohcwnpbtx",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxjt005rvrqo4a1wzieu"
+            },
+            {
+              "id": "cmvtkzxjv005vvrqob5fxlm1f",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxjt005rvrqo4a1wzieu"
+            },
+            {
+              "id": "cmvtkzxjw005xvrqowvnxbjln",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxjt005rvrqo4a1wzieu"
+            },
+            {
+              "id": "cmvtkzxjx005zvrqojnhjtxmf",
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "recipeId": "cmvtkzxjt005rvrqo4a1wzieu"
+            },
+            {
+              "id": "cmvtkzxjy0061vrqo4ymyj6xn",
+              "ingredientId": "cmvtkzxgx000svrqodx8mt14m",
+              "recipeId": "cmvtkzxjt005rvrqo4a1wzieu"
+            },
+            {
+              "id": "cmvtkzxk00063vrqokf2z07vo",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "recipeId": "cmvtkzxjt005rvrqo4a1wzieu"
+            },
+            {
+              "id": "cmvtkzxk20067vrqoe7za5qy3",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxk10065vrqolsdo2aoi"
+            },
+            {
+              "id": "cmvtkzxk30069vrqo61n5rngi",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxk10065vrqolsdo2aoi"
+            },
+            {
+              "id": "cmvtkzxk4006bvrqoy85oti2a",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "recipeId": "cmvtkzxk10065vrqolsdo2aoi"
+            },
+            {
+              "id": "cmvtkzxk5006dvrqoilvefys3",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxk10065vrqolsdo2aoi"
+            },
+            {
+              "id": "cmvtkzxk5006fvrqogx91tb6u",
+              "ingredientId": "cmvtkzxh50016vrqo23c08yn6",
+              "recipeId": "cmvtkzxk10065vrqolsdo2aoi"
+            },
+            {
+              "id": "cmvtkzxk6006hvrqot26hzei4",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "recipeId": "cmvtkzxk10065vrqolsdo2aoi"
+            },
+            {
+              "id": "cmvtkzxk7006jvrqo0pv8gtne",
+              "ingredientId": "cmvtkzxh20012vrqozjklpo5h",
+              "recipeId": "cmvtkzxk10065vrqolsdo2aoi"
+            },
+            {
+              "id": "cmvtkzxk9006nvrqoymrkkjoq",
+              "ingredientId": "cmvtkzxgk000avrqodgb10pmg",
+              "recipeId": "cmvtkzxk8006lvrqocltu0zv7"
+            },
+            {
+              "id": "cmvtkzxka006pvrqogijo64iv",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxk8006lvrqocltu0zv7"
+            },
+            {
+              "id": "cmvtkzxkb006rvrqoh38d767d",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxk8006lvrqocltu0zv7"
+            },
+            {
+              "id": "cmvtkzxkc006tvrqo7r7tj4w5",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxk8006lvrqocltu0zv7"
+            },
+            {
+              "id": "cmvtkzxkd006vvrqot4rdxhja",
+              "ingredientId": "cmvtkzxh40014vrqouxfjgtze",
+              "recipeId": "cmvtkzxk8006lvrqocltu0zv7"
+            },
+            {
+              "id": "cmvtkzxkf006xvrqoowen70ea",
+              "ingredientId": "cmvtkzxgo000gvrqoxjbll8cd",
+              "recipeId": "cmvtkzxk8006lvrqocltu0zv7"
+            },
+            {
+              "id": "cmvtkzxkh0071vrqoxim99d3m",
+              "ingredientId": "cmvtkzxgk000avrqodgb10pmg",
+              "recipeId": "cmvtkzxkg006zvrqo03x1s8wy"
+            },
+            {
+              "id": "cmvtkzxki0073vrqogcen1iqp",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxkg006zvrqo03x1s8wy"
+            },
+            {
+              "id": "cmvtkzxkj0075vrqomczmegg1",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "recipeId": "cmvtkzxkg006zvrqo03x1s8wy"
+            },
+            {
+              "id": "cmvtkzxkk0077vrqoeuidu72l",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "recipeId": "cmvtkzxkg006zvrqo03x1s8wy"
+            },
+            {
+              "id": "cmvtkzxkl0079vrqokmjrufs9",
+              "ingredientId": "cmvtkzxh0000yvrqoygussgrw",
+              "recipeId": "cmvtkzxkg006zvrqo03x1s8wy"
+            },
+            {
+              "id": "cmvtkzxkm007bvrqop6uytka2",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "recipeId": "cmvtkzxkg006zvrqo03x1s8wy"
+            },
+            {
+              "id": "cmvtkzxko007fvrqo1xkewteh",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "recipeId": "cmvtkzxkn007dvrqoai476jui"
+            },
+            {
+              "id": "cmvtkzxkp007hvrqo8fr5squ0",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "recipeId": "cmvtkzxkn007dvrqoai476jui"
+            },
+            {
+              "id": "cmvtkzxkq007jvrqo847c94tp",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "recipeId": "cmvtkzxkn007dvrqoai476jui"
+            },
+            {
+              "id": "cmvtkzxkr007lvrqoaua6qzn0",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "recipeId": "cmvtkzxkn007dvrqoai476jui"
+            },
+            {
+              "id": "cmvtkzxks007nvrqo2tgy4vx7",
+              "ingredientId": "cmvtkzxh20012vrqozjklpo5h",
+              "recipeId": "cmvtkzxkn007dvrqoai476jui"
+            },
+            {
+              "id": "cmvtkzxks007pvrqobwyuv1nz",
+              "ingredientId": "cmvtkzxh10010vrqonfckp4jc",
+              "recipeId": "cmvtkzxkn007dvrqoai476jui"
+            }
+          ]
+        }
+      },
+      "inventory_transactions": {
+        "count": 27,
+        "byBranch": {
+          "Crustos Demo — Main Bakery (CRUSTOS-DEMO-V1-MAIN)": [
+            {
+              "id": "cmvtkzxla0080vrqo42fhb4kx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "All-purpose flour"
+            },
+            {
+              "id": "cmvtkzxld0082vrqoakiwp4ca",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgk000avrqodgb10pmg",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Bread flour"
+            },
+            {
+              "id": "cmvtkzxlf0084vrqotvrtegus",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "White sugar"
+            },
+            {
+              "id": "cmvtkzxlg0086vrqog6r559rh",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Instant yeast"
+            },
+            {
+              "id": "cmvtkzxli0088vrqo77ep2fcd",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgo000gvrqoxjbll8cd",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Fine salt"
+            },
+            {
+              "id": "cmvtkzxlo008ivrqouk9halb7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Butter"
+            },
+            {
+              "id": "cmvtkzxlr008kvrqo5i6ramdl",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Margarine"
+            },
+            {
+              "id": "cmvtkzxlt008mvrqo7e1x6pzn",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Fresh milk"
+            },
+            {
+              "id": "cmvtkzxlv008ovrqomjzatttk",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Eggs"
+            },
+            {
+              "id": "cmvtkzxlw008qvrqo4204rvw4",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgx000svrqodx8mt14m",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Cheese"
+            },
+            {
+              "id": "cmvtkzxm20091vrqoy0qrr0qn",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgy000uvrqo32nj1z53",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Ube filling"
+            },
+            {
+              "id": "cmvtkzxm30093vrqop5rsxi8f",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgz000wvrqo9dqknhp8",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Coconut filling"
+            },
+            {
+              "id": "cmvtkzxm50095vrqo5avpirqn",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh0000yvrqoygussgrw",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Chocolate chips"
+            },
+            {
+              "id": "cmvtkzxm60097vrqos8f7xxin",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh10010vrqonfckp4jc",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Baking powder"
+            },
+            {
+              "id": "cmvtkzxm90099vrqownraj59i",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh20012vrqozjklpo5h",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Vanilla extract"
+            },
+            {
+              "id": "cmvtkzxmb009bvrqop24pr7zw",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh50016vrqo23c08yn6",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Condensed milk"
+            },
+            {
+              "id": "cmvtkzxmh009nvrqo61fdxrq1",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh40014vrqouxfjgtze",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Cooking oil"
+            },
+            {
+              "id": "cmvtkzxmi009pvrqo7naj1iv2",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh10010vrqonfckp4jc",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Baking powder"
+            },
+            {
+              "id": "cmvtkzxmk009rvrqozg4892jy",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh20012vrqozjklpo5h",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Vanilla extract"
+            },
+            {
+              "id": "cmvtkzxml009tvrqoq07vosgi",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh0000yvrqoygussgrw",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Chocolate chips"
+            },
+            {
+              "id": "cmvtkzxmn009vvrqo1qgdcpe5",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxh50016vrqo23c08yn6",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Condensed milk"
+            },
+            {
+              "id": "cmvtkzxmp009xvrqoua151yn0",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Eggs"
+            },
+            {
+              "id": "cmvtkzxmr009zvrqova96dl6l",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "itemType": "ingredient",
+              "transactionType": "purchase_receipt",
+              "itemNameSnapshot": "Instant yeast"
+            },
+            {
+              "id": "cmvtkzxn600alvrqojaihjrie",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "itemType": "ingredient",
+              "transactionType": "waste",
+              "itemNameSnapshot": "Instant yeast"
+            },
+            {
+              "id": "cmvtkzxn900anvrqo4mnevlph",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgx000svrqodx8mt14m",
+              "itemType": "ingredient",
+              "transactionType": "waste",
+              "itemNameSnapshot": "Cheese"
+            },
+            {
+              "id": "cmvtkzxnc00apvrqofg0c598q",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "itemType": "ingredient",
+              "transactionType": "waste",
+              "itemNameSnapshot": "Eggs"
+            },
+            {
+              "id": "cmvtkzxng00arvrqoju4x3ocm",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": null,
+              "ingredientId": "cmvtkzxgy000uvrqo32nj1z53",
+              "itemType": "ingredient",
+              "transactionType": "waste",
+              "itemNameSnapshot": "Ube filling"
+            }
+          ]
+        }
+      },
+      "inventory_checks": {
+        "count": 18,
+        "byBranch": {
+          "Crustos Demo — Main Bakery (CRUSTOS-DEMO-V1-MAIN)": [
+            {
+              "id": "cmvtkzxnm00atvrqogt9nhfj0",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-27T16:00:00.000Z",
+              "checkDate": "2026-10-28T07:00:00.000Z",
+              "itemNameSnapshot": "Brown sugar"
+            },
+            {
+              "id": "cmvtkzxnp00avvrqowrccpaes",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-26T16:00:00.000Z",
+              "checkDate": "2026-10-27T07:01:00.000Z",
+              "itemNameSnapshot": "All-purpose flour"
+            },
+            {
+              "id": "cmvtkzxnq00axvrqocen3augz",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-25T16:00:00.000Z",
+              "checkDate": "2026-10-26T07:02:00.000Z",
+              "itemNameSnapshot": "Bread flour"
+            },
+            {
+              "id": "cmvtkzxns00azvrqozqwmi1ud",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-24T16:00:00.000Z",
+              "checkDate": "2026-10-25T07:03:00.000Z",
+              "itemNameSnapshot": "White sugar"
+            },
+            {
+              "id": "cmvtkzxnt00b1vrqofrm7yceg",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-23T16:00:00.000Z",
+              "checkDate": "2026-10-24T07:04:00.000Z",
+              "itemNameSnapshot": "Fine salt"
+            },
+            {
+              "id": "cmvtkzxnu00b3vrqoyurio7ca",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-22T16:00:00.000Z",
+              "checkDate": "2026-10-23T07:05:00.000Z",
+              "itemNameSnapshot": "Butter"
+            },
+            {
+              "id": "cmvtkzxnv00b5vrqoss6nug6x",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-27T16:00:00.000Z",
+              "checkDate": "2026-10-28T07:06:00.000Z",
+              "itemNameSnapshot": "Margarine"
+            },
+            {
+              "id": "cmvtkzxnx00b7vrqoveo1o5ns",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-26T16:00:00.000Z",
+              "checkDate": "2026-10-27T07:07:00.000Z",
+              "itemNameSnapshot": "Fresh milk"
+            },
+            {
+              "id": "cmvtkzxny00b9vrqogkt8pcpt",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-25T16:00:00.000Z",
+              "checkDate": "2026-10-26T07:08:00.000Z",
+              "itemNameSnapshot": "Coconut filling"
+            },
+            {
+              "id": "cmvtkzxnz00bbvrqo6tof4noc",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-24T16:00:00.000Z",
+              "checkDate": "2026-10-25T07:09:00.000Z",
+              "itemNameSnapshot": "Cooking oil"
+            },
+            {
+              "id": "cmvtkzxo000bdvrqopv1f0s44",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-23T16:00:00.000Z",
+              "checkDate": "2026-10-24T07:10:00.000Z",
+              "itemNameSnapshot": "Baking powder"
+            },
+            {
+              "id": "cmvtkzxo100bfvrqo8i5d0q1u",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-22T16:00:00.000Z",
+              "checkDate": "2026-10-23T07:11:00.000Z",
+              "itemNameSnapshot": "Vanilla extract"
+            },
+            {
+              "id": "cmvtkzxo300bhvrqocurwjc87",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-27T16:00:00.000Z",
+              "checkDate": "2026-10-28T07:12:00.000Z",
+              "itemNameSnapshot": "Chocolate chips"
+            },
+            {
+              "id": "cmvtkzxo400bjvrqo5ilq9zam",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-26T16:00:00.000Z",
+              "checkDate": "2026-10-27T07:13:00.000Z",
+              "itemNameSnapshot": "Condensed milk"
+            },
+            {
+              "id": "cmvtkzxo500blvrqodfxtzrow",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-25T16:00:00.000Z",
+              "checkDate": "2026-10-26T07:14:00.000Z",
+              "itemNameSnapshot": "Instant yeast"
+            },
+            {
+              "id": "cmvtkzxo600bnvrqot4yqcvrg",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-24T16:00:00.000Z",
+              "checkDate": "2026-10-25T07:15:00.000Z",
+              "itemNameSnapshot": "Cheese"
+            },
+            {
+              "id": "cmvtkzxo800bpvrqo799v7znh",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-23T16:00:00.000Z",
+              "checkDate": "2026-10-24T07:16:00.000Z",
+              "itemNameSnapshot": "Eggs"
+            },
+            {
+              "id": "cmvtkzxo900brvrqo5j4ykvov",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "itemType": "ingredient",
+              "businessDate": "2026-10-22T16:00:00.000Z",
+              "checkDate": "2026-10-23T07:17:00.000Z",
+              "itemNameSnapshot": "Ube filling"
+            }
+          ]
+        }
+      },
+      "inventory_breakdowns": {
+        "count": 30,
+        "byBranch": {
+          "Crustos Demo — Main Bakery (CRUSTOS-DEMO-V1-MAIN)": [
+            {
+              "id": "cmvtkzxuh00pyvrqosrzdtcan",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4"
+            },
+            {
+              "id": "cmvtkzxuk00q0vrqo7n7n8pw0",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5"
+            },
+            {
+              "id": "cmvtkzxun00q2vrqo48of7hqc",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri"
+            },
+            {
+              "id": "cmvtkzxup00q4vrqo91p8hjrz",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhb001avrqor3ue11ot"
+            },
+            {
+              "id": "cmvtkzxuq00q6vrqoaywhw0uu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m"
+            },
+            {
+              "id": "cmvtkzxux00qivrqo5qr3x7zy",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4"
+            },
+            {
+              "id": "cmvtkzxuy00qkvrqocgs0wsnu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5"
+            },
+            {
+              "id": "cmvtkzxuz00qmvrqouyos88ag",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri"
+            },
+            {
+              "id": "cmvtkzxv100qovrqoqq0m8h40",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhb001avrqor3ue11ot"
+            },
+            {
+              "id": "cmvtkzxv300qqvrqosociapp7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m"
+            },
+            {
+              "id": "cmvtkzxva00r2vrqo8qy2agm3",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4"
+            },
+            {
+              "id": "cmvtkzxvb00r4vrqobeyoqr93",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5"
+            },
+            {
+              "id": "cmvtkzxvc00r6vrqoebde01f3",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri"
+            },
+            {
+              "id": "cmvtkzxvd00r8vrqor8m0oll1",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhb001avrqor3ue11ot"
+            },
+            {
+              "id": "cmvtkzxvf00ravrqozldrjh7q",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m"
+            }
+          ],
+          "Crustos Demo — Downtown Outlet (CRUSTOS-DEMO-V1-DOWNTOWN)": [
+            {
+              "id": "cmvtkzxur00q8vrqo2v52zfpp",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4"
+            },
+            {
+              "id": "cmvtkzxut00qavrqoi2t1cevy",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5"
+            },
+            {
+              "id": "cmvtkzxuu00qcvrqoribyujh6",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri"
+            },
+            {
+              "id": "cmvtkzxuv00qevrqocr9yaaia",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot"
+            },
+            {
+              "id": "cmvtkzxuw00qgvrqoahf0vk12",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m"
+            },
+            {
+              "id": "cmvtkzxv400qsvrqoyts78x2v",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4"
+            },
+            {
+              "id": "cmvtkzxv500quvrqoevsut0l8",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5"
+            },
+            {
+              "id": "cmvtkzxv600qwvrqow5p5s70o",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri"
+            },
+            {
+              "id": "cmvtkzxv700qyvrqofmpsvdjc",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot"
+            },
+            {
+              "id": "cmvtkzxv900r0vrqoovheuocc",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m"
+            },
+            {
+              "id": "cmvtkzxvg00rcvrqo4mwjtmp0",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4"
+            },
+            {
+              "id": "cmvtkzxvh00revrqo9gxfgth8",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5"
+            },
+            {
+              "id": "cmvtkzxvi00rgvrqojy7ysf89",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri"
+            },
+            {
+              "id": "cmvtkzxvj00rivrqog32d3vck",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot"
+            },
+            {
+              "id": "cmvtkzxvl00rkvrqo21znhsn3",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m"
+            }
+          ]
+        }
+      },
+      "production_orders": {
+        "count": 15,
+        "byBranch": {
+          "Crustos Demo — Downtown Outlet (CRUSTOS-DEMO-V1-DOWNTOWN)": [
+            {
+              "id": "cmvtkzxoa00btvrqoznp7od85",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "recipeId": "cmvtkzxhr001nvrqofpyenaou",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-001",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxof00bzvrqobn8oflub",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "recipeId": "cmvtkzxig002zvrqo9m7y99u8",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-004",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxoj00c5vrqocf2mh0g8",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "recipeId": "cmvtkzxj20045vrqo7m6t1q03",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-007",
+              "status": "in_progress"
+            },
+            {
+              "id": "cmvtkzxoo00cbvrqoml2rgflc",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "recipeId": "cmvtkzxjm005dvrqozv58fl08",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-010",
+              "status": "scheduled"
+            }
+          ],
+          "Crustos Demo — Main Bakery (CRUSTOS-DEMO-V1-MAIN)": [
+            {
+              "id": "cmvtkzxod00bvvrqotqgslubr",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "recipeId": "cmvtkzxi20023vrqonz40f8ui",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-002",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxoe00bxvrqondu70q04",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "recipeId": "cmvtkzxi9002jvrqov845thda",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-003",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxog00c1vrqonic9yu39",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "recipeId": "cmvtkzxio003dvrqodkhtsr7t",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-005",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxoh00c3vrqolo8xl5bq",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "recipeId": "cmvtkzxiu003rvrqofz9p8v1l",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-006",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxol00c7vrqo8vr0h7ci",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "recipeId": "cmvtkzxj8004jvrqooy4u6up2",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-008",
+              "status": "in_progress"
+            },
+            {
+              "id": "cmvtkzxon00c9vrqoylagozew",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "recipeId": "cmvtkzxje004xvrqogxmm1b8l",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-009",
+              "status": "scheduled"
+            },
+            {
+              "id": "cmvtkzxoq00cdvrqolfr1zu49",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "recipeId": "cmvtkzxjt005rvrqo4a1wzieu",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-011",
+              "status": "draft"
+            },
+            {
+              "id": "cmvtkzxor00cfvrqo1abcyxpx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "recipeId": "cmvtkzxk10065vrqolsdo2aoi",
+              "orderNumber": "CRUSTOS-DEMO-V1-PROD-012",
+              "status": "draft"
+            }
+          ],
+          "kurt sample (123)": [
+            {
+              "id": "ee0c46b1-3700-4292-9da3-a807627e8619",
+              "branchId": "cmvwbfe0g0001vrgkrbxyanmm",
+              "productId": "fe9cfb6c-ba1e-46b1-ba10-d025ad2b15be",
+              "recipeId": null,
+              "orderNumber": "DEV-KS-PROD-001",
+              "status": "scheduled"
+            },
+            {
+              "id": "fe38e1b9-e4d0-4c38-8647-79ae4c338388",
+              "branchId": "cmvwbfe0g0001vrgkrbxyanmm",
+              "productId": "fe9cfb6c-ba1e-46b1-ba10-d025ad2b15be",
+              "recipeId": null,
+              "orderNumber": "DEV-KS-PROD-002",
+              "status": "completed"
+            },
+            {
+              "id": "a02bc191-a14b-441c-9d47-cdc1ac5714fd",
+              "branchId": "cmvwbfe0g0001vrgkrbxyanmm",
+              "productId": "fe9cfb6c-ba1e-46b1-ba10-d025ad2b15be",
+              "recipeId": null,
+              "orderNumber": "DEV-KS-PROD-003",
+              "status": "completed"
+            }
+          ]
+        }
+      },
+      "production_order_ingredients": {
+        "count": 0,
+        "byBranch": {}
+      },
+      "purchase_orders": {
+        "count": 9,
+        "byBranch": {
+          "Crustos Demo — Main Bakery (CRUSTOS-DEMO-V1-MAIN)": [
+            {
+              "id": "cmvtkzxky007svrqo6tkd4jfk",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "poNumber": "CRUSTOS-DEMO-V1-PO-001",
+              "status": "received"
+            },
+            {
+              "id": "cmvtkzxll008avrqo64miupzh",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "poNumber": "CRUSTOS-DEMO-V1-PO-002",
+              "status": "received"
+            },
+            {
+              "id": "cmvtkzxly008svrqomidhdtn7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "poNumber": "CRUSTOS-DEMO-V1-PO-003",
+              "status": "received"
+            },
+            {
+              "id": "cmvtkzxmd009dvrqoexw82r2f",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "poNumber": "CRUSTOS-DEMO-V1-PO-004",
+              "status": "received"
+            },
+            {
+              "id": "cmvtkzxmu00a1vrqory1jzme7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "poNumber": "CRUSTOS-DEMO-V1-PO-005",
+              "status": "confirmed"
+            },
+            {
+              "id": "cmvtkzxmw00a8vrqolgjll6bw",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "poNumber": "CRUSTOS-DEMO-V1-PO-006",
+              "status": "submitted"
+            },
+            {
+              "id": "cmvtkzxmz00afvrqodo6rqijh",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "poNumber": "CRUSTOS-DEMO-V1-PO-007",
+              "status": "draft"
+            }
+          ],
+          "kurt sample (123)": [
+            {
+              "id": "fb0389ba-da89-450a-bb7b-67fe9efbb642",
+              "branchId": "cmvwbfe0g0001vrgkrbxyanmm",
+              "poNumber": "DEV-KS-PO-001",
+              "status": "draft"
+            },
+            {
+              "id": "3158b737-e169-4721-b8e8-52311cd03c50",
+              "branchId": "cmvwbfe0g0001vrgkrbxyanmm",
+              "poNumber": "DEV-KS-PO-002",
+              "status": "draft"
+            }
+          ]
+        }
+      },
+      "purchase_order_items": {
+        "count": 36,
+        "byBranch": {
+          "Crustos Demo — Main Bakery (CRUSTOS-DEMO-V1-MAIN)": [
+            {
+              "id": "cmvtkzxky007uvrqovqkwyqxt",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "purchaseOrderId": "cmvtkzxky007svrqo6tkd4jfk"
+            },
+            {
+              "id": "cmvtkzxky007vvrqoddhy4mlx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgk000avrqodgb10pmg",
+              "purchaseOrderId": "cmvtkzxky007svrqo6tkd4jfk"
+            },
+            {
+              "id": "cmvtkzxky007wvrqo9v2dk2l8",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "purchaseOrderId": "cmvtkzxky007svrqo6tkd4jfk"
+            },
+            {
+              "id": "cmvtkzxky007xvrqon3zybud2",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "purchaseOrderId": "cmvtkzxky007svrqo6tkd4jfk"
+            },
+            {
+              "id": "cmvtkzxky007yvrqot93xwicx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgo000gvrqoxjbll8cd",
+              "purchaseOrderId": "cmvtkzxky007svrqo6tkd4jfk"
+            },
+            {
+              "id": "cmvtkzxll008cvrqo84y2w22a",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "purchaseOrderId": "cmvtkzxll008avrqo64miupzh"
+            },
+            {
+              "id": "cmvtkzxll008dvrqo9ttrj8zr",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgs000mvrqod7jcwuih",
+              "purchaseOrderId": "cmvtkzxll008avrqo64miupzh"
+            },
+            {
+              "id": "cmvtkzxll008evrqog1rmedfu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "purchaseOrderId": "cmvtkzxll008avrqo64miupzh"
+            },
+            {
+              "id": "cmvtkzxll008fvrqoel3ykiu1",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "purchaseOrderId": "cmvtkzxll008avrqo64miupzh"
+            },
+            {
+              "id": "cmvtkzxll008gvrqot79oae4a",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgx000svrqodx8mt14m",
+              "purchaseOrderId": "cmvtkzxll008avrqo64miupzh"
+            },
+            {
+              "id": "cmvtkzxly008uvrqo6y9ku7ih",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgy000uvrqo32nj1z53",
+              "purchaseOrderId": "cmvtkzxly008svrqomidhdtn7"
+            },
+            {
+              "id": "cmvtkzxly008vvrqovoiuxquf",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgz000wvrqo9dqknhp8",
+              "purchaseOrderId": "cmvtkzxly008svrqomidhdtn7"
+            },
+            {
+              "id": "cmvtkzxly008wvrqoaorlie89",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh0000yvrqoygussgrw",
+              "purchaseOrderId": "cmvtkzxly008svrqomidhdtn7"
+            },
+            {
+              "id": "cmvtkzxly008xvrqoapqf2ut4",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh10010vrqonfckp4jc",
+              "purchaseOrderId": "cmvtkzxly008svrqomidhdtn7"
+            },
+            {
+              "id": "cmvtkzxly008yvrqojxhm1kwu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh20012vrqozjklpo5h",
+              "purchaseOrderId": "cmvtkzxly008svrqomidhdtn7"
+            },
+            {
+              "id": "cmvtkzxlz008zvrqo10a98g5q",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh50016vrqo23c08yn6",
+              "purchaseOrderId": "cmvtkzxly008svrqomidhdtn7"
+            },
+            {
+              "id": "cmvtkzxmd009fvrqoro7720us",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh40014vrqouxfjgtze",
+              "purchaseOrderId": "cmvtkzxmd009dvrqoexw82r2f"
+            },
+            {
+              "id": "cmvtkzxmd009gvrqohkct4059",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh10010vrqonfckp4jc",
+              "purchaseOrderId": "cmvtkzxmd009dvrqoexw82r2f"
+            },
+            {
+              "id": "cmvtkzxmd009hvrqoudgy9nny",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh20012vrqozjklpo5h",
+              "purchaseOrderId": "cmvtkzxmd009dvrqoexw82r2f"
+            },
+            {
+              "id": "cmvtkzxmd009ivrqoqp587fi9",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh0000yvrqoygussgrw",
+              "purchaseOrderId": "cmvtkzxmd009dvrqoexw82r2f"
+            },
+            {
+              "id": "cmvtkzxmd009jvrqoy2s4wro8",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxh50016vrqo23c08yn6",
+              "purchaseOrderId": "cmvtkzxmd009dvrqoexw82r2f"
+            },
+            {
+              "id": "cmvtkzxmd009kvrqozm1td7xf",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "purchaseOrderId": "cmvtkzxmd009dvrqoexw82r2f"
+            },
+            {
+              "id": "cmvtkzxmd009lvrqofdqgmwa7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "purchaseOrderId": "cmvtkzxmd009dvrqoexw82r2f"
+            },
+            {
+              "id": "cmvtkzxmu00a3vrqolg4rj3gv",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "purchaseOrderId": "cmvtkzxmu00a1vrqory1jzme7"
+            },
+            {
+              "id": "cmvtkzxmu00a4vrqoagu2imgt",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgk000avrqodgb10pmg",
+              "purchaseOrderId": "cmvtkzxmu00a1vrqory1jzme7"
+            },
+            {
+              "id": "cmvtkzxmu00a5vrqoaz364kai",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "purchaseOrderId": "cmvtkzxmu00a1vrqory1jzme7"
+            },
+            {
+              "id": "cmvtkzxmu00a6vrqobxh5i5s9",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgp000ivrqog0fk29hu",
+              "purchaseOrderId": "cmvtkzxmu00a1vrqory1jzme7"
+            },
+            {
+              "id": "cmvtkzxmw00aavrqomua4toxz",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgr000kvrqopabn5pyk",
+              "purchaseOrderId": "cmvtkzxmw00a8vrqolgjll6bw"
+            },
+            {
+              "id": "cmvtkzxmw00abvrqojb12k7ei",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgt000ovrqo6gwwwf3o",
+              "purchaseOrderId": "cmvtkzxmw00a8vrqolgjll6bw"
+            },
+            {
+              "id": "cmvtkzxmw00acvrqorc79palc",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgv000qvrqob2avjl37",
+              "purchaseOrderId": "cmvtkzxmw00a8vrqolgjll6bw"
+            },
+            {
+              "id": "cmvtkzxmw00advrqo4y8lofjf",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgx000svrqodx8mt14m",
+              "purchaseOrderId": "cmvtkzxmw00a8vrqolgjll6bw"
+            },
+            {
+              "id": "cmvtkzxmz00ahvrqovb2poo1a",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "purchaseOrderId": "cmvtkzxmz00afvrqodo6rqijh"
+            },
+            {
+              "id": "cmvtkzxmz00aivrqocwl803tx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgl000cvrqoewswwtgr",
+              "purchaseOrderId": "cmvtkzxmz00afvrqodo6rqijh"
+            },
+            {
+              "id": "cmvtkzxmz00ajvrqont88jlun",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "ingredientId": "cmvtkzxgz000wvrqo9dqknhp8",
+              "purchaseOrderId": "cmvtkzxmz00afvrqodo6rqijh"
+            }
+          ],
+          "kurt sample (123)": [
+            {
+              "id": "666d9f70-4b1c-4e53-aeb9-96f1b44be615",
+              "branchId": "cmvwbfe0g0001vrgkrbxyanmm",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "purchaseOrderId": "fb0389ba-da89-450a-bb7b-67fe9efbb642"
+            },
+            {
+              "id": "60691728-123e-4f77-853a-1f98b5e4c951",
+              "branchId": "cmvwbfe0g0001vrgkrbxyanmm",
+              "ingredientId": "cmvtkzxgf0008vrqobemyq7e7",
+              "purchaseOrderId": "3158b737-e169-4721-b8e8-52311cd03c50"
+            }
+          ]
+        }
+      },
+      "sale_transactions": {
+        "count": 97,
+        "byBranch": {
+          "Crustos Demo — Downtown Outlet (CRUSTOS-DEMO-V1-DOWNTOWN)": [
+            {
+              "id": "cmvtkzxot00chvrqozmuajidn",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20260930-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxp400d0vrqo8edorx44",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261001-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpd00dlvrqotp9pli7k",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261002-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpm00e6vrqo6om0zwuj",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261004-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpv00ervrqop05eme07",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261005-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxq300favrqoja23ecad",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261006-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqa00ftvrqo8z4vdvad",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261007-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqk00gdvrqo0lknm8rl",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261009-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqv00gwvrqo59s53zyn",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261010-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxr300hhvrqoe9qma31k",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261011-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxra00i0vrqo9aainx6m",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261012-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxri00ikvrqo4dz96en5",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261013-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrp00j4vrqo94kgjjdv",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261015-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrx00jovrqoh5vg1w1n",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261016-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxs400k8vrqoyzf4t4o7",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261017-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsf00krvrqosr1plw65",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261019-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsm00lbvrqo9e7z7q3f",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261019-05",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsu00lwvrqo45zmjr9e",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261020-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxt100mgvrqow6ewynvg",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261022-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxt900n1vrqozojwp11q",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261023-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxth00nmvrqo64kvs9pt",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261024-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtp00o8vrqo4hbq1n26",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261026-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtx00orvrqo9s9er3nn",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261027-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxu600pavrqozm5moepf",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261028-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxuf00puvrqoar4zw50u",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261029-03",
+              "status": "completed"
+            }
+          ],
+          "Crustos Demo — Main Bakery (CRUSTOS-DEMO-V1-MAIN)": [
+            {
+              "id": "cmvtkzxox00cnvrqo1jwlqup8",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20260930-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxoz00crvrqoh9fzq4op",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261001-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxp200cvvrqoits8t7vf",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261001-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxp700d6vrqoqzi3j885",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261002-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxp900dcvrqoznzl923a",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261002-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpa00dgvrqohxfv8cwk",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261002-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpf00drvrqoodtrt497",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261003-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpi00dxvrqog2cq921d",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261003-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpk00e1vrqowfzj72ek",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261003-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpp00ebvrqoem9hqb78",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261004-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpr00ehvrqohol552wu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261005-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpt00envrqofdmyfixm",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261005-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxpx00ewvrqoouzmqbom",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261005-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxq000f2vrqodwjm56j2",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261005-05",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxq100f6vrqonlgqz83h",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261006-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxq500ffvrqojg3a2ni6",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261006-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxq700flvrqokyd4zt3t",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261006-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxq900fpvrqozwpwo6da",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261007-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqc00fyvrqolg5xwz9d",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261008-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqf00g3vrqovqkmn40p",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261008-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqi00g9vrqopxf74tf8",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261008-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqn00ghvrqo4g4ar9ln",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261009-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqq00gmvrqo380pxct1",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261009-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqs00gsvrqos8xtgcnl",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261009-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqx00h0vrqoy75d8blp",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261010-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxqz00h5vrqofkg4szjj",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261010-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxr100hbvrqo92tjovp8",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261011-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxr400hlvrqojvfd5eqo",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261012-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxr600hpvrqo52dcyglf",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261012-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxr800huvrqojlqxhl90",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261012-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrc00i4vrqo1lrafh23",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261012-05",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxre00i9vrqoxsdscym5",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261013-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrg00ievrqo6b3fpv6w",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261013-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrk00iovrqofmzhvtu3",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261013-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrl00itvrqolq86j9we",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261014-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrn00iyvrqondvzjkkn",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261014-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrr00javrqoclavk9di",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261015-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrt00jevrqo8k57of6g",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261015-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrv00jjvrqos29oxg55",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261016-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxrz00juvrqo5rmqiflu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261016-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxs100jyvrqooxdfsat5",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261016-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxs200k3vrqo6hw6rgyj",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261017-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxs600kevrqo1yb3hwnx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261017-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxs900kivrqohhw4uugc",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261018-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsc00kmvrqocgjc0eb2",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261018-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsh00kwvrqouf90zxzq",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261019-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsj00l2vrqo9e9h8pfj",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261019-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsk00l6vrqoakbpxs3y",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261019-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxso00lhvrqoknu4t6c7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261020-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsq00lnvrqo31ui7b07",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261020-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxss00lrvrqoetn5d771",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261020-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsw00m2vrqoz7poj8p7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261021-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxsy00m8vrqoh0n68pab",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261021-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxt000mcvrqov8l04v0q",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261022-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxt300mlvrqoankvuf6b",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261022-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxt500mrvrqorfbk0654",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261023-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxt700mxvrqow0osp83n",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261023-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtb00n6vrqo4vpv30an",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261023-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxte00ncvrqortipf1t9",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261024-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtf00nivrqo1h8bb254",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261024-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtj00nrvrqo3btmhs5p",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261025-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtl00nwvrqoffnz2g7y",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261025-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtn00o2vrqoxicrrht1",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261026-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtr00ocvrqohsecixfl",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261026-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtt00ohvrqodqguqqfv",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261026-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtv00onvrqovdovicas",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261026-05",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxtz00ovvrqoh3bn2cvt",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261027-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxu100p0vrqoqrbsihx5",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261027-03",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxu400p6vrqomfvpmv3r",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261027-04",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxua00pevrqo5u92lkvm",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261028-02",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxuc00pjvrqonivsg92q",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261029-01",
+              "status": "completed"
+            },
+            {
+              "id": "cmvtkzxud00povrqouj1zyeot",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "transactionNumber": "CRUSTOS-DEMO-V1-SALE-20261029-02",
+              "status": "completed"
+            }
+          ]
+        }
+      },
+      "sale_items": {
+        "count": 194,
+        "byBranch": {
+          "Crustos Demo — Downtown Outlet (CRUSTOS-DEMO-V1-DOWNTOWN)": [
+            {
+              "id": "cmvtkzxot00cjvrqo3fbaeyff",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxot00chvrqozmuajidn"
+            },
+            {
+              "id": "cmvtkzxot00ckvrqoqfmy2jf9",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxot00chvrqozmuajidn"
+            },
+            {
+              "id": "cmvtkzxot00clvrqo37bd9q3i",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxot00chvrqozmuajidn"
+            },
+            {
+              "id": "cmvtkzxp400d2vrqo88hhd0kx",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxp400d0vrqo8edorx44"
+            },
+            {
+              "id": "cmvtkzxp400d3vrqor04wrzro",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxp400d0vrqo8edorx44"
+            },
+            {
+              "id": "cmvtkzxp400d4vrqo8k4cnkq6",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxp400d0vrqo8edorx44"
+            },
+            {
+              "id": "cmvtkzxpd00dnvrqo8dzqchqh",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxpd00dlvrqotp9pli7k"
+            },
+            {
+              "id": "cmvtkzxpd00dovrqon8zz5umw",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxpd00dlvrqotp9pli7k"
+            },
+            {
+              "id": "cmvtkzxpd00dpvrqota5sivas",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxpd00dlvrqotp9pli7k"
+            },
+            {
+              "id": "cmvtkzxpm00e8vrqo5ds89jbc",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxpm00e6vrqo6om0zwuj"
+            },
+            {
+              "id": "cmvtkzxpm00e9vrqoq95zkbk9",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxpm00e6vrqo6om0zwuj"
+            },
+            {
+              "id": "cmvtkzxpv00etvrqocma8dzoy",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxpv00ervrqop05eme07"
+            },
+            {
+              "id": "cmvtkzxpv00euvrqoq7fmeaea",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxpv00ervrqop05eme07"
+            },
+            {
+              "id": "cmvtkzxq300fcvrqovf3s2x0s",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxq300favrqoja23ecad"
+            },
+            {
+              "id": "cmvtkzxq300fdvrqoyifcjkiu",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxq300favrqoja23ecad"
+            },
+            {
+              "id": "cmvtkzxqa00fvvrqos3bn6y1n",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxqa00ftvrqo8z4vdvad"
+            },
+            {
+              "id": "cmvtkzxqa00fwvrqo4wjpu1a1",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxqa00ftvrqo8z4vdvad"
+            },
+            {
+              "id": "cmvtkzxqk00gfvrqoit6vwpb3",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxqk00gdvrqo0lknm8rl"
+            },
+            {
+              "id": "cmvtkzxqv00gyvrqo0ykz44xs",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxqv00gwvrqo59s53zyn"
+            },
+            {
+              "id": "cmvtkzxr300hjvrqo5heerk55",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxr300hhvrqoe9qma31k"
+            },
+            {
+              "id": "cmvtkzxra00i2vrqoycemqsoy",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxra00i0vrqo9aainx6m"
+            },
+            {
+              "id": "cmvtkzxri00imvrqobemtykuf",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxri00ikvrqo4dz96en5"
+            },
+            {
+              "id": "cmvtkzxrp00j6vrqo5uh33533",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxrp00j4vrqo94kgjjdv"
+            },
+            {
+              "id": "cmvtkzxrp00j7vrqoih6ajzpu",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxrp00j4vrqo94kgjjdv"
+            },
+            {
+              "id": "cmvtkzxrp00j8vrqomhqz4fod",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxrp00j4vrqo94kgjjdv"
+            },
+            {
+              "id": "cmvtkzxrx00jqvrqo1pdgrkvz",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxrx00jovrqoh5vg1w1n"
+            },
+            {
+              "id": "cmvtkzxrx00jrvrqoogdmfxs1",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxrx00jovrqoh5vg1w1n"
+            },
+            {
+              "id": "cmvtkzxrx00jsvrqox36rs9qo",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxrx00jovrqoh5vg1w1n"
+            },
+            {
+              "id": "cmvtkzxs400kavrqosh7xvrey",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxs400k8vrqoyzf4t4o7"
+            },
+            {
+              "id": "cmvtkzxs400kbvrqostgjhwq0",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxs400k8vrqoyzf4t4o7"
+            },
+            {
+              "id": "cmvtkzxs400kcvrqotf02hbip",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxs400k8vrqoyzf4t4o7"
+            },
+            {
+              "id": "cmvtkzxsf00ktvrqo2cscjj05",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxsf00krvrqosr1plw65"
+            },
+            {
+              "id": "cmvtkzxsf00kuvrqo1lmizvmp",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxsf00krvrqosr1plw65"
+            },
+            {
+              "id": "cmvtkzxsm00ldvrqo11wrm6ax",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxsm00lbvrqo9e7z7q3f"
+            },
+            {
+              "id": "cmvtkzxsm00levrqox7fg7n2l",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxsm00lbvrqo9e7z7q3f"
+            },
+            {
+              "id": "cmvtkzxsm00lfvrqolm9nlf5h",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxsm00lbvrqo9e7z7q3f"
+            },
+            {
+              "id": "cmvtkzxsu00lyvrqov7210jj0",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxsu00lwvrqo45zmjr9e"
+            },
+            {
+              "id": "cmvtkzxsu00lzvrqoyyhkcjlj",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxsu00lwvrqo45zmjr9e"
+            },
+            {
+              "id": "cmvtkzxsu00m0vrqot1jqnk7m",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxsu00lwvrqo45zmjr9e"
+            },
+            {
+              "id": "cmvtkzxt100mivrqo5g694nh9",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxt100mgvrqow6ewynvg"
+            },
+            {
+              "id": "cmvtkzxt100mjvrqo8ckyeaeg",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxt100mgvrqow6ewynvg"
+            },
+            {
+              "id": "cmvtkzxt900n3vrqo0fcyeoe4",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxt900n1vrqozojwp11q"
+            },
+            {
+              "id": "cmvtkzxt900n4vrqor4erbmk5",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxt900n1vrqozojwp11q"
+            },
+            {
+              "id": "cmvtkzxth00novrqocnyhzjgp",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxth00nmvrqo64kvs9pt"
+            },
+            {
+              "id": "cmvtkzxth00npvrqols0e86wb",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxth00nmvrqo64kvs9pt"
+            },
+            {
+              "id": "cmvtkzxtp00oavrqon23qsaqk",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxtp00o8vrqo4hbq1n26"
+            },
+            {
+              "id": "cmvtkzxtx00otvrqosixwdudq",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxtx00orvrqo9s9er3nn"
+            },
+            {
+              "id": "cmvtkzxu600pcvrqomcax0cw6",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxu600pavrqozm5moepf"
+            },
+            {
+              "id": "cmvtkzxuf00pwvrqoqx6ov7m0",
+              "branchId": "cmvtkzxg70001vrqoka5n8sse",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxuf00puvrqoar4zw50u"
+            }
+          ],
+          "Crustos Demo — Main Bakery (CRUSTOS-DEMO-V1-MAIN)": [
+            {
+              "id": "cmvtkzxox00cpvrqo8wo0fkz9",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxox00cnvrqo1jwlqup8"
+            },
+            {
+              "id": "cmvtkzxoz00ctvrqo6yyerozi",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxoz00crvrqoh9fzq4op"
+            },
+            {
+              "id": "cmvtkzxp200cxvrqofhm5zyay",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxp200cvvrqoits8t7vf"
+            },
+            {
+              "id": "cmvtkzxp200cyvrqolcvl5bht",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxp200cvvrqoits8t7vf"
+            },
+            {
+              "id": "cmvtkzxp700d8vrqohkwoquvh",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxp700d6vrqoqzi3j885"
+            },
+            {
+              "id": "cmvtkzxp700d9vrqoqucuxtl4",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxp700d6vrqoqzi3j885"
+            },
+            {
+              "id": "cmvtkzxp700davrqohsr6idtn",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxp700d6vrqoqzi3j885"
+            },
+            {
+              "id": "cmvtkzxp900devrqo6j90djs0",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxp900dcvrqoznzl923a"
+            },
+            {
+              "id": "cmvtkzxpa00divrqoaurb34ny",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxpa00dgvrqohxfv8cwk"
+            },
+            {
+              "id": "cmvtkzxpa00djvrqo2olik617",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxpa00dgvrqohxfv8cwk"
+            },
+            {
+              "id": "cmvtkzxpf00dtvrqoq8vxikrf",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxpf00drvrqoodtrt497"
+            },
+            {
+              "id": "cmvtkzxpf00duvrqoefx7hv1i",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxpf00drvrqoodtrt497"
+            },
+            {
+              "id": "cmvtkzxpf00dvvrqodvdsbzem",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxpf00drvrqoodtrt497"
+            },
+            {
+              "id": "cmvtkzxpi00dzvrqon5869ch7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxpi00dxvrqog2cq921d"
+            },
+            {
+              "id": "cmvtkzxpk00e3vrqogpfoneta",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxpk00e1vrqowfzj72ek"
+            },
+            {
+              "id": "cmvtkzxpk00e4vrqoivm7o14j",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxpk00e1vrqowfzj72ek"
+            },
+            {
+              "id": "cmvtkzxpp00edvrqoetsbe396",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxpp00ebvrqoem9hqb78"
+            },
+            {
+              "id": "cmvtkzxpp00eevrqoder96c5z",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxpp00ebvrqoem9hqb78"
+            },
+            {
+              "id": "cmvtkzxpp00efvrqogkusp2hf",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxpp00ebvrqoem9hqb78"
+            },
+            {
+              "id": "cmvtkzxpr00ejvrqohwq6yye4",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxpr00ehvrqohol552wu"
+            },
+            {
+              "id": "cmvtkzxpr00ekvrqoj2diuvot",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxpr00ehvrqohol552wu"
+            },
+            {
+              "id": "cmvtkzxpr00elvrqodvmkph83",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxpr00ehvrqohol552wu"
+            },
+            {
+              "id": "cmvtkzxpt00epvrqofq0wme1t",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxpt00envrqofdmyfixm"
+            },
+            {
+              "id": "cmvtkzxpx00eyvrqopux25baa",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxpx00ewvrqoouzmqbom"
+            },
+            {
+              "id": "cmvtkzxpx00ezvrqov5fseb2y",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxpx00ewvrqoouzmqbom"
+            },
+            {
+              "id": "cmvtkzxpx00f0vrqont3umtrl",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxpx00ewvrqoouzmqbom"
+            },
+            {
+              "id": "cmvtkzxq000f4vrqo9bko7h4z",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxq000f2vrqodwjm56j2"
+            },
+            {
+              "id": "cmvtkzxq100f8vrqohp5l7imh",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxq100f6vrqonlgqz83h"
+            },
+            {
+              "id": "cmvtkzxq500fhvrqojmqll43j",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxq500ffvrqojg3a2ni6"
+            },
+            {
+              "id": "cmvtkzxq500fivrqo36l2xmkw",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxq500ffvrqojg3a2ni6"
+            },
+            {
+              "id": "cmvtkzxq500fjvrqovhuqrw6c",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxq500ffvrqojg3a2ni6"
+            },
+            {
+              "id": "cmvtkzxq700fnvrqothw8cz2g",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxq700flvrqokyd4zt3t"
+            },
+            {
+              "id": "cmvtkzxq900frvrqogce7zj3z",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxq900fpvrqozwpwo6da"
+            },
+            {
+              "id": "cmvtkzxqc00g0vrqo8zkttl72",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxqc00fyvrqolg5xwz9d"
+            },
+            {
+              "id": "cmvtkzxqc00g1vrqokv3yfctu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxqc00fyvrqolg5xwz9d"
+            },
+            {
+              "id": "cmvtkzxqf00g5vrqoouygp1zo",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxqf00g3vrqovqkmn40p"
+            },
+            {
+              "id": "cmvtkzxqf00g6vrqoh5fjodl7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxqf00g3vrqovqkmn40p"
+            },
+            {
+              "id": "cmvtkzxqf00g7vrqov3qro6yo",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxqf00g3vrqovqkmn40p"
+            },
+            {
+              "id": "cmvtkzxqi00gbvrqons3psq21",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxqi00g9vrqopxf74tf8"
+            },
+            {
+              "id": "cmvtkzxqn00gjvrqoo9xyw2xm",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxqn00ghvrqo4g4ar9ln"
+            },
+            {
+              "id": "cmvtkzxqn00gkvrqowt6uug0l",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxqn00ghvrqo4g4ar9ln"
+            },
+            {
+              "id": "cmvtkzxqq00govrqohyayqx22",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxqq00gmvrqo380pxct1"
+            },
+            {
+              "id": "cmvtkzxqq00gpvrqo82bq9zuh",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxqq00gmvrqo380pxct1"
+            },
+            {
+              "id": "cmvtkzxqq00gqvrqohwrmemqy",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxqq00gmvrqo380pxct1"
+            },
+            {
+              "id": "cmvtkzxqs00guvrqowufeo0ab",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxqs00gsvrqos8xtgcnl"
+            },
+            {
+              "id": "cmvtkzxqx00h2vrqoihsel3ys",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxqx00h0vrqoy75d8blp"
+            },
+            {
+              "id": "cmvtkzxqx00h3vrqotiqm38ht",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxqx00h0vrqoy75d8blp"
+            },
+            {
+              "id": "cmvtkzxqz00h7vrqovfe8y3mc",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxqz00h5vrqofkg4szjj"
+            },
+            {
+              "id": "cmvtkzxqz00h8vrqoei9ttf42",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxqz00h5vrqofkg4szjj"
+            },
+            {
+              "id": "cmvtkzxqz00h9vrqooy024fcp",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxqz00h5vrqofkg4szjj"
+            },
+            {
+              "id": "cmvtkzxr100hdvrqotpoktx23",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxr100hbvrqo92tjovp8"
+            },
+            {
+              "id": "cmvtkzxr100hevrqow1fz18ca",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxr100hbvrqo92tjovp8"
+            },
+            {
+              "id": "cmvtkzxr100hfvrqovynfibwe",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxr100hbvrqo92tjovp8"
+            },
+            {
+              "id": "cmvtkzxr400hnvrqo3c2eeowt",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxr400hlvrqojvfd5eqo"
+            },
+            {
+              "id": "cmvtkzxr600hrvrqozuuh56hy",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxr600hpvrqo52dcyglf"
+            },
+            {
+              "id": "cmvtkzxr600hsvrqofnmc9wib",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxr600hpvrqo52dcyglf"
+            },
+            {
+              "id": "cmvtkzxr800hwvrqot3bs1vqs",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxr800huvrqojlqxhl90"
+            },
+            {
+              "id": "cmvtkzxr800hxvrqob46it9q3",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxr800huvrqojlqxhl90"
+            },
+            {
+              "id": "cmvtkzxr800hyvrqof7jfzlvx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxr800huvrqojlqxhl90"
+            },
+            {
+              "id": "cmvtkzxrc00i6vrqoh9vd6xfa",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxrc00i4vrqo1lrafh23"
+            },
+            {
+              "id": "cmvtkzxrc00i7vrqo5h5j4od3",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxrc00i4vrqo1lrafh23"
+            },
+            {
+              "id": "cmvtkzxre00ibvrqox0su1imv",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxre00i9vrqoxsdscym5"
+            },
+            {
+              "id": "cmvtkzxre00icvrqov24jvr34",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxre00i9vrqoxsdscym5"
+            },
+            {
+              "id": "cmvtkzxrg00igvrqorbsow5z0",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxrg00ievrqo6b3fpv6w"
+            },
+            {
+              "id": "cmvtkzxrg00ihvrqohw4sscbw",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxrg00ievrqo6b3fpv6w"
+            },
+            {
+              "id": "cmvtkzxrg00iivrqobir0p2qw",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxrg00ievrqo6b3fpv6w"
+            },
+            {
+              "id": "cmvtkzxrk00iqvrqo5q199ggu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxrk00iovrqofmzhvtu3"
+            },
+            {
+              "id": "cmvtkzxrk00irvrqo67xkloc3",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxrk00iovrqofmzhvtu3"
+            },
+            {
+              "id": "cmvtkzxrl00ivvrqoks3c3r31",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxrl00itvrqolq86j9we"
+            },
+            {
+              "id": "cmvtkzxrl00iwvrqokwsxxr76",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxrl00itvrqolq86j9we"
+            },
+            {
+              "id": "cmvtkzxrn00j0vrqovgbzvv7x",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxrn00iyvrqondvzjkkn"
+            },
+            {
+              "id": "cmvtkzxrn00j1vrqo3q5yp53z",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxrn00iyvrqondvzjkkn"
+            },
+            {
+              "id": "cmvtkzxrn00j2vrqoyqxtvadp",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxrn00iyvrqondvzjkkn"
+            },
+            {
+              "id": "cmvtkzxrr00jcvrqoxas9225d",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxrr00javrqoclavk9di"
+            },
+            {
+              "id": "cmvtkzxrt00jgvrqocd8qm99q",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxrt00jevrqo8k57of6g"
+            },
+            {
+              "id": "cmvtkzxrt00jhvrqosl7vwnf6",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxrt00jevrqo8k57of6g"
+            },
+            {
+              "id": "cmvtkzxrv00jlvrqoa4wj6ddq",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxrv00jjvrqos29oxg55"
+            },
+            {
+              "id": "cmvtkzxrv00jmvrqon21t9l34",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxrv00jjvrqos29oxg55"
+            },
+            {
+              "id": "cmvtkzxrz00jwvrqo1hhw98nx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxrz00juvrqo5rmqiflu"
+            },
+            {
+              "id": "cmvtkzxs100k0vrqo5s7r0jfi",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxs100jyvrqooxdfsat5"
+            },
+            {
+              "id": "cmvtkzxs100k1vrqou8m7f6gt",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxs100jyvrqooxdfsat5"
+            },
+            {
+              "id": "cmvtkzxs300k5vrqondbwsdbz",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxs200k3vrqo6hw6rgyj"
+            },
+            {
+              "id": "cmvtkzxs300k6vrqowrzsyfpw",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxs200k3vrqo6hw6rgyj"
+            },
+            {
+              "id": "cmvtkzxs600kgvrqov6yoiogx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxs600kevrqo1yb3hwnx"
+            },
+            {
+              "id": "cmvtkzxs900kkvrqoafzm2wv3",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxs900kivrqohhw4uugc"
+            },
+            {
+              "id": "cmvtkzxsc00kovrqorlay4ak7",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxsc00kmvrqocgjc0eb2"
+            },
+            {
+              "id": "cmvtkzxsc00kpvrqo9v9q0mtl",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxsc00kmvrqocgjc0eb2"
+            },
+            {
+              "id": "cmvtkzxsh00kyvrqojwo0ovo4",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxsh00kwvrqouf90zxzq"
+            },
+            {
+              "id": "cmvtkzxsh00kzvrqoapfqq84d",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxsh00kwvrqouf90zxzq"
+            },
+            {
+              "id": "cmvtkzxsh00l0vrqoqnrrtf1i",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxsh00kwvrqouf90zxzq"
+            },
+            {
+              "id": "cmvtkzxsj00l4vrqo8pqf614r",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxsj00l2vrqo9e9h8pfj"
+            },
+            {
+              "id": "cmvtkzxsk00l8vrqo1p17nlnq",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxsk00l6vrqoakbpxs3y"
+            },
+            {
+              "id": "cmvtkzxsk00l9vrqofaytpik5",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxsk00l6vrqoakbpxs3y"
+            },
+            {
+              "id": "cmvtkzxso00ljvrqotf578cfc",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxso00lhvrqoknu4t6c7"
+            },
+            {
+              "id": "cmvtkzxso00lkvrqo9gnkhu4l",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxso00lhvrqoknu4t6c7"
+            },
+            {
+              "id": "cmvtkzxso00llvrqomq4jg5hz",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhb001avrqor3ue11ot",
+              "saleTransactionId": "cmvtkzxso00lhvrqoknu4t6c7"
+            },
+            {
+              "id": "cmvtkzxsq00lpvrqo6v927vyt",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxsq00lnvrqo31ui7b07"
+            },
+            {
+              "id": "cmvtkzxss00ltvrqotdl1kzbf",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhp001lvrqoyd4x83hl",
+              "saleTransactionId": "cmvtkzxss00lrvrqoetn5d771"
+            },
+            {
+              "id": "cmvtkzxss00luvrqorvma7gy5",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "saleTransactionId": "cmvtkzxss00lrvrqoetn5d771"
+            },
+            {
+              "id": "cmvtkzxsw00m4vrqo2oaig52e",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxsw00m2vrqoz7poj8p7"
+            },
+            {
+              "id": "cmvtkzxsw00m5vrqooqiufhfs",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxsw00m2vrqoz7poj8p7"
+            },
+            {
+              "id": "cmvtkzxsw00m6vrqocxwcsqft",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxsw00m2vrqoz7poj8p7"
+            },
+            {
+              "id": "cmvtkzxsy00mavrqomz7rglye",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxsy00m8vrqoh0n68pab"
+            },
+            {
+              "id": "cmvtkzxt000mevrqowf1q8tkl",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxt000mcvrqov8l04v0q"
+            },
+            {
+              "id": "cmvtkzxt300mnvrqoop2jqnv6",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxt300mlvrqoankvuf6b"
+            },
+            {
+              "id": "cmvtkzxt300movrqol6n2f6cn",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxt300mlvrqoankvuf6b"
+            },
+            {
+              "id": "cmvtkzxt300mpvrqoaz974m90",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhl001ivrqofuyqsixn",
+              "saleTransactionId": "cmvtkzxt300mlvrqoankvuf6b"
+            },
+            {
+              "id": "cmvtkzxt500mtvrqopowyaxjv",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxt500mrvrqorfbk0654"
+            },
+            {
+              "id": "cmvtkzxt500muvrqobwe2j507",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxt500mrvrqorfbk0654"
+            },
+            {
+              "id": "cmvtkzxt500mvvrqoa7z2ls7i",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxt500mrvrqorfbk0654"
+            },
+            {
+              "id": "cmvtkzxt700mzvrqob5krfglg",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxt700mxvrqow0osp83n"
+            },
+            {
+              "id": "cmvtkzxtb00n8vrqohae1htgd",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxtb00n6vrqo4vpv30an"
+            },
+            {
+              "id": "cmvtkzxtb00n9vrqog1jcb5rt",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxtb00n6vrqo4vpv30an"
+            },
+            {
+              "id": "cmvtkzxtb00navrqo4pb1glsb",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxtb00n6vrqo4vpv30an"
+            },
+            {
+              "id": "cmvtkzxte00nevrqomvja7v17",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxte00ncvrqortipf1t9"
+            },
+            {
+              "id": "cmvtkzxte00nfvrqowuoi905v",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxte00ncvrqortipf1t9"
+            },
+            {
+              "id": "cmvtkzxte00ngvrqovm58kx60",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxte00ncvrqortipf1t9"
+            },
+            {
+              "id": "cmvtkzxtg00nkvrqobw7z9o1k",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxtf00nivrqo1h8bb254"
+            },
+            {
+              "id": "cmvtkzxtj00ntvrqonvg8k18q",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxtj00nrvrqo3btmhs5p"
+            },
+            {
+              "id": "cmvtkzxtj00nuvrqoj83wwqu0",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxtj00nrvrqo3btmhs5p"
+            },
+            {
+              "id": "cmvtkzxtl00nyvrqoow8qtv7q",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxtl00nwvrqoffnz2g7y"
+            },
+            {
+              "id": "cmvtkzxtl00nzvrqoe3zdpx2l",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxtl00nwvrqoffnz2g7y"
+            },
+            {
+              "id": "cmvtkzxtl00o0vrqom5zwq6l3",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxtl00nwvrqoffnz2g7y"
+            },
+            {
+              "id": "cmvtkzxtn00o4vrqouxa6pufc",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxtn00o2vrqoxicrrht1"
+            },
+            {
+              "id": "cmvtkzxtn00o5vrqo38s15rtu",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxtn00o2vrqoxicrrht1"
+            },
+            {
+              "id": "cmvtkzxtn00o6vrqo1xv114dy",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxtn00o2vrqoxicrrht1"
+            },
+            {
+              "id": "cmvtkzxtr00oevrqo7p2rt58i",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhh001fvrqoitq9s6fs",
+              "saleTransactionId": "cmvtkzxtr00ocvrqohsecixfl"
+            },
+            {
+              "id": "cmvtkzxtr00ofvrqotie9zf7b",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxtr00ocvrqohsecixfl"
+            },
+            {
+              "id": "cmvtkzxtt00ojvrqooeo66c9b",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhn001kvrqo2q7h8uze",
+              "saleTransactionId": "cmvtkzxtt00ohvrqodqguqqfv"
+            },
+            {
+              "id": "cmvtkzxtt00okvrqobf0ciqe1",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxtt00ohvrqodqguqqfv"
+            },
+            {
+              "id": "cmvtkzxtt00olvrqobus4vgj1",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxtt00ohvrqodqguqqfv"
+            },
+            {
+              "id": "cmvtkzxtv00opvrqohrcv5het",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxtv00onvrqovdovicas"
+            },
+            {
+              "id": "cmvtkzxtz00oxvrqo32882f52",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxtz00ovvrqoh3bn2cvt"
+            },
+            {
+              "id": "cmvtkzxtz00oyvrqo3abitxmy",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhd001bvrqo4s9u0k2m",
+              "saleTransactionId": "cmvtkzxtz00ovvrqoh3bn2cvt"
+            },
+            {
+              "id": "cmvtkzxu100p2vrqoz3pj5wst",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxu100p0vrqoqrbsihx5"
+            },
+            {
+              "id": "cmvtkzxu100p3vrqo9w5bjp1t",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxu100p0vrqoqrbsihx5"
+            },
+            {
+              "id": "cmvtkzxu100p4vrqo5uy3mtww",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxu100p0vrqoqrbsihx5"
+            },
+            {
+              "id": "cmvtkzxu400p8vrqoibdzpfbb",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhg001evrqod52ht9us",
+              "saleTransactionId": "cmvtkzxu400p6vrqomfvpmv3r"
+            },
+            {
+              "id": "cmvtkzxua00pgvrqole9rvw15",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh70017vrqofzyjcrf4",
+              "saleTransactionId": "cmvtkzxua00pevrqo5u92lkvm"
+            },
+            {
+              "id": "cmvtkzxua00phvrqovj7c0pev",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxh90018vrqo7fclwvi5",
+              "saleTransactionId": "cmvtkzxua00pevrqo5u92lkvm"
+            },
+            {
+              "id": "cmvtkzxuc00plvrqoso9nk6jq",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhe001cvrqocq1nfksz",
+              "saleTransactionId": "cmvtkzxuc00pjvrqonivsg92q"
+            },
+            {
+              "id": "cmvtkzxuc00pmvrqopia3nw8g",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhm001jvrqoxap50tgb",
+              "saleTransactionId": "cmvtkzxuc00pjvrqonivsg92q"
+            },
+            {
+              "id": "cmvtkzxud00pqvrqof34c2dzx",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhk001hvrqo1cde3pw2",
+              "saleTransactionId": "cmvtkzxud00povrqouj1zyeot"
+            },
+            {
+              "id": "cmvtkzxud00prvrqoywytx93s",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxha0019vrqojyg6y9ri",
+              "saleTransactionId": "cmvtkzxud00povrqouj1zyeot"
+            },
+            {
+              "id": "cmvtkzxud00psvrqoxppzngi1",
+              "branchId": "cmvtkzxfy0000vrqokvrnibow",
+              "productId": "cmvtkzxhj001gvrqogoh1nrfd",
+              "saleTransactionId": "cmvtkzxud00povrqouj1zyeot"
+            }
+          ]
+        }
+      },
+      "shift_reports": {
+        "count": 4,
+        "byBranch": {
+          "Biasong (11)": [
+            {
+              "id": "cmw4b5b0d0001vr5ghhfnsk2i",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "version": 3,
+              "status": "submitted",
+              "businessDate": "2026-11-06T00:00:00.000Z",
+              "shiftType": "morning"
+            },
+            {
+              "id": "cmw4cju2r000hvr5g4pupbd9d",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "version": 3,
+              "status": "submitted",
+              "businessDate": "2026-11-06T00:00:00.000Z",
+              "shiftType": "night"
+            },
+            {
+              "id": "cmw4fd0k5000vvr5g3a1t51o2",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "version": 4,
+              "status": "approved",
+              "businessDate": "2026-11-07T00:00:00.000Z",
+              "shiftType": "morning"
+            },
+            {
+              "id": "cmw5na7bg000bvrrco4nfdhqs",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "version": 4,
+              "status": "approved",
+              "businessDate": "2026-11-07T00:00:00.000Z",
+              "shiftType": "night"
+            }
+          ]
+        }
+      },
+      "shift_expenses": {
+        "count": 4,
+        "byBranch": {
+          "Biasong (11)": [
+            {
+              "id": "cmw4cfloi0006vr5gnw0nnuuq",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4b5b0d0001vr5ghhfnsk2i"
+            },
+            {
+              "id": "cmw4cju3n000kvr5gys8nzncz",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4cju2r000hvr5g4pupbd9d"
+            },
+            {
+              "id": "cmw5n817y0002vrrc1455dask",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw5na7cs000evrrcw36tjtkm",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw5na7bg000bvrrco4nfdhqs"
+            }
+          ]
+        }
+      },
+      "shift_cash_movements": {
+        "count": 0,
+        "byBranch": {}
+      },
+      "shift_sales_adjustments": {
+        "count": 0,
+        "byBranch": {}
+      },
+      "shift_report_product_sales": {
+        "count": 4,
+        "byBranch": {
+          "Biasong (11)": [
+            {
+              "id": "cmw4cfloo0007vr5gquplkwo0",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "reportId": "cmw4b5b0d0001vr5ghhfnsk2i"
+            },
+            {
+              "id": "cmw4cju3q000lvr5g7b0sko3j",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "reportId": "cmw4cju2r000hvr5g4pupbd9d"
+            },
+            {
+              "id": "cmw5n81850003vrrcszaii9mi",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw5na7cw000fvrrc2tw86b6o",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "productId": "cmvtkzxhf001dvrqomyki8lvh",
+              "reportId": "cmw5na7bg000bvrrco4nfdhqs"
+            }
+          ]
+        }
+      },
+      "shift_report_images": {
+        "count": 1,
+        "byBranch": {
+          "Biasong (11)": [
+            {
+              "id": "cmw4fd0m0000zvr5goj3qooo1",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            }
+          ]
+        }
+      },
+      "shift_report_revisions": {
+        "count": 6,
+        "byBranch": {
+          "Biasong (11)": [
+            {
+              "id": "cmw4cflpr000dvr5gdxu3fmn5",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4b5b0d0001vr5ghhfnsk2i"
+            },
+            {
+              "id": "cmw4cju4h000pvr5g7ss0rel6",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4cju2r000hvr5g4pupbd9d"
+            },
+            {
+              "id": "cmw5n819d0007vrrc9ijh020g",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw5na7du000jvrrcjv8etrcf",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw5na7bg000bvrrco4nfdhqs"
+            },
+            {
+              "id": "cmw5pcv970001vr908funqnfe",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw5pd80y0005vr9006cnfidf",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw5na7bg000bvrrco4nfdhqs"
+            }
+          ]
+        }
+      },
+      "shift_report_events": {
+        "count": 16,
+        "byBranch": {
+          "Biasong (11)": [
+            {
+              "id": "cmw4b5b0m0003vr5gks0jpwze",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4b5b0d0001vr5ghhfnsk2i"
+            },
+            {
+              "id": "cmw4cfloq0009vr5g1ttn77ew",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4b5b0d0001vr5ghhfnsk2i"
+            },
+            {
+              "id": "cmw4cflos000bvr5gisbtg6h6",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4b5b0d0001vr5ghhfnsk2i"
+            },
+            {
+              "id": "cmw4cflpy000fvr5gvjeipeqt",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4b5b0d0001vr5ghhfnsk2i"
+            },
+            {
+              "id": "cmw4cju2v000jvr5gguufweuw",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4cju2r000hvr5g4pupbd9d"
+            },
+            {
+              "id": "cmw4cju3s000nvr5gya85w4mn",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4cju2r000hvr5g4pupbd9d"
+            },
+            {
+              "id": "cmw4cju4j000rvr5gpac01s60",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4cju2r000hvr5g4pupbd9d"
+            },
+            {
+              "id": "cmw4fd0kc000xvr5gxxoa0iao",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw4fd0oq0011vr5gexmbt8mo",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw5n81870005vrrcmab37exy",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw5n819m0009vrrcnaf0tbj6",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw5na7bk000dvrrcaxq7cul3",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw5na7bg000bvrrco4nfdhqs"
+            },
+            {
+              "id": "cmw5na7cy000hvrrcde18jrkr",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw5na7bg000bvrrco4nfdhqs"
+            },
+            {
+              "id": "cmw5na7dy000lvrrcukcm3y1o",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw5na7bg000bvrrco4nfdhqs"
+            },
+            {
+              "id": "cmw5pcv9c0003vr903arwdqan",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw4fd0k5000vvr5g3a1t51o2"
+            },
+            {
+              "id": "cmw5pd8100007vr90438hhcro",
+              "branchId": "cmvwbzd7c0001vr1guyujnxuo",
+              "reportId": "cmw5na7bg000bvrrco4nfdhqs"
+            }
+          ]
+        }
+      },
+      "forecasts": {
+        "count": 0,
+        "byBranch": {}
+      },
+      "account_activation_tokens": {
+        "count": 0,
+        "byBranch": {}
+      },
+      "users": {
+        "count": 0,
+        "byBranch": {}
+      }
+    },
+    "total": 616
+  },
+  "preserve": {
+    "account_audit_events": "all 4 records",
+    "staff_admins": [
+      "cmvtjtru80000vroonhnmqsr3",
+      "cmvtkahyc0000vrhc8xzei8jr"
+    ],
+    "branch": "cmvwbzd7c0001vr1guyujnxuo",
+    "app_settings": [
+      "cmvtkzxku007qvrqobigmn9zi"
+    ]
+  }
+}

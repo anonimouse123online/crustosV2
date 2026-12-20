@@ -1,104 +1,34 @@
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { api } from '@/api/client';
+import { useAuth } from '@/lib/AuthContext';
+import { assignedBranchId, inventoryLoadErrorMessage } from '@/lib/branch-inventory';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { AlertTriangle, Package, TrendingDown, CheckCircle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AlertTriangle, ClipboardCheck, Package, TrendingDown } from 'lucide-react';
 
 export default function InventoryOverview() {
-  const { data: ingredients = [], isLoading } = useQuery({
-    queryKey: ['ingredients'],
-    queryFn: () => base44.entities.Ingredient.list(),
-  });
-  const { data: products = [] } = useQuery({
-    queryKey: ['products'],
-    queryFn: () => base44.entities.Product.list(),
-  });
+  const { user } = useAuth();
+  const branchId = assignedBranchId(user);
+  const { data: inventory, isLoading, isError, error, refetch } = useQuery({ queryKey: ['branch-inventory', branchId], queryFn: () => api.inventory.branch(branchId), enabled: Boolean(branchId), retry: false });
+  const items = inventory?.items || [];
+  const label = status => status?.replaceAll('_', ' ').replace(/\b\w/g, char => char.toUpperCase());
 
-  const lowStock = ingredients.filter(i => i.current_stock <= (i.reorder_point || 0));
-  const criticalStock = ingredients.filter(i => i.current_stock <= (i.safety_stock || 0));
-  const healthyStock = ingredients.filter(i => i.current_stock > (i.reorder_point || 0));
-
-  const getStockStatus = (ingredient) => {
-    if (ingredient.current_stock <= (ingredient.safety_stock || 0)) return { label: 'Critical', color: 'bg-red-100 text-red-700 border-red-200' };
-    if (ingredient.current_stock <= (ingredient.reorder_point || 0)) return { label: 'Low', color: 'bg-amber-100 text-amber-700 border-amber-200' };
-    return { label: 'OK', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
-  };
-
-  const getStockPct = (ingredient) => {
-    const max = ingredient.max_stock || (ingredient.reorder_point || 1) * 3;
-    return Math.min(100, (ingredient.current_stock / max) * 100);
-  };
-
-  return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-xl font-sora font-bold">Inventory Overview</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Real-time stock levels across all items</p>
-      </div>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: 'Total Ingredients', value: ingredients.length, icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Healthy Stock', value: healthyStock.length, icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-          { label: 'Low Stock', value: lowStock.length, icon: TrendingDown, color: 'text-amber-600', bg: 'bg-amber-50' },
-          { label: 'Critical', value: criticalStock.length, icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50' },
-        ].map(item => (
-          <Card key={item.label} className="border border-border">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className={`w-10 h-10 ${item.bg} rounded-xl flex items-center justify-center`}>
-                <item.icon className={`w-5 h-5 ${item.color}`} />
-              </div>
-              <div>
-                <p className="text-2xl font-bold font-sora">{item.value}</p>
-                <p className="text-xs text-muted-foreground">{item.label}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Ingredient Stock Table */}
-      <Card className="border border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">Ingredient Stock Levels</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">{Array(5).fill(0).map((_, i) => <div key={i} className="h-12 bg-muted animate-pulse rounded-lg" />)}</div>
-          ) : ingredients.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground py-8">No ingredients found. Add ingredients to track stock.</p>
-          ) : (
-            <div className="space-y-3">
-              {ingredients.map(ingredient => {
-                const status = getStockStatus(ingredient);
-                const pct = getStockPct(ingredient);
-                return (
-                  <div key={ingredient.id} className="flex items-center gap-4 py-2 border-b border-border last:border-0">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium">{ingredient.name}</span>
-                        <Badge variant="outline" className={`text-[10px] ${status.color}`}>{status.label}</Badge>
-                      </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Progress value={pct} className="h-1.5 flex-1" />
-                        <span className="text-xs text-muted-foreground whitespace-nowrap">
-                          {ingredient.current_stock} / {ingredient.max_stock || 'N/A'} {ingredient.unit}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-xs text-muted-foreground">Reorder at</p>
-                      <p className="text-xs font-medium">{ingredient.reorder_point || '—'} {ingredient.unit}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
+  return <div className="p-6 space-y-5">
+    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-sora font-bold">Inventory Overview</h1><p className="mt-0.5 text-sm text-muted-foreground">Verified stock and warning levels for {inventory?.branch?.name || user?.operational_branch_name || 'your assigned bakery'}.</p></div><div className="flex items-center gap-2"><Button asChild disabled={!branchId}><Link to="/inventory/ingredients"><ClipboardCheck className="mr-2 h-4 w-4" />Manage stock</Link></Button></div></header>
+    {!branchId && <Card><CardContent className="p-5 text-sm">This account has no valid operational bakery assignment.</CardContent></Card>}
+    {isError && <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm"><span className="text-destructive">{inventoryLoadErrorMessage(error)}</span><Button variant="outline" size="sm" onClick={() => refetch()}>Retry</Button></CardContent></Card>}
+    {isLoading && <p className="text-sm text-muted-foreground">Loading branch inventory…</p>}
+    {inventory && <>
+      {!inventory.setup_complete && <Card className="border-amber-300 bg-amber-50/60"><CardContent className="flex gap-3 p-4 text-sm"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" /><div><p className="font-medium">Inventory setup required. Record verified opening stock for this bakery.</p><p className="mt-1 text-muted-foreground">{inventory.unverified} active ingredient balances are unverified. Unverified balances are not treated as zero and are excluded from stock warnings. Record physical counts in Ingredients.</p></div></CardContent></Card>}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[
+        { label: 'Active ingredients', value: inventory.total_ingredients, icon: Package },
+        { label: 'Low stock', value: inventory.low_stock, icon: TrendingDown },
+        { label: 'Out of stock', value: inventory.out_of_stock, icon: AlertTriangle },
+        { label: 'Unverified', value: inventory.unverified, icon: ClipboardCheck },
+      ].map(stat => <Card key={stat.label}><CardContent className="flex items-center gap-3 p-4"><stat.icon className="h-4 w-4 text-primary" /><div><p className="text-xs text-muted-foreground">{stat.label}</p><p className="text-xl font-semibold">{stat.value}</p></div></CardContent></Card>)}</div>
+      <Card><CardHeader><CardTitle className="text-base">Branch ingredient balances</CardTitle></CardHeader><CardContent className="overflow-x-auto p-0"><table className="w-full min-w-[700px] text-sm"><thead><tr className="border-b bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">{['Ingredient', 'Verified stock', 'Reorder level', 'Minimum stock', 'Status', 'Last update'].map(item => <th className="px-4 py-3" key={item}>{item}</th>)}</tr></thead><tbody>{items.length ? items.map(item => <tr key={item.id} className="border-b last:border-0"><td className="px-4 py-3 font-medium">{item.name}</td><td className="px-4 py-3">{item.current_stock == null ? 'Unverified' : `${item.current_stock} ${item.unit}`}</td><td className="px-4 py-3">{item.reorder_point == null ? 'Not configured' : `${item.reorder_point} ${item.unit}`}</td><td className="px-4 py-3">{item.safety_stock == null ? 'Not configured' : `${item.safety_stock} ${item.unit}`}</td><td className="px-4 py-3"><Badge variant="outline">{label(item.stock_status)}</Badge></td><td className="px-4 py-3 text-xs text-muted-foreground">{item.last_updated_at ? new Date(item.last_updated_at).toLocaleString() : 'Never verified'}</td></tr>) : <tr><td colSpan={6} className="py-10 text-center text-muted-foreground">No active ingredients are configured for this branch.</td></tr>}</tbody></table></CardContent></Card>
+    </>}
+  </div>;
 }

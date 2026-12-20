@@ -1,0 +1,391 @@
+{
+  "batch": 2,
+  "marker": "codex-sample data",
+  "run_date": "2026-11-13",
+  "environment": {
+    "kind": "isolated local PostgreSQL cluster",
+    "database": "crustos_v2",
+    "host": "127.0.0.1",
+    "port": 5433,
+    "encoding": "UTF8",
+    "data_directory": "C:\\Users\\KURTPA~1\\AppData\\Local\\Temp\\crustosv2-b1-utf8-20261112-230846-data",
+    "branch_count": 3,
+    "existing_database_modified": false,
+    "test_data_deleted": false,
+    "cluster_stopped_after_test": true,
+    "frontend_backend_stopped_after_test": true,
+    "cluster_system_identifier": "7707302179892393896",
+    "backend_port": 5001,
+    "frontend_port": 5173,
+    "backend_database_port_verified": 5433,
+    "live_backend_started": true,
+    "live_frontend_started": true,
+    "cluster_restarted_for_batch_2": true,
+    "original_database_modified": false
+  },
+  "preserved_setup_artifacts": [
+    {
+      "data_directory": "C:\\Users\\KURTPA~1\\AppData\\Local\\Temp\\crustosv2-b1-20261112-230739-data",
+      "status": "stopped_not_deleted",
+      "note": "Initial migration failed because WIN1252 cannot store the peso sign; no QA account was created in this cluster."
+    }
+  ],
+  "accounts_created": [
+    {
+      "id": "cmwdp2ch40000vrl4bm66vo35",
+      "display_name": "codex-sample data Super Admin",
+      "username": "codex_sample_data_super_admin_20261112_2315",
+      "email": null,
+      "role": "admin",
+      "status": "active",
+      "branch_id": null,
+      "created_via": "backend/src/scripts/setup-admin.js"
+    },
+    {
+      "id": "cmwe9juft0000vrh4tu3wbvpv",
+      "display_name": "codex-sample data Recovery Admin",
+      "username": "codex_sample_data_recovery_admin_20261113_0053_e47b",
+      "email": null,
+      "role": "admin",
+      "status": "active",
+      "branch_id": null,
+      "created_via": "backend/src/scripts/setup-admin.js (temporary recovery account)"
+    },
+    {
+      "id": "cmwe9qd8u0000vry0dkz6i2rg",
+      "display_name": "codex-sample data Recovery Admin",
+      "username": "codex_sample_data_recovery_admin_20261113_0058_a7e1",
+      "email": null,
+      "role": "admin",
+      "status": "active",
+      "branch_id": null,
+      "created_via": "backend/src/scripts/setup-admin.js (temporary recovery account)"
+    },
+    {
+      "id": "cmwe9vnxg0000vrqk2lnxnazu",
+      "display_name": "codex-sample data Recovery Admin",
+      "username": "codex_sample_data_recovery_admin_20261113_0102_f96b",
+      "email": null,
+      "role": "admin",
+      "status": "active",
+      "branch_id": null,
+      "created_via": "backend/src/scripts/setup-admin.js (temporary recovery account)"
+    },
+    {
+      "id": "cmwe9z8j50000vraou9lbto63",
+      "display_name": "codex-sample data Recovery Admin",
+      "username": "codex_sample_data_recovery_admin_20261113_0105_ccdb",
+      "email": null,
+      "role": "admin",
+      "status": "active",
+      "branch_id": null,
+      "created_via": "backend/src/scripts/setup-admin.js (temporary recovery account)"
+    },
+    {
+      "id": "cmwea2brr0000vrk4iumqzi6e",
+      "display_name": "codex-sample data Recovery Admin",
+      "username": "codex_sample_data_recovery_admin_20261113_0107_3447",
+      "email": null,
+      "role": "admin",
+      "status": "active",
+      "branch_id": null,
+      "created_via": "backend/src/scripts/setup-admin.js (temporary recovery account)"
+    },
+    {
+      "id": "cmwea4ab50000vr20d0lqls5u",
+      "display_name": "codex-sample data Recovery Admin",
+      "username": "codex_sample_data_recovery_admin_20261113_0109_2ed7",
+      "email": null,
+      "role": "admin",
+      "status": "active",
+      "branch_id": null,
+      "created_via": "backend/src/scripts/setup-admin.js (temporary recovery account)"
+    },
+    {
+      "id": "cmwea77gk0000vr1k54725834",
+      "display_name": "codex-sample data Recovery Admin",
+      "username": "codex_sample_data_recovery_admin_20261113_0111_924e",
+      "email": null,
+      "role": "admin",
+      "status": "active",
+      "branch_id": null,
+      "created_via": "backend/src/scripts/setup-admin.js (temporary recovery account)"
+    },
+    {
+      "id": "cmweadkpf002bvr0ccymowkxh",
+      "display_name": "codex-sample data Manager QA Updated 20261113_0116_09b9",
+      "username": "codex_sample_data_manager_20261113_0116_09b9",
+      "email": "codex.sample.data.manager.20261113_0116_09b9@example.invalid",
+      "role": "manager",
+      "status": "active",
+      "branch_id": "cmwe9qhxv0006vr0cqqws5t2t",
+      "created_via": "Settings > Users & Access UI (edited)"
+    },
+    {
+      "id": "cmweadn8z002hvr0cvkhk5el0",
+      "display_name": "codex-sample data Branch Owner A 20261113_0116_09b9",
+      "username": "codex_sample_data_owner_a_20261113_0116_09b9",
+      "email": "codex.sample.data.owner.a.20261113_0116_09b9@example.invalid",
+      "role": "owner",
+      "status": "active",
+      "branch_id": "cmwe9qhxv0006vr0cqqws5t2t",
+      "created_via": "Branches UI > Manage owner"
+    },
+    {
+      "id": "cmweadnx6002lvr0cezkb8qy0",
+      "display_name": "codex-sample data Branch Owner B 20261113_0116_09b9",
+      "username": "codex_sample_data_owner_b_20261113_0116_09b9",
+      "email": "codex.sample.data.owner.b.20261113_0116_09b9@example.invalid",
+      "role": "owner",
+      "status": "active",
+      "branch_id": "cmwe9qjrt000gvr0ctf0wjifw",
+      "created_via": "Branches UI > Manage owner"
+    },
+    {
+      "id": "cmweadqsn002pvr0cqedoqhht",
+      "display_name": "codex-sample data Cashier 20261113_0116_09b9",
+      "username": "codex_sample_data_cashier_20261113_0116_09b9",
+      "email": "codex.sample.data.cashier.20261113_0116_09b9@example.invalid",
+      "role": "cashier",
+      "status": "active",
+      "branch_id": "cmwe9qhxv0006vr0cqqws5t2t",
+      "created_via": "Branch Owner UI > Settings > Users & Access (status edited by admin)"
+    },
+    {
+      "id": "cmweadrr7002tvr0cmqpop0kh",
+      "display_name": "codex-sample data Production Staff 20261113_0116_09b9",
+      "username": "codex_sample_data_production_20261113_0116_09b9",
+      "email": "codex.sample.data.production.20261113_0116_09b9@example.invalid",
+      "role": "production_staff",
+      "status": "active",
+      "branch_id": "cmwe9qhxv0006vr0cqqws5t2t",
+      "created_via": "Branch Owner UI > Settings > Users & Access"
+    }
+  ],
+  "identifiers_used_without_account_creation": [
+    {
+      "purpose": "pre-backend invalid credential probe",
+      "username": "codex_sample_data_qa_invalid_20261112_2259",
+      "email": null,
+      "account_created": false,
+      "result": "API connection refused before backend startup"
+    },
+    {
+      "purpose": "live unknown username login",
+      "username": "codex_sample_data_unknown_20261112_2315",
+      "email": null,
+      "account_created": false,
+      "result": "HTTP 401 Invalid username or password"
+    },
+    {
+      "purpose": "staff creation attempt without required branch",
+      "display_name": "codex-sample data Staff QA",
+      "username": "codex_sample_data_staff_20261112_2315",
+      "email": "codex.sample.data.staff.20261112_2315@example.invalid",
+      "account_id": null,
+      "account_created": false,
+      "result": "HTTP 400 BRANCH_REQUIRED"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0058_a7e1",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0058_a7e1",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0102_f96b",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0102_f96b",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0105_ccdb",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0105_ccdb",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0107_3447",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0107_3447",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0109_2ed7",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0109_2ed7",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0111_924e",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0111_924e",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0112_99c0",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0112_99c0",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0114_2440",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0114_2440",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0115_7891",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0115_7891",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch name validation",
+      "display_name": "codex-sample data",
+      "code": "CDXDUPNAME20261113_0116_09b9",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "duplicate branch code validation",
+      "display_name": "codex-sample data duplicate code 20261113_0116_09b9",
+      "code": "CDX202611130058A7E1A",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "invalid non-existent branch assignment",
+      "username": "codex_sample_data_invalid_branch_20261113_0116_09b9",
+      "email": "codex.sample.data.invalid.branch.20261113_0116_09b9@example.invalid",
+      "account_created": false,
+      "result": "HTTP 500"
+    },
+    {
+      "purpose": "duplicate username validation",
+      "username": "codex_sample_data_manager_20261113_0116_09b9",
+      "email": "codex.sample.data.duplicate.20261113_0116_09b9@example.invalid",
+      "account_created": false,
+      "result": "HTTP 409"
+    },
+    {
+      "purpose": "Branch Owner cross-branch staff assignment attempt",
+      "username": "codex_sample_data_owner_bypass_20261113_0116_09b9",
+      "account_created": false,
+      "result": "HTTP 500"
+    }
+  ],
+  "credentials_or_tokens_recorded": false,
+  "branch_created": true,
+  "cleanup_performed": false,
+  "branches_created": [
+    {
+      "id": "cmwe9qhxv0006vr0cqqws5t2t",
+      "name": "codex-sample data",
+      "code": "CDX202611130058A7E1A",
+      "status": "active",
+      "created_via": "Branches UI",
+      "purpose": "required Batch 2 branch"
+    },
+    {
+      "id": "cmwe9qjfe000cvr0cdfjf4pbv",
+      "name": "codex-sample data repeat 20261113_0058_a7e1",
+      "code": "CDXREPEAT202611130058A7E1",
+      "status": "active",
+      "created_via": "Branches UI (rapid repeated-submit probe)",
+      "purpose": "duplicate-submit safety"
+    },
+    {
+      "id": "cmwe9qjrt000gvr0ctf0wjifw",
+      "name": "codex-sample data isolation",
+      "code": "CDX202611130058A7E1B",
+      "status": "active",
+      "created_via": "Branches UI",
+      "purpose": "second isolated branch for branch-access testing"
+    }
+  ],
+  "batch_2_summary": {
+    "status": "complete",
+    "scenario_counts": {
+      "PASS": 42,
+      "FAIL": 4
+    },
+    "branches_created": 3,
+    "accounts_registered": 13,
+    "original_database_modified": false,
+    "cluster_stopped_after_test": true,
+    "frontend_backend_stopped_after_test": true
+  }
+}

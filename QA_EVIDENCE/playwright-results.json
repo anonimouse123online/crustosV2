@@ -1,0 +1,120 @@
+{
+  "date": "2026-11-12",
+  "browser": {
+    "automation": "Playwright Core",
+    "browserType": "chromium",
+    "executable": "Microsoft Edge Chromium",
+    "userAgentVersion": "157.0.0.0",
+    "headless": true,
+    "workers": 1
+  },
+  "serviceChecks": {
+    "frontendRoot": 200,
+    "backendHealth": 200,
+    "backendDatabase": "ready"
+  },
+  "scenarios": {
+    "emptyFields": {
+      "status": "PASS",
+      "browserRequiredValidation": true,
+      "browserAuthRequests": 0,
+      "directApiStatus": 400
+    },
+    "incorrectPassword": {
+      "status": "PASS",
+      "apiStatus": 401,
+      "message": "Invalid username or password"
+    },
+    "unknownUsername": {
+      "status": "PASS",
+      "apiStatus": 401,
+      "message": "Invalid username or password"
+    },
+    "correctAdminLogin": {
+      "status": "PASS",
+      "apiStatus": 200,
+      "dashboardRouteVisible": true,
+      "operationalBranchWarning": "This account has no valid operational bakery assignment. Ask an administrator to configure the account.",
+      "role": "admin"
+    },
+    "refreshPersistence": {
+      "status": "PASS",
+      "authenticatedAfterRefresh": true,
+      "authMeStatus": 200,
+      "tokenValueRecorded": false
+    },
+    "superAdminPermissions": {
+      "status": "PASS",
+      "staffApi": 200,
+      "branchesApi": 200,
+      "globalDashboardApi": 200,
+      "settingsApi": 200,
+      "branchesNavigation": true,
+      "settingsNavigation": true
+    },
+    "userManagementNavigation": {
+      "status": "PASS",
+      "settingsVisible": true,
+      "usersAccessTabVisible": true,
+      "addStaffVisible": true
+    },
+    "staffCreationWithoutBranch": {
+      "status": "PASS_NEGATIVE_VALIDATION",
+      "saveButtonEnabled": true,
+      "apiStatus": 400,
+      "errorCode": "BRANCH_REQUIRED",
+      "errorMessage": "A branch assignment is required for this role",
+      "accountCreated": false
+    },
+    "branchOwnerPermissions": {
+      "status": "BLOCKED",
+      "reason": "No branch test account; test branch creation is deferred to Batch 2"
+    },
+    "staffPermissions": {
+      "status": "BLOCKED",
+      "reason": "Staff roles require a branch; no test branch was created"
+    },
+    "logout": {
+      "status": "FAIL",
+      "apiStatus": 200,
+      "localTokenRemoved": true,
+      "loginVisible": true,
+      "oldTokenReplayAuthMeStatus": 200,
+      "serverRevokedOldToken": false,
+      "tokenValueRecorded": false
+    },
+    "loggedOutProtectedPage": {
+      "status": "PASS",
+      "requestedPath": "/settings",
+      "loginVisible": true,
+      "settingsContentVisible": false
+    },
+    "console": {
+      "status": "FAIL",
+      "pageErrors": 0,
+      "initialLoad404Count": 1,
+      "directFaviconStatus": 404,
+      "expectedNegativeApiConsoleErrors": [401, 400]
+    }
+  },
+  "apiResponses": [
+    { "method": "GET", "path": "/api/health", "status": 200 },
+    { "method": "POST", "path": "/api/auth/login", "status": 400, "case": "empty values" },
+    { "method": "POST", "path": "/api/auth/login", "status": 401, "case": "wrong password" },
+    { "method": "POST", "path": "/api/auth/login", "status": 401, "case": "unknown username" },
+    { "method": "POST", "path": "/api/auth/login", "status": 200, "case": "Super Admin" },
+    { "method": "GET", "path": "/api/auth/me", "status": 200, "case": "refresh persistence" },
+    { "method": "GET", "path": "/api/staff", "status": 200, "case": "Super Admin" },
+    { "method": "GET", "path": "/api/branches", "status": 200, "case": "Super Admin" },
+    { "method": "GET", "path": "/api/dashboard/global", "status": 200, "case": "Super Admin" },
+    { "method": "GET", "path": "/api/settings", "status": 200, "case": "Super Admin" },
+    { "method": "POST", "path": "/api/staff", "status": 400, "case": "no branch" },
+    { "method": "POST", "path": "/api/auth/logout", "status": 200 },
+    { "method": "GET", "path": "/api/auth/me", "status": 200, "case": "old JWT replay after logout" }
+  ],
+  "secrets": {
+    "passwordsRecorded": false,
+    "tokensRecorded": false,
+    "authorizationHeaderInBackendLogs": "redacted"
+  }
+}

@@ -51,7 +51,7 @@ export default function Login() {
             Bake smarter.<br />Manage everything.
           </h1>
           <p className="text-sidebar-foreground text-sm max-w-md opacity-80">
-            Complete bakery management — POS, inventory, production planning, AI-driven forecasting, and automated purchasing across all your branches.
+            Complete bakery management — POS, inventory, production planning, data-driven forecasting, and automated purchasing across all your branches.
           </p>
           <div className="flex items-center gap-2 text-sidebar-foreground text-xs opacity-60 pt-4">
             <ShieldCheck className="w-4 h-4" />

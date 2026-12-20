@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="16" time="41.836" timestamp="2026-12-19T22:33:19.584661+08:00" hostname="LAPTOP-JVURUA64"><testcase classname="e2e.test_branches" name="test_admin_switches_branch_and_cashier_cannot_access_other_branch" time="8.355"><failure message="AssertionError: Locator expected to be visible&#10;Actual value: None&#10;Error: element(s) not found &#10;Call log:&#10;  - Expect &quot;to_be_visible&quot; get_by_role(&quot;heading&quot;, name=&quot;Branch Alerts&quot;) with timeout 5000ms&#10;  - waiting for get_by_role(&quot;heading&quot;, name=&quot;Branch Alerts&quot;)&#10;&#10;Aria snapshot:&#10;- complementary:&#10;  - img&#10;  - text: Panaderia&#10;  - paragraph: ERP System&#10;  - navigation:&#10;    - link &quot;Dashboard&quot;:&#10;      - /url: /&#10;      - img&#10;      - text: Dashboard&#10;    - link &quot;Global Dashboard&quot;:&#10;      - /url: /global&#10;[+171 more lines; full report in element text]">page = &lt;Page url='http://127.0.0.1:49904/global'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuiomah0000vricllexbfxs', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuiomaq0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuiomj8000jvric9yjel2zl', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE0EED1E80&gt;
+
+    @pytest.mark.scenario("Branches: Super Admin switch and branch access controls")
+    def test_admin_switches_branch_and_cashier_cannot_access_other_branch(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/global")
+        branch_filter = page.get_by_label("Filter dashboard by branch")
+        branch_metric = page.get_by_role("main").get_by_text("Branches", exact=True).last.locator("xpath=..")
+        all_branch_count = re.search(r"^\s*(\d+)", branch_metric.inner_text()).group(1)
+        diagnostics.step("Switch the Super Admin executive dashboard from all branches to the synthetic Beta branch.")
+        branch_filter.select_option(fixtures["branchBeta"]["id"])
+&gt;       expect(page.get_by_role("heading", name="Branch Alerts")).to_be_visible()
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" get_by_role("heading", name="Branch Alerts") with timeout 5000ms
+E         - waiting for get_by_role("heading", name="Branch Alerts")
+E       
+E       Aria snapshot:
+E       - complementary:
+E         - img
+E         - text: Panaderia
+E         - paragraph: ERP System
+E         - navigation:
+E           - link "Dashboard":
+E             - /url: /
+E             - img
+E             - text: Dashboard
+E           - link "Global Dashboard":
+E             - /url: /global
+E             - img
+E             - text: Global Dashboard
+E           - link "Point of Sale":
+E             - /url: /pos
+E             - img
+E             - text: Point of Sale
+E           - link "Shift Reports":
+E             - /url: /shift-reports
+E             - img
+E             - text: Shift Reports
+E           - button "Inventory":
+E             - img
+E             - text: Inventory
+E             - img
+E           - link "Stock Overview":
+E             - /url: /inventory
+E           - link "Ingredients":
+E             - /url: /inventory/ingredients
+E           - link "Products":
+E             - /url: /inventory/products
+E           - link "Transactions":
+E             - /url: /inventory/transactions
+E           - link "Daily Check":
+E             - /url: /inventory/checks
+E           - link "Breakdown":
+E             - /url: /inventory/breakdown
+E           - button "Production":
+E             - img
+E             - text: Production
+E             - img
+E           - link "Production Orders":
+E             - /url: /production
+E           - link "Recipes &amp; BOM":
+E             - /url: /production/recipes
+E           - link "AI Suggestions":
+E             - /url: /production/ai-suggestions
+E           - button "Purchasing":
+E             - img
+E             - text: Purchasing
+E             - img
+E           - link "Purchase Orders":
+E             - /url: /purchasing
+E           - link "Suppliers":
+E             - /url: /purchasing/suppliers
+E           - link "MRP Engine":
+E             - /url: /purchasing/mrp
+E           - link "Forecasting":
+E             - /url: /forecasting
+E             - img
+E             - text: Forecasting
+E           - link "Analytics":
+E             - /url: /analytics
+E             - img
+E             - text: Analytics
+E           - link "Branches":
+E             - /url: /branches
+E             - img
+E             - text: Branches
+E           - link "Settings":
+E             - /url: /settings
+E             - img
+E             - text: Settings
+E         - button:
+E           - img
+E       - banner:
+E         - heading "Crustos Synthetic E2E ERP" [level=1]
+E         - text: E2E Alpha Bakery
+E         - button "Notifications":
+E           - img
+E         - text: S
+E         - paragraph: Synthetic admin account
+E         - paragraph: Super Administrator
+E         - button "Sign out":
+E           - img
+E       - main:
+E         - main:
+E           - heading "Executive Dashboard" [level=1]
+E           - paragraph: Operational overview · Saturday, December 19, 2026
+E           - combobox "Filter dashboard by branch":
+E             - option "All branches"
+E             - option "E2E Alpha Bakery"
+E             - option "E2E Beta Bakery" [selected]
+E           - button "Refresh dashboard":
+E             - img
+E           - region "Executive indicators":
+E             - paragraph: Today's Sales
+E             - paragraph: ₱0.00
+E             - paragraph: ₱0.00 confirmed · ₱0.00 provisional
+E             - paragraph: Gross Margin
+E             - paragraph: Cost data unavailable
+E             - paragraph: Cost data unavailable
+E             - paragraph: Active Production
+E             - paragraph: "0"
+E             - paragraph: E2E Beta Bakery
+E             - paragraph: Low Stock Alerts
+E             - paragraph: "0"
+E             - paragraph: 0 out of stock · 0 unverified
+E           - region "Sales charts":
+E             - text: Weekly Sales Trend
+E             - paragraph: Saved shift report sales · Sunday to Saturday. Provisional reports are included until confirmed.
+E             - text: No recorded shift sales are available for this week.
+E           - region "Recorded shift sales details":
+E             - text: Shift Totals
+E             - paragraph: Saved shift reports are included before confirmation and marked provisional until confirmed.
+E             - paragraph: Morning shift sales
+E             - paragraph: No reports
+E             - paragraph: Night shift sales
+E             - paragraph: No reports
+E             - paragraph: Recorded expenses
+E             - paragraph: No reports
+E             - paragraph: Sales less recorded expenses
+E             - paragraph: No reports
+E             - paragraph: Not gross margin or net profit
+E             - text: Reporting completeness Incomplete Expected shifts remain unreported or unconfirmed. Sales by Category
+E             - paragraph: Product sale lines grouped by their saved catalog category
+E             - paragraph: No saved product categories are available for these shift reports.
+E             - text: Products Sold
+E             - paragraph: 0 persisted shift report(s) · 0 unconfirmed
+E             - paragraph: "Total recorded quantity: 0"
+E             - paragraph: No persisted product sale lines are available.
+E             - text: Payment Methods
+E             - paragraph: Recorded payment totals are shown separately from product sales lines
+E             - paragraph: Payment method totals were not recorded on these reports.
+E           - text: Branch Alerts
+E           - paragraph: Supported operational signals from current branch records
+E           - list:
+E             - listitem:
+E               - img
+E               - paragraph: Inventory setup incomplete
+E               - paragraph: E2E Beta Bakery has 0 unverified ingredient balances.
+E             - listitem:
+E               - img
+E               - paragraph: Missing morning shift report
+E               - paragraph: E2E Beta Bakery has not submitted its expected morning shift report.
+E             - listitem:
+E               - img
+E               - paragraph: Missing night shift report
+E               - paragraph: E2E Beta Bakery has not submitted its expected night shift report.
+E           - text: Module Overview
+E           - paragraph: Recorded operational coverage
+E           - paragraph: "1"
+E           - paragraph: Branches
+E           - paragraph: Registered locations
+E           - paragraph: "0"
+E           - paragraph: Active staff
+E           - paragraph: Assigned to branches
+E           - paragraph: "1"
+E           - paragraph: Products
+E           - paragraph: Active catalog
+E           - paragraph: "0"
+E           - paragraph: Ingredients tracked
+E           - paragraph: Catalog scope
+E           - paragraph: "0"
+E           - paragraph: Production orders
+E           - paragraph: Recorded orders
+E           - paragraph: "0"
+E           - paragraph: In progress
+E           - paragraph: Active production
+E           - paragraph: "0"
+E           - paragraph: Scheduled
+E           - paragraph: Scheduled orders
+E           - paragraph: "0"
+E           - paragraph: Completed
+E           - paragraph: Completed orders
+E           - paragraph: "0"
+E           - paragraph: Draft
+E           - paragraph: Draft orders
+E           - paragraph: "0"
+E           - paragraph: Purchase orders
+E           - paragraph: Recorded orders
+E           - paragraph: Recorded sales less recorded expenses is shown separately from gross margin and net profit. Reporting completeness is tracked independently of recorded sales. Inventory warning counts include reconciled balances only.
+
+e2e\test_branches.py:37: AssertionError</failure></testcase><testcase classname="e2e.test_branches" name="test_expired_token_is_rejected" time="1.439" /><testcase classname="e2e.test_branches" name="test_negative_product_price_is_rejected" time="1.263"><failure message="AssertionError: HTTP 201: {'id': 'cmxuioz3s0001vrycngflxptf', 'name': 'E2E Invalid Price 1797690810', 'sku': 'E2E-INVALID-1797690810', 'category': 'bread', 'productType': 'finished_good', 'sellingPrice': '-0.01', 'costPrice': '0', 'unit': 'pcs', 'imageUrl': None, 'shelfLifeDays': None, 'reorderPoint': '0', 'safetyStock': '0', 'status': 'active', 'barcode': None, 'description': None, 'branchId': 'cmxuiomah0000vricllexbfxs', 'createdAt': '2026-12-19T14:33:30.807Z', 'updatedAt': '2026-12-19T14:33:3...&#10;[+2 more lines; full report in element text]">page = &lt;Page url='http://127.0.0.1:49904/inventory/products'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuiomah0000vricllexbfxs', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuiomaq0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuiomj8000jvric9yjel2zl', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE0F3382D0&gt;
+
+    @pytest.mark.scenario("Security: invalid product selling prices are rejected")
+    def test_negative_product_price_is_rejected(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/inventory/products")
+        name = f"E2E Invalid Price {int(time.time())}"
+        sku = f"E2E-INVALID-{int(time.time())}"
+        diagnostics.step("Send a structurally valid synthetic product request with a negative selling price.")
+        response = api_request(
+            page,
+            "POST",
+            "products",
+            payload={
+                "name": name,
+                "sku": sku,
+                "category": "bread",
+                "productType": "finished_good",
+                "sellingPrice": -0.01,
+                "costPrice": 0,
+                "unit": "pcs",
+                "shelfLifeDays": None,
+                "reorderPoint": 0,
+                "safetyStock": 0,
+                "status": "active",
+                "branchId": fixtures["branchAlpha"]["id"],
+            },
+        )
+        created = response_json(response)
+        if 200 &lt;= response.status &lt; 300 and isinstance(created, dict) and created.get("id"):
+            cleanup = api_request(page, "DELETE", f"products/{created['id']}")
+            assert cleanup.status in (200, 204), f"Synthetic invalid-price product cleanup failed: {cleanup.status}"
+        diagnostics.expected = "Negative selling price receives HTTP 400-499 and is not persisted."
+        diagnostics.actual = f"HTTP {response.status}: {created}"
+&gt;       assert 400 &lt;= response.status &lt; 500, diagnostics.actual
+E       AssertionError: HTTP 201: {'id': 'cmxuioz3s0001vrycngflxptf', 'name': 'E2E Invalid Price 1797690810', 'sku': 'E2E-INVALID-1797690810', 'category': 'bread', 'productType': 'finished_good', 'sellingPrice': '-0.01', 'costPrice': '0', 'unit': 'pcs', 'imageUrl': None, 'shelfLifeDays': None, 'reorderPoint': '0', 'safetyStock': '0', 'status': 'active', 'barcode': None, 'description': None, 'branchId': 'cmxuiomah0000vricllexbfxs', 'createdAt': '2026-12-19T14:33:30.807Z', 'updatedAt': '2026-12-19T14:33:30.807Z'}
+E       assert 400 &lt;= 201
+E        +  where 201 = &lt;APIResponse url='http://127.0.0.1:49903/api/products' status=201 status_text='Created'&gt;.status
+
+e2e\test_branches.py:105: AssertionError</failure></testcase><testcase classname="e2e.test_dashboard" name="test_admin_opens_dashboard" time="1.086" /><testcase classname="e2e.test_import" name="test_import_preview_and_approve_drafts" time="2.794" /><testcase classname="e2e.test_import" name="test_incomplete_workbook_shows_validation_warning" time="2.619" /><testcase classname="e2e.test_inventory" name="test_inventory_transactions_update_branch_stock" time="4.285" /><testcase classname="e2e.test_login" name="test_login_opens_dashboard" time="1.528" /><testcase classname="e2e.test_pos" name="test_complete_sale_and_verify_ledger" time="1.695" /><testcase classname="e2e.test_products" name="test_create_product_from_form" time="1.543"><failure message="AssertionError: HTTP 500: {&quot;error&quot;:{&quot;code&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;Internal server error&quot;}}">page = &lt;Page url='http://127.0.0.1:49904/inventory/products'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE0EE92D50&gt;
+
+    @pytest.mark.scenario("Products: create from the product form")
+    def test_create_product_from_form(page, e2e_accounts, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/inventory/products")
+        diagnostics.step("Create a synthetic bakery product using the visible product form and its default optional fields.")
+        name = f"E2E Test Loaf {uuid.uuid4().hex[:6]}"
+        sku = f"E2E-SKU-{uuid.uuid4().hex[:8]}"
+        page.get_by_role("button", name="Add Product").click()
+        dialog = page.get_by_role("dialog")
+        inputs = dialog.locator("input")
+        inputs.nth(0).fill(name)
+        inputs.nth(1).fill(sku)
+        inputs.nth(3).fill("31.25")
+        with page.expect_response(
+            lambda response: response.request.method == "POST" and response.url.endswith("/api/products"),
+            timeout=15_000,
+        ) as response_info:
+            dialog.get_by_role("button", name="Save").click()
+        response = response_info.value
+        if response.status != 201:
+            diagnostics.expected = "Product form saves a valid product with HTTP 201."
+            diagnostics.actual = f"HTTP {response.status}: {response.text()}"
+&gt;           raise AssertionError(diagnostics.actual)
+E           AssertionError: HTTP 500: {"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}}
+
+e2e\test_products.py:31: AssertionError</failure></testcase><testcase classname="e2e.test_products" name="test_edit_search_and_persist_product_price" time="2.026" /><testcase classname="e2e.test_reports" name="test_shift_report_date_filter_and_sales_totals" time="1.520"><failure message="AssertionError: Submitted shift cash sales&#10;Expected: '20.00'&#10;Actual: 'None'">page = &lt;Page url='http://127.0.0.1:49904/shift-reports/cmxuipdy0000zvryc9rs864h9'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuiomah0000vricllexbfxs', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuiomaq0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuiomj8000jvric9yjel2zl', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE0F3323F0&gt;
+
+    @pytest.mark.scenario("Reports: date filter and shift sales totals")
+    def test_shift_report_date_filter_and_sales_totals(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["cashier"], diagnostics)
+        business_date = manila_business_date(page, days_ago=3)
+        product = fixtures["products"]["pandesal"]
+        report = create_shift_report(
+            page,
+            business_date=business_date,
+            shift="morning",
+            product_id=product["id"],
+            product_name=product["name"],
+            beginning=5,
+            ending=3,
+            cash_sales="20.00",
+            opening_cash="100.00",
+            closing_cash="125.00",
+            cashier_explanation="Synthetic cash overage used to verify reconciliation reporting.",
+            diagnostics=diagnostics,
+        )
+        reports = api_get(page, f"shift-reports?businessDate={business_date}")
+        selected = next((row for row in reports if row.get("id") == report["id"]), None)
+        assert selected is not None, f"Submitted shift report {report['id']} is missing from the saved reports list."
+&gt;       diagnostics.check("Submitted shift cash sales", "20.00", str(selected.get("cash_sales")))
+
+e2e\test_reports.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE0F3323F0&gt;
+description = 'Submitted shift cash sales', expected = '20.00', actual = 'None'
+
+    def check(self, description: str, expected: Any, actual: Any) -&gt; None:
+        if actual == expected:
+            self.expected = None
+            self.actual = None
+            return
+        self.expected = f"{description}: {expected!r}"
+        self.actual = f"{description}: {actual!r}"
+&gt;       raise AssertionError(f"{description}\nExpected: {expected!r}\nActual: {actual!r}")
+E       AssertionError: Submitted shift cash sales
+E       Expected: '20.00'
+E       Actual: 'None'
+
+e2e\config.py:27: AssertionError</failure></testcase><testcase classname="e2e.test_shifts" name="test_morning_and_night_shift_reports_are_confirmed_and_audited" time="4.463"><failure message="KeyError: 'product_sales'">page = &lt;Page url='http://127.0.0.1:49904/shift-reports/cmxuipgpz001vvrycjagjn8tc'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuiomah0000vricllexbfxs', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuiomaq0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuiomj8000jvric9yjel2zl', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE103B3AF0&gt;
+
+    @pytest.mark.scenario("Shift Reports: morning, night, reconciliation and audit confirmation")
+    def test_morning_and_night_shift_reports_are_confirmed_and_audited(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["cashier"], diagnostics)
+        business_date = manila_business_date(page)
+        product = fixtures["products"]["pandesal"]
+        morning = create_shift_report(
+            page, business_date=business_date, shift="morning", product_id=product["id"], product_name=product["name"],
+            beginning=10, ending=8, cash_sales="20.00", opening_cash="100.00", closing_cash="120.00", diagnostics=diagnostics,
+        )
+        confirm_report(page, morning["id"], e2e_accounts["owner"], diagnostics)
+    
+        switch_account(page, e2e_accounts["cashier"])
+        night = create_shift_report(
+            page, business_date=business_date, shift="night", product_id=product["id"], product_name=product["name"],
+            beginning=8, ending=5, cash_sales="30.00", opening_cash="120.00", closing_cash="150.00", diagnostics=diagnostics,
+        )
+        confirm_report(page, night["id"], e2e_accounts["owner"], diagnostics)
+    
+        reports = api_get(page, f"shift-reports?businessDate={business_date}")
+        by_id = {row["id"]: row for row in reports}
+        diagnostics.check("Morning report status", "approved", by_id[morning["id"]]["status"])
+        diagnostics.check("Night report status", "approved", by_id[night["id"]]["status"])
+&gt;       diagnostics.check("Morning product sales", "20.00", str(by_id[morning["id"]]["product_sales"][0]["line_total"]))
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'product_sales'
+
+e2e\test_shifts.py:46: KeyError</failure></testcase><testcase classname="e2e.test_shifts" name="test_negative_shift_quantity_requires_explanation" time="1.545"><failure message="KeyError: 'shift_type'">page = &lt;Page url='http://127.0.0.1:49904/shift-reports/cmxuipiot002cvryck0h8uokb'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuiomah0000vricllexbfxs', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuiomaq0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuiomj8000jvric9yjel2zl', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE11593D90&gt;
+
+    @pytest.mark.scenario("Shift Reports: negative inventory discrepancy requires explanation")
+    def test_negative_shift_quantity_requires_explanation(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["cashier"], diagnostics)
+        business_date = manila_business_date(page, days_ago=2)
+        page.goto(f"{BASE_URL}/shift-reports/new")
+        page.get_by_label("Business date").fill(business_date)
+        if page.get_by_label("Product 1").count() == 0:
+            page.get_by_role("button", name="Add product").click()
+        product_select = page.get_by_label("Product 1")
+        product_select.select_option(fixtures["products"]["pandesal"]["id"])
+        page.get_by_label("Beginning 1").fill("1")
+        page.get_by_label("Ending balance 1").fill("3")
+        page.get_by_label("Unit price 1").fill("0.00")
+        page.get_by_label("Opening stock explanation 1").fill("Synthetic opening count.")
+        page.locator("#cashSales").fill("0.00")
+        page.locator("#openingCash").fill("0.00")
+        page.locator("#countedClosingCash").fill("0.00")
+        remove_empty_shift_product_rows(page)
+        diagnostics.step("Attempt to submit an explained cash reconciliation with a negative calculated product quantity.")
+        page.get_by_role("button", name="Submit Shift Report").click()
+        expect(page.get_by_label("Inventory discrepancy explanation 1")).to_be_visible()
+        expect(page.locator("section[role='alert']")).to_contain_text("Calculated quantity sold is -2")
+        page.get_by_label("Inventory discrepancy explanation 1").fill("Counted 2 extra items from the prior shift.")
+        with page.expect_response(lambda response: response.request.method == "POST" and response.url.rstrip("/").endswith("/submit") and response.status in (200, 201)):
+            page.get_by_role("button", name="Submit Shift Report").click()
+        reports = api_get(page, f"shift-reports?businessDate={business_date}")
+&gt;       report = next(row for row in reports if row["shift_type"] == "morning")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+e2e\test_shifts.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = &lt;list_iterator object at 0x000001CE0AE6F250&gt;
+
+&gt;   report = next(row for row in reports if row["shift_type"] == "morning")
+                                            ^^^^^^^^^^^^^^^^^
+E   KeyError: 'shift_type'
+
+e2e\test_shifts.py:86: KeyError</failure></testcase><testcase classname="e2e.test_shifts" name="test_owner_self_confirmation_creates_audit_event" time="1.858"><failure message="AssertionError: Self-confirmation audit event exists&#10;Expected: True&#10;Actual: False">page = &lt;Page url='http://127.0.0.1:49904/shift-reports/cmxuipjwh002pvryc53hkg48o'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuiomah0000vricllexbfxs', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuiomaq0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuiomj8000jvric9yjel2zl', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE119E02C0&gt;
+
+    @pytest.mark.scenario("Shift Reports: branch owner self-confirmation is audited")
+    def test_owner_self_confirmation_creates_audit_event(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["owner"], diagnostics)
+        business_date = manila_business_date(page, days_ago=7)
+        product = fixtures["products"]["pandesal"]
+        report = create_shift_report(
+            page, business_date=business_date, shift="morning", product_id=product["id"], product_name=product["name"],
+            beginning=2, ending=1, cash_sales="10.00", opening_cash="100.00", closing_cash="110.00", diagnostics=diagnostics,
+        )
+        diagnostics.step("Confirm the owner's own submitted report and verify the self-confirmation audit event.")
+        page.goto(f"{BASE_URL}/shift-reports/{report['id']}")
+        page.get_by_role("button", name="Confirm Report").first.click()
+        page.get_by_label("I reviewed the report and the reconciliation information shown above.").check()
+        page.get_by_role("button", name="Confirm Report").last.click()
+        expect(page.get_by_text("self-confirmed", exact=False).first).to_be_visible(timeout=15_000)
+        history = api_get(page, f"shift-reports/{report['id']}/history")
+        confirmations = [event for event in history["events"] if event["action"] == "self_confirmed"]
+        actions = [event["action"] for event in history["events"]]
+&gt;       diagnostics.check("Self-confirmation audit event exists", True, "self_confirmed" in actions)
+
+e2e\test_shifts.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;e2e.config.ScenarioDiagnostics object at 0x000001CE119E02C0&gt;
+description = 'Self-confirmation audit event exists', expected = True
+actual = False
+
+    def check(self, description: str, expected: Any, actual: Any) -&gt; None:
+        if actual == expected:
+            self.expected = None
+            self.actual = None
+            return
+        self.expected = f"{description}: {expected!r}"
+        self.actual = f"{description}: {actual!r}"
+&gt;       raise AssertionError(f"{description}\nExpected: {expected!r}\nActual: {actual!r}")
+E       AssertionError: Self-confirmation audit event exists
+E       Expected: True
+E       Actual: False
+
+e2e\config.py:27: AssertionError</failure></testcase><testcase classname="e2e.test_shifts" name="test_concurrent_submit_requests_create_one_revision" time="3.118" /></testsuite></testsuites>

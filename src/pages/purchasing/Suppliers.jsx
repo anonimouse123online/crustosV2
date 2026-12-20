@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Search, Edit, Trash2, Star, Phone, Mail } from 'lucide-react';
 import ImportExport from '@/components/ImportExport';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/lib/AuthContext';
 
 const PAYMENT_TERMS = ['cod', 'net7', 'net15', 'net30', 'net60'];
 const emptyForm = { name: '', code: '', contact_person: '', email: '', phone: '', address: '', payment_terms: 'net30', status: 'active', notes: '' };
@@ -21,17 +22,19 @@ export default function Suppliers() {
   const [form, setForm] = useState(emptyForm);
   const [editId, setEditId] = useState(null);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const canManage = ['admin', 'manager'].includes(user?.role);
   const qc = useQueryClient();
 
-  const { data: suppliers = [], isLoading } = useQuery({ queryKey: ['suppliers'], queryFn: () => base44.entities.Supplier.list() });
+  const { data: suppliers = [], isLoading } = useQuery({ queryKey: ['suppliers'], queryFn: () => api.entities.Supplier.list() });
 
   const saveMutation = useMutation({
-    mutationFn: (data) => editId ? base44.entities.Supplier.update(editId, data) : base44.entities.Supplier.create(data),
-    onSuccess: () => { qc.invalidateQueries(['suppliers']); setShowModal(false); toast({ title: editId ? 'Supplier updated' : 'Supplier created' }); },
+    mutationFn: /** @param {Record<string, any>} data */ (data) => editId ? api.entities.Supplier.update(editId, data) : api.entities.Supplier.create(data),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['suppliers'] }); setShowModal(false); toast({ title: editId ? 'Supplier updated' : 'Supplier created' }); },
   });
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Supplier.delete(id),
-    onSuccess: () => { qc.invalidateQueries(['suppliers']); toast({ title: 'Supplier deleted' }); },
+    mutationFn: /** @param {string} id */ (id) => api.entities.Supplier.delete(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['suppliers'] }); toast({ title: 'Supplier deleted' }); },
   });
 
   const filtered = suppliers.filter(s => s.name.toLowerCase().includes(search.toLowerCase()));
@@ -43,7 +46,7 @@ export default function Suppliers() {
           <h1 className="text-xl font-sora font-bold">Suppliers</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{suppliers.length} suppliers</p>
         </div>
-        <div className="flex items-center gap-2">
+        {canManage && <div className="flex items-center gap-2">
           <ImportExport entityName="Supplier" queryKey={['suppliers']} data={suppliers} filename="suppliers" columns={[
             { key: 'name' }, { key: 'code' }, { key: 'contact_person' }, { key: 'email' }, { key: 'phone' },
             { key: 'address' }, { key: 'payment_terms' }, { key: 'rating', type: 'number' }, { key: 'status' }, { key: 'notes' },
@@ -51,7 +54,7 @@ export default function Suppliers() {
           <Button size="sm" onClick={() => { setForm(emptyForm); setEditId(null); setShowModal(true); }}>
             <Plus className="w-4 h-4 mr-1.5" /> Add Supplier
           </Button>
-        </div>
+        </div>}
       </div>
 
       <div className="relative max-w-sm">
@@ -74,8 +77,10 @@ export default function Suppliers() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Badge variant="outline" className={`text-[10px] ${supplier.status === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ''}`}>{supplier.status}</Badge>
-                  <button onClick={() => { setForm({ ...supplier }); setEditId(supplier.id); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>
-                  <button onClick={() => deleteMutation.mutate(supplier.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+                  {canManage && <>
+                    <button onClick={() => { setForm({ ...supplier }); setEditId(supplier.id); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => deleteMutation.mutate(supplier.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+                  </>}
                 </div>
               </div>
               <div className="space-y-1.5 text-xs text-muted-foreground">
@@ -97,7 +102,7 @@ export default function Suppliers() {
         ))}
       </div>
 
-      <Dialog open={showModal} onOpenChange={setShowModal}>
+      {canManage && <Dialog open={showModal} onOpenChange={setShowModal}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle className="font-sora">{editId ? 'Edit Supplier' : 'New Supplier'}</DialogTitle></DialogHeader>
           <div className="grid grid-cols-2 gap-3 py-2">
@@ -126,7 +131,7 @@ export default function Suppliers() {
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
     </div>
   );
 }

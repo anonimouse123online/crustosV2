@@ -1,0 +1,158 @@
+[
+  {
+    "scenario": "Branches: Super Admin switch and branch access controls",
+    "test": "e2e/test_branches.py::test_admin_switches_branch_and_cashier_cannot_access_other_branch",
+    "status": "PASS"
+  },
+  {
+    "scenario": "Security: expired token returns to login",
+    "test": "e2e/test_branches.py::test_expired_token_is_rejected",
+    "status": "PASS"
+  },
+  {
+    "scenario": "Security: invalid product selling prices are rejected",
+    "test": "e2e/test_branches.py::test_negative_product_price_is_rejected",
+    "status": "FAIL",
+    "expected": "Negative selling price receives HTTP 400-499 and is not persisted.",
+    "actual": "HTTP 201: {'id': 'cmxuj5shk0001vrukdh41h4dc', 'name': 'E2E Invalid Price 1797691595', 'sku': 'E2E-INVALID-1797691595', 'category': 'bread', 'productType': 'finished_good', 'sellingPrice': '-0.01', 'costPrice': '0', 'unit': 'pcs', 'imageUrl': None, 'shelfLifeDays': None, 'reorderPoint': '0', 'safetyStock': '0', 'status': 'active', 'barcode': None, 'description': None, 'branchId': 'cmxuj5l0u0000vrfgl6ehj750', 'createdAt': '2026-12-19T14:46:35.385Z', 'updatedAt': '2026-12-19T14:46:35.385Z'}",
+    "screenshot": "C:\\Users\\Kurt Paul\\crustosv.2\\e2e\\artifacts\\run-20261219T144614Z-25e66a7a\\e2e_test_branches.py_test_negative_product_price_is_rejected.png",
+    "error": "page = <Page url='http://127.0.0.1:57450/inventory/products'>\ne2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}\nfixtures = {'branchAlpha': {'id': 'cmxuj5l0u0000vrfgl6ehj750', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuj5l110001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuj5l9g000jvrfg6u0flisu', 'name': 'E2E Branch B Roll'}}, ...}\ndiagnostics = <e2e.config.ScenarioDiagnostics object at 0x000001AAD668A210>\n\n    @pytest.mark.scenario(\"Security: invalid product selling prices are rejected\")\n    def test_negative_product_price_is_rejected(page, e2e_accounts, fixtures, diagnostics):\n        login_as(page, e2e_accounts[\"admin\"], diagnostics)\n        page.goto(f\"{BASE_URL}/inventory/products\")\n        name = f\"E2E Invalid Price {int(time.time())}\"\n        sku = f\"E2E-INVALID-{int(time.time())}\"\n        diagnostics.step(\"Send a structurally valid synthetic product request with a negative selling price.\")\n        response = api_request(\n            page,\n            \"POST\",\n            \"products\",\n            payload={\n                \"name\": name,\n                \"sku\": sku,\n                \"category\": \"bread\",\n                \"productType\": \"finished_good\",\n                \"sellingPrice\": -0.01,\n                \"costPrice\": 0,\n                \"unit\": \"pcs\",\n                \"shelfLifeDays\": None,\n                \"reorderPoint\": 0,\n                \"safetyStock\": 0,\n                \"status\": \"active\",\n                \"branchId\": fixtures[\"branchAlpha\"][\"id\"],\n            },\n        )\n        created = response_json(response)\n        if 200 <= response.status < 300 and isinstance(created, dict) and created.get(\"id\"):\n            cleanup = api_request(page, \"DELETE\", f\"products/{created['id']}\")\n            assert cleanup.status in (200, 204), f\"Synthetic invalid-price product cleanup failed: {cleanup.status}\"\n        diagnostics.expected = \"Negative selling price receives HTTP 400-499 and is not persisted.\"\n        diagnostics.actual = f\"HTTP {response.status}: {created}\"\n>       assert 400 <= response.status < 500, diagnostics.actual\nE       AssertionError: HTTP 201: {'id': 'cmxuj5shk0001vrukdh41h4dc', 'name': 'E2E Invalid Price 1797691595', 'sku': 'E2E-INVALID-1797691595', 'category': 'bread', 'productType': 'finished_good', 'sellingPrice': '-0.01', 'costPrice': '0', 'unit': 'pcs', 'imageUrl': None, 'shelfLifeDays': None, 'reorderPoint': '0', 'safetyStock': '0', 'status': 'active', 'barcode': None, 'description': None, 'branchId': 'cmxuj5l0u0000vrfgl6ehj750', 'createdAt': '2026-12-19T14:46:35.385Z', 'updatedAt': '2026-12-19T14:46:35.385Z'}\nE       assert 400 <= 201\nE        +  where 201 = <APIResponse url='http://127.0.0.1:57449/api/products' status=201 status_text='Created'>.status\n\ne2e\\test_branches.py:105: AssertionError",
+    "steps": [
+      "Open Crustos as synthetic user e2e_superadmin.",
+      "Send a structurally valid synthetic product request with a negative selling price."
+    ],
+    "telemetry": [],
+    "browser_warnings": [],
+    "possible_cause": "The product creation route accepted a negative selling price; add server-side price validation.",
+    "phase": "call"
+  },
+  {
+    "scenario": "Dashboard",
+    "test": "e2e/test_dashboard.py::test_admin_opens_dashboard",
+    "status": "PASS"
+  },
+  {
+    "scenario": "Excel Import: preview, approve drafts and avoid duplicates",
+    "test": "e2e/test_import.py::test_import_preview_and_approve_drafts",
+    "status": "PASS"
+  },
+  {
+    "scenario": "Excel Import: incomplete rows are surfaced for review",
+    "test": "e2e/test_import.py::test_incomplete_workbook_shows_validation_warning",
+    "status": "PASS"
+  },
+  {
+    "scenario": "Inventory: receive, waste, idempotency and stock balance",
+    "test": "e2e/test_inventory.py::test_inventory_transactions_update_branch_stock",
+    "status": "PASS",
+    "browser_warnings": [
+      "Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.",
+      "Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}."
+    ]
+  },
+  {
+    "scenario": "Login",
+    "test": "e2e/test_login.py::test_login_opens_dashboard",
+    "status": "PASS"
+  },
+  {
+    "scenario": "POS: multi-item sale, totals, receipt and saved records",
+    "test": "e2e/test_pos.py::test_complete_sale_and_verify_ledger",
+    "status": "PASS",
+    "browser_warnings": [
+      "Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}."
+    ]
+  },
+  {
+    "scenario": "Products: create from the product form",
+    "test": "e2e/test_products.py::test_create_product_from_form",
+    "status": "FAIL",
+    "expected": "Product form saves a valid product with HTTP 201.",
+    "actual": "HTTP 500: {\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"Internal server error\"}}",
+    "screenshot": "C:\\Users\\Kurt Paul\\crustosv.2\\e2e\\artifacts\\run-20261219T144614Z-25e66a7a\\e2e_test_products.py_test_create_product_from_form.png",
+    "error": "page = <Page url='http://127.0.0.1:57450/inventory/products'>\ne2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}\ndiagnostics = <e2e.config.ScenarioDiagnostics object at 0x000001AAD6077D50>\n\n    @pytest.mark.scenario(\"Products: create from the product form\")\n    def test_create_product_from_form(page, e2e_accounts, diagnostics):\n        login_as(page, e2e_accounts[\"admin\"], diagnostics)\n        page.goto(f\"{BASE_URL}/inventory/products\")\n        diagnostics.step(\"Create a synthetic bakery product using the visible product form and its default optional fields.\")\n        name = f\"E2E Test Loaf {uuid.uuid4().hex[:6]}\"\n        sku = f\"E2E-SKU-{uuid.uuid4().hex[:8]}\"\n        page.get_by_role(\"button\", name=\"Add Product\").click()\n        dialog = page.get_by_role(\"dialog\")\n        inputs = dialog.locator(\"input\")\n        inputs.nth(0).fill(name)\n        inputs.nth(1).fill(sku)\n        inputs.nth(3).fill(\"31.25\")\n        with page.expect_response(\n            lambda response: response.request.method == \"POST\" and response.url.endswith(\"/api/products\"),\n            timeout=15_000,\n        ) as response_info:\n            dialog.get_by_role(\"button\", name=\"Save\").click()\n        response = response_info.value\n        if response.status != 201:\n            diagnostics.expected = \"Product form saves a valid product with HTTP 201.\"\n            diagnostics.actual = f\"HTTP {response.status}: {response.text()}\"\n>           raise AssertionError(diagnostics.actual)\nE           AssertionError: HTTP 500: {\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"Internal server error\"}}\n\ne2e\\test_products.py:31: AssertionError",
+    "steps": [
+      "Open Crustos as synthetic user e2e_superadmin.",
+      "Create a synthetic bakery product using the visible product form and its default optional fields."
+    ],
+    "telemetry": [
+      "API returned HTTP 500: POST http://127.0.0.1:57449/api/products"
+    ],
+    "browser_warnings": [
+      "Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}."
+    ],
+    "possible_cause": "A backend API request returned a server error; inspect the request and backend.log.",
+    "phase": "call"
+  },
+  {
+    "scenario": "Products: edit price, search and persist",
+    "test": "e2e/test_products.py::test_edit_search_and_persist_product_price",
+    "status": "PASS",
+    "browser_warnings": [
+      "Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}."
+    ]
+  },
+  {
+    "scenario": "Reports: date filter and shift sales totals",
+    "test": "e2e/test_reports.py::test_shift_report_date_filter_and_sales_totals",
+    "status": "PASS",
+    "browser_warnings": [
+      "React DOM nesting warning: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p \n    at div\n    at Badge (http://127.0.0.1:57450/src/components/ui/badge.jsx:37:3)\n    at p\n    at div\n    at div\n    at CardContentRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:99:32)\n    at div\n    at CardRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:19:25)\n    at main\n    at ShiftReportForm (http://127.0.0.1:57450/src/pages/ShiftReportForm.jsx:100:18)\n    at RoleGate (http://127.0.0.1:57450/src/App.jsx:466:21)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Outlet (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7635:26)\n    at main\n    at div\n    at div\n    at Layout (http://127.0.0.1:57450/src/components/Layout.jsx:92:37)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Routes (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7705:3)\n    at QueryClientProvider (http://127.0.0.1:57450/node_modules/.vite/deps/@tanstack_react-query.js?v=5d162fe4:3168:3)\n    at AuthenticatedApp (http://127.0.0.1:57450/src/App.jsx:54:52)\n    at AppErrorBoundary (http://127.0.0.1:57450/src/components/AppErrorBoundary.jsx:6:16)\n    at Router (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7644:13)\n    at BrowserRouter (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:10983:3)\n    at AuthProvider (http://127.0.0.1:57450/src/lib/AuthContext.jsx:23:32)\n    at App"
+    ]
+  },
+  {
+    "scenario": "Shift Reports: morning, night, reconciliation and audit confirmation",
+    "test": "e2e/test_shifts.py::test_morning_and_night_shift_reports_are_confirmed_and_audited",
+    "status": "PASS",
+    "browser_warnings": [
+      "React DOM nesting warning: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p \n    at div\n    at Badge (http://127.0.0.1:57450/src/components/ui/badge.jsx:37:3)\n    at p\n    at div\n    at div\n    at CardContentRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:99:32)\n    at div\n    at CardRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:19:25)\n    at main\n    at ShiftReportForm (http://127.0.0.1:57450/src/pages/ShiftReportForm.jsx:100:18)\n    at RoleGate (http://127.0.0.1:57450/src/App.jsx:466:21)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Outlet (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7635:26)\n    at main\n    at div\n    at div\n    at Layout (http://127.0.0.1:57450/src/components/Layout.jsx:92:37)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Routes (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7705:3)\n    at QueryClientProvider (http://127.0.0.1:57450/node_modules/.vite/deps/@tanstack_react-query.js?v=5d162fe4:3168:3)\n    at AuthenticatedApp (http://127.0.0.1:57450/src/App.jsx:54:52)\n    at AppErrorBoundary (http://127.0.0.1:57450/src/components/AppErrorBoundary.jsx:6:16)\n    at Router (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7644:13)\n    at BrowserRouter (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:10983:3)\n    at AuthProvider (http://127.0.0.1:57450/src/lib/AuthContext.jsx:23:32)\n    at App"
+    ]
+  },
+  {
+    "scenario": "Shift Reports: negative inventory discrepancy requires explanation",
+    "test": "e2e/test_shifts.py::test_negative_shift_quantity_requires_explanation",
+    "status": "PASS",
+    "browser_warnings": [
+      "React DOM nesting warning: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p \n    at div\n    at Badge (http://127.0.0.1:57450/src/components/ui/badge.jsx:37:3)\n    at p\n    at div\n    at div\n    at CardContentRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:99:32)\n    at div\n    at CardRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:19:25)\n    at main\n    at ShiftReportForm (http://127.0.0.1:57450/src/pages/ShiftReportForm.jsx:100:18)\n    at RoleGate (http://127.0.0.1:57450/src/App.jsx:466:21)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Outlet (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7635:26)\n    at main\n    at div\n    at div\n    at Layout (http://127.0.0.1:57450/src/components/Layout.jsx:92:37)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Routes (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7705:3)\n    at QueryClientProvider (http://127.0.0.1:57450/node_modules/.vite/deps/@tanstack_react-query.js?v=5d162fe4:3168:3)\n    at AuthenticatedApp (http://127.0.0.1:57450/src/App.jsx:54:52)\n    at AppErrorBoundary (http://127.0.0.1:57450/src/components/AppErrorBoundary.jsx:6:16)\n    at Router (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7644:13)\n    at BrowserRouter (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:10983:3)\n    at AuthProvider (http://127.0.0.1:57450/src/lib/AuthContext.jsx:23:32)\n    at App"
+    ]
+  },
+  {
+    "scenario": "Shift Reports: branch owner self-confirmation is audited",
+    "test": "e2e/test_shifts.py::test_owner_self_confirmation_creates_audit_event",
+    "status": "FAIL",
+    "expected": "Report detail selfConfirmed is true after the reporter self-confirms the report.",
+    "actual": "Saved report selfConfirmed=False; history actions=['draft_created', 'opening_stock_entered', 'draft_updated', 'submitted', 'self_confirmed']; self-confirmation event flag=True",
+    "screenshot": "C:\\Users\\Kurt Paul\\crustosv.2\\e2e\\artifacts\\run-20261219T144614Z-25e66a7a\\e2e_test_shifts.py_test_owner_self_confirmation_creates_audit_event.png",
+    "error": "page = <Page url='http://127.0.0.1:57450/shift-reports/cmxuj68h7002pvrukzq656geo'>\ne2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}\nfixtures = {'branchAlpha': {'id': 'cmxuj5l0u0000vrfgl6ehj750', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuj5l110001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuj5l9g000jvrfg6u0flisu', 'name': 'E2E Branch B Roll'}}, ...}\ndiagnostics = <e2e.config.ScenarioDiagnostics object at 0x000001AAD734BAD0>\n\n    @pytest.mark.scenario(\"Shift Reports: branch owner self-confirmation is audited\")\n    def test_owner_self_confirmation_creates_audit_event(page, e2e_accounts, fixtures, diagnostics):\n        login_as(page, e2e_accounts[\"owner\"], diagnostics)\n        business_date = manila_business_date(page, days_ago=7)\n        product = fixtures[\"products\"][\"pandesal\"]\n        report = create_shift_report(\n            page, business_date=business_date, shift=\"morning\", product_id=product[\"id\"], product_name=product[\"name\"],\n            beginning=2, ending=1, cash_sales=\"10.00\", opening_cash=\"100.00\", closing_cash=\"110.00\", diagnostics=diagnostics,\n        )\n        diagnostics.step(\"Confirm the owner's own submitted report and verify the self-confirmation audit event.\")\n        page.goto(f\"{BASE_URL}/shift-reports/{report['id']}\")\n        page.get_by_role(\"button\", name=\"Confirm Report\").first.click()\n        page.get_by_label(\"I reviewed the report and the reconciliation information shown above.\").check()\n        page.get_by_role(\"button\", name=\"Confirm Report\").last.click()\n        expect(page.get_by_text(\"self-confirmed\", exact=False).first).to_be_visible(timeout=15_000)\n        saved_report = api_get(page, f\"shift-reports/{report['id']}\")\n        history = api_get(page, f\"shift-reports/{report['id']}/history\")\n        confirmations = [event for event in history[\"events\"] if event[\"action\"] == \"self_confirmed\"]\n        actions = [event[\"action\"] for event in history[\"events\"]]\n        diagnostics.check(\"Self-confirmation audit event exists\", True, bool(confirmations))\n        diagnostics.check(\"Self-confirmation audit flag\", True, confirmations[0].get(\"selfConfirmed\"))\n        saved_self_confirmed = saved_report.get(\"selfConfirmed\", saved_report.get(\"self_confirmed\"))\n        if saved_self_confirmed is not True:\n            diagnostics.expected = \"Report detail selfConfirmed is true after the reporter self-confirms the report.\"\n            diagnostics.actual = (\n                f\"Saved report selfConfirmed={saved_self_confirmed!r}; history actions={actions!r}; \"\n                f\"self-confirmation event flag={confirmations[0].get('selfConfirmed')!r}\"\n            )\n>           raise AssertionError(diagnostics.actual)\nE           AssertionError: Saved report selfConfirmed=False; history actions=['draft_created', 'opening_stock_entered', 'draft_updated', 'submitted', 'self_confirmed']; self-confirmation event flag=True\n\ne2e\\test_shifts.py:123: AssertionError",
+    "steps": [
+      "Open Crustos as synthetic user e2e_owner.",
+      "Open a new morning shift report for 2026-12-12.",
+      "Enter inventory counts and cash reconciliation values, then submit the shift report.",
+      "Confirm the owner's own submitted report and verify the self-confirmation audit event."
+    ],
+    "telemetry": [],
+    "browser_warnings": [
+      "React DOM nesting warning: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p \n    at div\n    at Badge (http://127.0.0.1:57450/src/components/ui/badge.jsx:37:3)\n    at p\n    at div\n    at div\n    at CardContentRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:99:32)\n    at div\n    at CardRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:19:25)\n    at main\n    at ShiftReportForm (http://127.0.0.1:57450/src/pages/ShiftReportForm.jsx:100:18)\n    at RoleGate (http://127.0.0.1:57450/src/App.jsx:466:21)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Outlet (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7635:26)\n    at main\n    at div\n    at div\n    at Layout (http://127.0.0.1:57450/src/components/Layout.jsx:92:37)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Routes (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7705:3)\n    at QueryClientProvider (http://127.0.0.1:57450/node_modules/.vite/deps/@tanstack_react-query.js?v=5d162fe4:3168:3)\n    at AuthenticatedApp (http://127.0.0.1:57450/src/App.jsx:54:52)\n    at AppErrorBoundary (http://127.0.0.1:57450/src/components/AppErrorBoundary.jsx:6:16)\n    at Router (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7644:13)\n    at BrowserRouter (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:10983:3)\n    at AuthProvider (http://127.0.0.1:57450/src/lib/AuthContext.jsx:23:32)\n    at App",
+      "React DOM nesting warning: Warning: validateDOMNesting(...): %s cannot appear as a descendant of <%s>.%s <div> p \n    at div\n    at Badge (http://127.0.0.1:57450/src/components/ui/badge.jsx:37:3)\n    at p\n    at div\n    at li\n    at ol\n    at div\n    at div\n    at CardContentRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:99:32)\n    at div\n    at CardRenderer (http://127.0.0.1:57450/src/components/ui/card.jsx:19:25)\n    at DashboardPanel (http://127.0.0.1:57450/src/components/dashboard/DashboardPrimitives.jsx:95:34)\n    at main\n    at ShiftReportDetail (http://127.0.0.1:57450/src/pages/ShiftReportDetail.jsx:38:18)\n    at RoleGate (http://127.0.0.1:57450/src/App.jsx:466:21)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Outlet (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7635:26)\n    at main\n    at div\n    at div\n    at Layout (http://127.0.0.1:57450/src/components/Layout.jsx:92:37)\n    at RenderedRoute (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:6763:26)\n    at Routes (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7705:3)\n    at QueryClientProvider (http://127.0.0.1:57450/node_modules/.vite/deps/@tanstack_react-query.js?v=5d162fe4:3168:3)\n    at AuthenticatedApp (http://127.0.0.1:57450/src/App.jsx:54:52)\n    at AppErrorBoundary (http://127.0.0.1:57450/src/components/AppErrorBoundary.jsx:6:16)\n    at Router (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:7644:13)\n    at BrowserRouter (http://127.0.0.1:57450/node_modules/.vite/deps/react-router-dom.js?v=5d162fe4:10983:3)\n    at AuthProvider (http://127.0.0.1:57450/src/lib/AuthContext.jsx:23:32)\n    at App"
+    ],
+    "possible_cause": "The report detail serializer returned selfConfirmed=false even though its audit history recorded a self_confirmed action.",
+    "phase": "call"
+  },
+  {
+    "scenario": "Shift Reports: concurrent submissions do not create duplicate revisions",
+    "test": "e2e/test_shifts.py::test_concurrent_submit_requests_create_one_revision",
+    "status": "FAIL",
+    "expected": "Concurrent submit HTTP statuses: [200, 409]",
+    "actual": "Concurrent submit HTTP statuses: [200, 500]",
+    "screenshot": "C:\\Users\\Kurt Paul\\crustosv.2\\e2e\\artifacts\\run-20261219T144614Z-25e66a7a\\e2e_test_shifts.py_test_concurrent_submit_requests_create_one_revision.png",
+    "error": "page = <Page url='http://127.0.0.1:57450/pos'>\ne2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}\nfixtures = {'branchAlpha': {'id': 'cmxuj5l0u0000vrfgl6ehj750', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuj5l110001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuj5l9g000jvrfg6u0flisu', 'name': 'E2E Branch B Roll'}}, ...}\ndiagnostics = <e2e.config.ScenarioDiagnostics object at 0x000001AAD7573D10>\n\n    @pytest.mark.scenario(\"Shift Reports: concurrent submissions do not create duplicate revisions\")\n    def test_concurrent_submit_requests_create_one_revision(page, e2e_accounts, fixtures, diagnostics):\n        login_as(page, e2e_accounts[\"cashier\"], diagnostics)\n        business_date = manila_business_date(page, days_ago=5)\n        idempotency_key = str(uuid.uuid4())\n        created_response = api_request(\n            page,\n            \"POST\",\n            \"shift-reports\",\n            payload={\"businessDate\": business_date, \"shiftType\": \"night\", \"idempotencyKey\": idempotency_key, \"branchId\": fixtures[\"branchAlpha\"][\"id\"]},\n        )\n        assert created_response.status == 201, response_json(created_response)\n        report_id = response_json(created_response)[\"report\"][\"id\"]\n        saved_response = api_request(\n            page,\n            \"PUT\",\n            f\"shift-reports/{report_id}/draft\",\n            payload={\"version\": 1, \"cashSales\": \"0.00\", \"openingCash\": \"0.00\", \"countedClosingCash\": \"0.00\", \"productSales\": []},\n        )\n        assert saved_response.status == 200, response_json(saved_response)\n    \n        token = page.evaluate(\"localStorage.getItem('crustos_access_token')\")\n    \n        def submit_once():\n            request = urllib.request.Request(\n                f\"{API_BASE_URL}/shift-reports/{report_id}/submit\",\n                data=b\"{}\",\n                headers={\"Authorization\": f\"Bearer {token}\", \"Content-Type\": \"application/json\"},\n                method=\"POST\",\n            )\n            try:\n                with urllib.request.urlopen(request, timeout=20) as response:\n                    return response.status, response.read().decode(\"utf-8\")\n            except urllib.error.HTTPError as error:\n                return error.code, error.read().decode(\"utf-8\")\n    \n        diagnostics.step(\"Send two simultaneous submissions for the same draft report.\")\n        with ThreadPoolExecutor(max_workers=2) as pool:\n            results = list(pool.map(lambda _index: submit_once(), range(2)))\n        statuses = sorted(status for status, _body in results)\n>       diagnostics.check(\"Concurrent submit HTTP statuses\", [200, 409], statuses)\n\ne2e\\test_shifts.py:167: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <e2e.config.ScenarioDiagnostics object at 0x000001AAD7573D10>\ndescription = 'Concurrent submit HTTP statuses', expected = [200, 409]\nactual = [200, 500]\n\n    def check(self, description: str, expected: Any, actual: Any) -> None:\n        if actual == expected:\n            self.expected = None\n            self.actual = None\n            return\n        self.expected = f\"{description}: {expected!r}\"\n        self.actual = f\"{description}: {actual!r}\"\n>       raise AssertionError(f\"{description}\\nExpected: {expected!r}\\nActual: {actual!r}\")\nE       AssertionError: Concurrent submit HTTP statuses\nE       Expected: [200, 409]\nE       Actual: [200, 500]\n\ne2e\\config.py:27: AssertionError",
+    "steps": [
+      "Open Crustos as synthetic user e2e_cashier.",
+      "Send two simultaneous submissions for the same draft report."
+    ],
+    "telemetry": [],
+    "browser_warnings": [],
+    "possible_cause": "The expected UI state or control did not appear before Playwright's assertion timeout.",
+    "phase": "call"
+  }
+]

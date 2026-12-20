@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="16" time="61.231" timestamp="2026-12-19T22:26:06.566473+08:00" hostname="LAPTOP-JVURUA64"><testcase classname="e2e.test_branches" name="test_admin_switches_branch_and_cashier_cannot_access_other_branch" time="6.715"><failure message="NameError: name 're' is not defined. Did you forget to import 're'?">page = &lt;Page url='http://127.0.0.1:62428/global'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuifbtu0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuifc2z000jvr8cwgmand70', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D3B1E80&gt;
+
+    @pytest.mark.scenario("Branches: Super Admin switch and branch access controls")
+    def test_admin_switches_branch_and_cashier_cannot_access_other_branch(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/global")
+        branch_filter = page.get_by_label("Filter dashboard by branch")
+        branch_metric = page.get_by_role("main").get_by_text("Branches", exact=True).last.locator("xpath=..")
+&gt;       all_branch_count = re.search(r"^\s*(\d+)", branch_metric.inner_text()).group(1)
+                           ^^
+E       NameError: name 're' is not defined. Did you forget to import 're'?
+
+e2e\test_branches.py:33: NameError</failure></testcase><testcase classname="e2e.test_branches" name="test_expired_token_is_rejected" time="1.413" /><testcase classname="e2e.test_branches" name="test_negative_product_price_is_rejected" time="1.568"><failure message="AssertionError: Negative selling price receives a client validation response&#10;Expected: True&#10;Actual: False">page = &lt;Page url='http://127.0.0.1:62428/inventory/products'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuifbtu0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuifc2z000jvr8cwgmand70', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D733890&gt;
+
+    @pytest.mark.scenario("Security: invalid product selling prices are rejected")
+    def test_negative_product_price_is_rejected(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/inventory/products")
+        name = f"E2E Invalid Price {int(time.time())}"
+        sku = f"E2E-INVALID-{int(time.time())}"
+        diagnostics.step("Send a structurally valid synthetic product request with a negative selling price.")
+        response = api_request(
+            page,
+            "POST",
+            "products",
+            payload={
+                "name": name,
+                "sku": sku,
+                "category": "bread",
+                "productType": "finished_good",
+                "sellingPrice": -0.01,
+                "costPrice": 0,
+                "unit": "pcs",
+                "shelfLifeDays": None,
+                "reorderPoint": 0,
+                "safetyStock": 0,
+                "status": "active",
+                "branchId": fixtures["branchAlpha"]["id"],
+            },
+        )
+        created = response_json(response)
+        if 200 &lt;= response.status &lt; 300 and isinstance(created, dict) and created.get("id"):
+            cleanup = api_request(page, "DELETE", f"products/{created['id']}")
+            assert cleanup.status in (200, 204), f"Synthetic invalid-price product cleanup failed: {cleanup.status}"
+&gt;       diagnostics.check("Negative selling price receives a client validation response", True, 400 &lt;= response.status &lt; 500)
+
+e2e\test_branches.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D733890&gt;
+description = 'Negative selling price receives a client validation response'
+expected = True, actual = False
+
+    def check(self, description: str, expected: Any, actual: Any) -&gt; None:
+        if actual == expected:
+            self.expected = None
+            self.actual = None
+            return
+        self.expected = f"{description}: {expected!r}"
+        self.actual = f"{description}: {actual!r}"
+&gt;       raise AssertionError(f"{description}\nExpected: {expected!r}\nActual: {actual!r}")
+E       AssertionError: Negative selling price receives a client validation response
+E       Expected: True
+E       Actual: False
+
+e2e\config.py:27: AssertionError</failure></testcase><testcase classname="e2e.test_dashboard" name="test_admin_opens_dashboard" time="1.434" /><testcase classname="e2e.test_import" name="test_import_preview_and_approve_drafts" time="2.850"><failure message="AssertionError: Expected one imported draft report, got 0: [{'id': 'cmxuifrfe0003vrwcfiavnfdg', 'branchId': 'cmxuifbtn0000vr8cyvv7xknj', 'businessDate': '2024-01-02T00:00:00.000Z', 'shiftType': 'morning', 'status': 'draft', 'idempotencyKey': 'spreadsheet:68ce77d4e6ffef39ce90e5fc84704cb7:2024-01-02:morning', 'reporterId': 'cmxuifbvl0003vr8ceb4fy92t', 'importJobId': '68ce77d4e6ffef39ce90e5fc84704cb7', 'reviewerId': None, 'shiftStartedAt': None, 'shiftEndedAt': None, 'cashSales': '0', 'gcashSales':...&#10;[+2 more lines; full report in element text]">page = &lt;Page url='http://127.0.0.1:62428/shift-reports?importJobId=68ce77d4e6ffef39ce90e5fc84704cb7'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuifbtu0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuifc2z000jvr8cwgmand70', 'name': 'E2E Branch B Roll'}}, ...}
+tmp_path = WindowsPath('C:/Users/Kurt Paul/AppData/Local/Temp/pytest-of-Kurt Paul/pytest-2/test_import_preview_and_approv0')
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D562060&gt;
+
+    @pytest.mark.scenario("Excel Import: preview, approve drafts and avoid duplicates")
+    def test_import_preview_and_approve_drafts(page, e2e_accounts, fixtures, tmp_path, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        path = create_shift_workbook(
+            tmp_path / "synthetic-shift-report.xlsx",
+            headers=HEADERS,
+            row={
+                "business_date": "2024-01-02", "shift_type": "morning", "product_name": fixtures["products"]["pandesal"]["name"],
+                "beginning_qty": 10, "produced_qty": 0, "pull_out_qty": 0, "delivery_return": 0,
+                "ending_qty": 8, "quantity_sold": 2, "unit_price": 10, "total_amount": 20,
+            },
+        )
+        diagnostics.step("Open the real shift-report import workflow and preview a synthetic XLSX workbook.")
+        page.goto(f"{BASE_URL}/shift-reports?importMode=1&amp;newImport=1")
+        preview_workbook(page, path)
+        expect(
+            page.get_by_role("listitem").filter(has_text=fixtures["products"]["pandesal"]["name"])
+        ).to_be_visible()
+        approve_buttons = page.get_by_role("button", name="Approve All as Draft Shift Reports")
+        page.on("dialog", lambda dialog: dialog.accept())
+        approve_buttons.first.click()
+        expect(page.get_by_text("Confirmed spreadsheet import", exact=False)).to_be_visible(timeout=30_000)
+        diagnostics.step("Confirm the historical workbook review, then save eligible rows as unapproved draft reports.")
+        page.get_by_role("button", name="Approve All as Draft Shift Reports").last.click()
+        expect(page.get_by_text(re.compile("saved|draft", re.I)).last).to_be_visible(timeout=30_000)
+    
+        # The saved report list verifies the imported draft without trusting transient UI state.
+        reports = api_get(page, "shift-reports?businessDate=2024-01-02")
+        imported = [row for row in reports if row.get("import_job_id")]
+&gt;       assert len(imported) == 1, f"Expected one imported draft report, got {len(imported)}: {reports}"
+E       AssertionError: Expected one imported draft report, got 0: [{'id': 'cmxuifrfe0003vrwcfiavnfdg', 'branchId': 'cmxuifbtn0000vr8cyvv7xknj', 'businessDate': '2024-01-02T00:00:00.000Z', 'shiftType': 'morning', 'status': 'draft', 'idempotencyKey': 'spreadsheet:68ce77d4e6ffef39ce90e5fc84704cb7:2024-01-02:morning', 'reporterId': 'cmxuifbvl0003vr8ceb4fy92t', 'importJobId': '68ce77d4e6ffef39ce90e5fc84704cb7', 'reviewerId': None, 'shiftStartedAt': None, 'shiftEndedAt': None, 'cashSales': '0', 'gcashSales': '0', 'mayaSales': '0', 'cardSales': '0', 'bankTransferSales': '0', 'otherNonCashSales': '0', 'refunds': '0', 'discounts': '0', 'cashRefundsPaid': '0', 'reportedSalesTotal': '0', 'openingCash': '0', 'countedClosingCash': None, 'expectedClosingCash': None, 'cashVariance': None, 'cashierExplanation': None, 'notes': 'Imported from synthetic-shift-report.xlsx. Draft — Needs Review. Source rows that could not safely form report lines remain in this import job. No financial or inventory transactions were posted.', 'revision': 0, 'version': 1, 'submittedAt': None, 'approvedAt': None, 'correctionRequestedAt': None, 'rejectedAt': None, 'createdAt': '2026-12-19T14:26:20.954Z', 'updatedAt': '2026-12-19T14:26:20.954Z', 'branch': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery', 'code': 'E2E-A-3B332BF2', 'status': 'active'}, 'reporter': {'id': 'cmxuifbvl0003vr8ceb4fy92t', 'fullName': 'Synthetic admin account', 'username': 'e2e_superadmin', 'role': 'admin'}, 'reviewer': None, 'importJob': {'id': '68ce77d4e6ffef39ce90e5fc84704cb7', 'sourceFileName': 'synthetic-shift-report.xlsx', 'sourceHash': 'bafe5f11b86804ad816c5d2ce5c0214d48cbf8f8b80b6aea61ddcb3a3ee1b58f', 'sourceRowCount': 1, 'aiMetadata': {'result': 'not_analyzed', 'status': 'manual_fallback', 'message': 'Groq was not authorized for this upload. Use a manual mapping to avoid third-party analysis.', 'layoutHash': '397f792611d7790893538cef042d98c63f0accd5f17b81bb44d15d835102cef8', 'investigation': {'result': 'not_analyzed', 'status': 'not_authorized', 'message': 'Groq was not authorized for this upload. Findings below are deterministic.', 'provider': None}, 'embeddedImages': {'items': [], 'totalCount': 0, 'analyzedCount': 0, 'unsupportedCount': 0}, 'allowExternalAnalysis': False}, 'createdAt': '2026-12-19T22:26:19.536Z'}, 'expenses': [], 'cashMovements': [], 'salesAdjustments': [], 'productSales': [{'id': 'cmxuifrfh0004vrwcrg0f3qiu', 'reportId': 'cmxuifrfe0003vrwcfiavnfdg', 'productId': 'cmxuifc2o000dvr8ceayf019u', 'productNameSnapshot': 'E2E Pandesal', 'kg': None, 'beginningQty': 10, 'producedQty': 0, 'pullOutQty': 0, 'deliveryOutQty': 0, 'returnsInQty': 0, 'endingBalance': 8, 'inventoryCounted': True, 'openingStockSource': 'manual', 'openingStockExplanation': 'Historical source synthetic-shift-report.xlsx; worksheet Shift Reports, row 2.', 'discrepancyExplanation': None, 'sourceRemarks': None, 'quantitySold': 2, 'unitPrice': '10', 'lineTotal': '20', 'createdAt': '2026-12-19T14:26:20.958Z', 'updatedAt': '2026-12-19T14:26:21.070Z'}], 'salesImage': None, 'confirmedBy': None, 'confirmedAt': None, 'selfConfirmed': False, 'confirmationWarnings': [{'code': 'cash_count_missing', 'severity': 'material', 'message': 'A counted closing cash amount is missing.'}, {'code': 'sales_reconciliation', 'severity': 'material', 'amount': '-20.00', 'message': 'Payment totals and recorded product sales do not reconcile.'}], 'totalExpenses': '0.00', 'drawerCashExpenses': '0.00', 'varianceKind': None, 'totalQuantitySold': 2, 'grossProductSales': '20.00', 'totalRecordedPayments': '0.00', 'salesReconciliationDifference': '-20.00'}]
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+e2e\test_import.py:51: AssertionError</failure></testcase><testcase classname="e2e.test_import" name="test_incomplete_workbook_shows_validation_warning" time="2.735" /><testcase classname="e2e.test_inventory" name="test_inventory_transactions_update_branch_stock" time="3.809" /><testcase classname="e2e.test_login" name="test_login_opens_dashboard" time="1.415" /><testcase classname="e2e.test_pos" name="test_complete_sale_and_verify_ledger" time="1.677"><failure message="AssertionError: Pandesal quantity stored on completed sale&#10;Expected: 3&#10;Actual: '3'">page = &lt;Page url='http://127.0.0.1:62428/pos'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuifbtu0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuifc2z000jvr8cwgmand70', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D377A50&gt;
+
+    @pytest.mark.scenario("POS: multi-item sale, totals, receipt and saved records")
+    def test_complete_sale_and_verify_ledger(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/pos")
+        pandesal = fixtures["products"]["pandesal"]
+        ensaymada = fixtures["products"]["ensaymada"]
+        diagnostics.step("Add two catalog products to one sale.")
+        product_search = page.get_by_placeholder("Search products...")
+        product_search.fill(pandesal["name"])
+        page.get_by_role("button", name=re.compile(re.escape(pandesal["name"]))).click()
+        product_search.fill(ensaymada["name"])
+        page.get_by_role("button", name=re.compile(re.escape(ensaymada["name"]))).click()
+        diagnostics.step("Increase the Pandesal quantity to three and check the tax-inclusive total.")
+        product_search.fill("")
+        pandesal_row = page.get_by_text(pandesal["name"], exact=True).last.locator("xpath=../..")
+        pandesal_row.get_by_role("button").nth(1).click()
+        pandesal_row.get_by_role("button").nth(1).click()
+        expect(page.get_by_text("₱37.50", exact=True)).to_be_visible()
+        expect(page.get_by_text("₱4.50", exact=True)).to_be_visible()
+        expect(page.get_by_text("₱42.00", exact=True)).to_be_visible()
+        page.get_by_placeholder("Amount tendered").fill("50")
+        page.get_by_role("button", name=re.compile("Complete Sale")).click()
+        expect(page.get_by_role("heading", name="Receipt")).to_be_visible(timeout=15_000)
+        expect(page.get_by_role("dialog")).to_contain_text("E2E Pandesal x3")
+        expect(page.get_by_role("dialog")).to_contain_text("E2E Ensaymada x1")
+        expect(page.get_by_role("dialog")).to_contain_text("₱42.00")
+        expect(page.get_by_role("dialog")).to_contain_text("₱8.00")
+    
+        diagnostics.step("Read the persisted sales and product inventory ledger through authenticated APIs.")
+        sales = api_get(page, "sales")
+        assert isinstance(sales, list)
+        sale = next(
+            (item for item in sales if float(item.get("total_amount", item.get("totalAmount", 0))) == 42.0),
+            None,
+        )
+        assert sale is not None, f"Completed sale total ₱42.00 was not returned by /sales: {sales}"
+        items = sale.get("items", [])
+        quantities = {
+            item.get("product_id", item.get("productId")): item.get("quantity")
+            for item in items
+        }
+&gt;       diagnostics.check("Pandesal quantity stored on completed sale", 3, quantities.get(pandesal["id"]))
+
+e2e\test_pos.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D377A50&gt;
+description = 'Pandesal quantity stored on completed sale', expected = 3
+actual = '3'
+
+    def check(self, description: str, expected: Any, actual: Any) -&gt; None:
+        if actual == expected:
+            self.expected = None
+            self.actual = None
+            return
+        self.expected = f"{description}: {expected!r}"
+        self.actual = f"{description}: {actual!r}"
+&gt;       raise AssertionError(f"{description}\nExpected: {expected!r}\nActual: {actual!r}")
+E       AssertionError: Pandesal quantity stored on completed sale
+E       Expected: 3
+E       Actual: '3'
+
+e2e\config.py:27: AssertionError</failure></testcase><testcase classname="e2e.test_products" name="test_create_product_from_form" time="1.455"><failure message="AssertionError: HTTP 500: {&quot;error&quot;:{&quot;code&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;Internal server error&quot;}}">page = &lt;Page url='http://127.0.0.1:62428/inventory/products'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D5FC450&gt;
+
+    @pytest.mark.scenario("Products: create from the product form")
+    def test_create_product_from_form(page, e2e_accounts, diagnostics):
+        login_as(page, e2e_accounts["admin"], diagnostics)
+        page.goto(f"{BASE_URL}/inventory/products")
+        diagnostics.step("Create a synthetic bakery product using the visible product form and its default optional fields.")
+        name = f"E2E Test Loaf {uuid.uuid4().hex[:6]}"
+        sku = f"E2E-SKU-{uuid.uuid4().hex[:8]}"
+        page.get_by_role("button", name="Add Product").click()
+        dialog = page.get_by_role("dialog")
+        inputs = dialog.locator("input")
+        inputs.nth(0).fill(name)
+        inputs.nth(1).fill(sku)
+        inputs.nth(3).fill("31.25")
+        with page.expect_response(
+            lambda response: response.request.method == "POST" and response.url.endswith("/api/products"),
+            timeout=15_000,
+        ) as response_info:
+            dialog.get_by_role("button", name="Save").click()
+        response = response_info.value
+        if response.status != 201:
+            diagnostics.expected = "Product form saves a valid product with HTTP 201."
+            diagnostics.actual = f"HTTP {response.status}: {response.text()}"
+&gt;           raise AssertionError(diagnostics.actual)
+E           AssertionError: HTTP 500: {"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}}
+
+e2e\test_products.py:31: AssertionError</failure></testcase><testcase classname="e2e.test_products" name="test_edit_search_and_persist_product_price" time="2.027" /><testcase classname="e2e.test_reports" name="test_shift_report_date_filter_and_sales_totals" time="1.444"><failure message="playwright._impl._errors.Error: Locator.fill: Error: strict mode violation: get_by_label(&quot;Cashier explanation&quot;) resolved to 2 elements:&#10;[+5 more lines; full report in element text]">page = &lt;Page url='http://127.0.0.1:62428/shift-reports/new'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuifbtu0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuifc2z000jvr8cwgmand70', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D6058B0&gt;
+
+    @pytest.mark.scenario("Reports: date filter and shift sales totals")
+    def test_shift_report_date_filter_and_sales_totals(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["cashier"], diagnostics)
+        business_date = manila_business_date(page, days_ago=3)
+        product = fixtures["products"]["pandesal"]
+&gt;       report = create_shift_report(
+            page,
+            business_date=business_date,
+            shift="morning",
+            product_id=product["id"],
+            product_name=product["name"],
+            beginning=5,
+            ending=3,
+            cash_sales="20.00",
+            opening_cash="100.00",
+            closing_cash="125.00",
+            cashier_explanation="Synthetic cash overage used to verify reconciliation reporting.",
+            diagnostics=diagnostics,
+        )
+
+e2e\test_reports.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+e2e\helpers.py:125: in create_shift_report
+    page.get_by_label("Cashier explanation").fill(cashier_explanation)
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py:11846: in fill
+    self._sync(
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\locator.py:354: in fill
+    return await self._frame.fill(
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\frame.py:724: in fill
+    return await self._channel.fill(
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\channel_owner.py:394: in finish
+    raise e from None
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;playwright._impl.utils.zones.Zone object at 0x000001E50D914730&gt;
+func = &lt;function ChannelOwner._wrap_api_call.&lt;locals&gt;.finish.&lt;locals&gt;.&lt;lambda&gt; at 0x000001E50E880B40&gt;
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -&gt; R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+&gt;           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Locator.fill: Error: strict mode violation: get_by_label("Cashier explanation") resolved to 2 elements:
+E               1) &lt;button type="button" aria-expanded="false" aria-label="Help: Cashier explanation" class="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"&gt;…&lt;/button&gt; aka get_by_role("button", name="Help: Cashier explanation")
+E               2) &lt;textarea rows="3" aria-invalid="false" id="cashierExplanation" placeholder="Explain any difference between counted and expected cash." class="flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm mt-1"&gt;&lt;/textarea&gt; aka get_by_role("textbox", name="Cashier explanation Help:")
+E           
+E           Call log:
+E             - waiting for get_by_label("Cashier explanation")
+
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\utils\zones.py:58: Error</failure></testcase><testcase classname="e2e.test_shifts" name="test_morning_and_night_shift_reports_are_confirmed_and_audited" time="23.921"><failure message="playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 20000ms exceeded while waiting for event &quot;response&quot;">page = &lt;Page url='http://127.0.0.1:62428/shift-reports/new'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuifbtu0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuifc2z000jvr8cwgmand70', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E50D98F930&gt;
+
+    @pytest.mark.scenario("Shift Reports: morning, night, reconciliation and audit confirmation")
+    def test_morning_and_night_shift_reports_are_confirmed_and_audited(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["cashier"], diagnostics)
+        business_date = manila_business_date(page)
+        product = fixtures["products"]["pandesal"]
+        morning = create_shift_report(
+            page, business_date=business_date, shift="morning", product_id=product["id"], product_name=product["name"],
+            beginning=10, ending=8, cash_sales="20.00", opening_cash="100.00", closing_cash="120.00", diagnostics=diagnostics,
+        )
+        confirm_report(page, morning["id"], e2e_accounts["owner"], diagnostics)
+    
+        switch_account(page, e2e_accounts["cashier"])
+&gt;       night = create_shift_report(
+            page, business_date=business_date, shift="night", product_id=product["id"], product_name=product["name"],
+            beginning=8, ending=5, cash_sales="30.00", opening_cash="120.00", closing_cash="150.00", diagnostics=diagnostics,
+        )
+
+e2e\test_shifts.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+e2e\helpers.py:131: in create_shift_report
+    with page.expect_response(
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_sync_base.py:89: in __exit__
+    self._event.value
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_sync_base.py:54: in value
+    raise exception
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\channel_owner.py:394: in finish
+    raise e from None
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\utils\zones.py:58: in run_async
+    return await func()
+           ^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\page.py:818: in result
+    result = await wait
+             ^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\waiter.py:201: in wait_for_promise
+    raise rewrite_error_message(
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\waiter.py:184: in wait_for_promise
+    result = await race([promise, *self._failures])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+awaitables = [&lt;Future pending cb=[_handled() at C:\Users\Kurt Paul\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwr...) at C:\Users\Kurt Paul\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\utils\tasks.py:33]&gt;]
+
+    async def race(awaitables: Sequence[Awaitable[Any]]) -&gt; Any:
+        """`Promise.race(awaitables)`: the result, or the error, of the first awaitable
+        that settles. When several have settled, the first in the list wins.
+    
+        The coroutines in the list run as tasks, which are cancelled when the race ends.
+        A future or a task in the list runs on, as in JS. The errors of the losers are
+        marked as handled, as Promise.race() handles them.
+        """
+        futures: List["asyncio.Future[Any]"] = []
+        owned: List["asyncio.Future[Any]"] = []
+        for awaitable in awaitables:
+            if asyncio.isfuture(awaitable):
+                futures.append(awaitable)
+            else:
+                task: "asyncio.Future[Any]" = asyncio.ensure_future(awaitable)
+                futures.append(task)
+                owned.append(task)
+        for future in futures:
+            future.add_done_callback(_handled)
+        try:
+            await asyncio.wait(futures, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            winner = next((f for f in futures if f.done()), None)
+            for task in owned:
+                if task is not winner:
+                    task.cancel()
+        assert winner is not None
+&gt;       return winner.result()
+               ^^^^^^^^^^^^^^^
+E       playwright._impl._errors.TimeoutError: Page.expect_response: Timeout 20000ms exceeded while waiting for event "response"
+
+..\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\utils\tasks.py:131: TimeoutError</failure></testcase><testcase classname="e2e.test_shifts" name="test_negative_shift_quantity_requires_explanation" time="1.788"><failure message="AssertionError: Locator expected to contain text 'negative sales quantity'&#10;Actual value: None&#10;Error: strict mode violation: get_by_role(&quot;alert&quot;) resolved to 2 elements:&#10;    1) &lt;section role=&quot;alert&quot; aria-live=&quot;assertive&quot; class=&quot;rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm&quot;&gt;…&lt;/section&gt; aka get_by_text(&quot;Review these fields before you continueCalculated quantity sold is -2. Check&quot;)&#10;[+5 more lines; full report in element text]">page = &lt;Page url='http://127.0.0.1:62428/shift-reports/new'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuifbtu0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuifc2z000jvr8cwgmand70', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E511D40830&gt;
+
+    @pytest.mark.scenario("Shift Reports: negative inventory discrepancy requires explanation")
+    def test_negative_shift_quantity_requires_explanation(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["cashier"], diagnostics)
+        business_date = manila_business_date(page, days_ago=2)
+        page.goto(f"{BASE_URL}/shift-reports/new")
+        page.get_by_label("Business date").fill(business_date)
+        page.get_by_role("button", name="Add product").click()
+        product_select = page.get_by_label("Product 1")
+        product_select.select_option(fixtures["products"]["pandesal"]["id"])
+        page.get_by_label("Beginning 1").fill("1")
+        page.get_by_label("Ending balance 1").fill("3")
+        page.get_by_label("Unit price 1").fill("0.00")
+        page.get_by_label("Opening stock explanation 1").fill("Synthetic opening count.")
+        page.locator("#cashSales").fill("0.00")
+        page.locator("#openingCash").fill("0.00")
+        page.locator("#countedClosingCash").fill("0.00")
+        diagnostics.step("Attempt to submit an explained cash reconciliation with a negative calculated product quantity.")
+        page.get_by_role("button", name="Submit Shift Report").click()
+        expect(page.get_by_label("Inventory discrepancy explanation 1")).to_be_visible()
+&gt;       expect(page.get_by_role("alert")).to_contain_text("negative sales quantity")
+E       AssertionError: Locator expected to contain text 'negative sales quantity'
+E       Actual value: None
+E       Error: strict mode violation: get_by_role("alert") resolved to 2 elements:
+E           1) &lt;section role="alert" aria-live="assertive" class="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm"&gt;…&lt;/section&gt; aka get_by_text("Review these fields before you continueCalculated quantity sold is -2. Check")
+E           2) &lt;p role="alert" class="mb-3 text-sm text-destructive"&gt;Complete each product’s stock counts, document ma…&lt;/p&gt; aka get_by_text("Complete each product’s stock")
+E        
+E       Call log:
+E         - Expect "to_contain_text" get_by_role("alert") with timeout 5000ms
+E         - waiting for get_by_role("alert")
+
+e2e\test_shifts.py:79: AssertionError</failure></testcase><testcase classname="e2e.test_shifts" name="test_owner_self_confirmation_creates_audit_event" time="2.377"><failure message="AssertionError: Self-confirmation audit event count&#10;Expected: 1&#10;Actual: 0">page = &lt;Page url='http://127.0.0.1:62428/shift-reports/cmxuigonf001ivrwc4bubkc91'&gt;
+e2e_accounts = {'admin': {'username': 'e2e_superadmin', 'password': '[REDACTED]'}, 'owner': {'username': 'e2e_owner', 'password': '[R...name': 'e2e_manager', 'password': '[REDACTED]'}, 'cashier': {'username': 'e2e_cashier', 'password': '[REDACTED]'}, ...}
+fixtures = {'branchAlpha': {'id': 'cmxuifbtn0000vr8cyvv7xknj', 'name': 'E2E Alpha Bakery'}, 'branchBeta': {'id': 'cmxuifbtu0001vr...itable Loaf', 'price': '18.00'}, 'betaProduct': {'id': 'cmxuifc2z000jvr8cwgmand70', 'name': 'E2E Branch B Roll'}}, ...}
+diagnostics = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E511C75980&gt;
+
+    @pytest.mark.scenario("Shift Reports: branch owner self-confirmation is audited")
+    def test_owner_self_confirmation_creates_audit_event(page, e2e_accounts, fixtures, diagnostics):
+        login_as(page, e2e_accounts["owner"], diagnostics)
+        business_date = manila_business_date(page, days_ago=7)
+        product = fixtures["products"]["pandesal"]
+        report = create_shift_report(
+            page, business_date=business_date, shift="morning", product_id=product["id"], product_name=product["name"],
+            beginning=2, ending=1, cash_sales="10.00", opening_cash="100.00", closing_cash="110.00", diagnostics=diagnostics,
+        )
+        diagnostics.step("Confirm the owner's own submitted report and verify the self-confirmation audit event.")
+        page.goto(f"{BASE_URL}/shift-reports/{report['id']}")
+        page.get_by_role("button", name="Confirm Report").first.click()
+        page.get_by_label("I reviewed the report and the reconciliation information shown above.").check()
+        page.get_by_role("button", name="Confirm Report").last.click()
+        expect(page.get_by_text("self-confirmed", exact=False).first).to_be_visible(timeout=15_000)
+        history = api_get(page, f"shift-reports/{report['id']}/history")
+        confirmations = [event for event in history["events"] if event["action"] == "self_confirmed"]
+&gt;       diagnostics.check("Self-confirmation audit event count", 1, len(confirmations))
+
+e2e\test_shifts.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;e2e.config.ScenarioDiagnostics object at 0x000001E511C75980&gt;
+description = 'Self-confirmation audit event count', expected = 1, actual = 0
+
+    def check(self, description: str, expected: Any, actual: Any) -&gt; None:
+        if actual == expected:
+            self.expected = None
+            self.actual = None
+            return
+        self.expected = f"{description}: {expected!r}"
+        self.actual = f"{description}: {actual!r}"
+&gt;       raise AssertionError(f"{description}\nExpected: {expected!r}\nActual: {actual!r}")
+E       AssertionError: Self-confirmation audit event count
+E       Expected: 1
+E       Actual: 0
+
+e2e\config.py:27: AssertionError</failure></testcase><testcase classname="e2e.test_shifts" name="test_concurrent_submit_requests_create_one_revision" time="3.230" /></testsuite></testsuites>

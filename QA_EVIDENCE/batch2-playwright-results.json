@@ -1,0 +1,1046 @@
+{
+  "date": "2026-11-13",
+  "browser": {
+    "automation": "Playwright Core",
+    "browserType": "chromium",
+    "executable": "Microsoft Edge Chromium",
+    "headless": true,
+    "workers": 1,
+    "contexts": 1
+  },
+  "environment": {
+    "database": "crustos_v2",
+    "host": "127.0.0.1",
+    "port": 5433,
+    "encoding": "UTF8",
+    "clusterSystemIdentifier": "7707302179892393896",
+    "backendPort": 5001,
+    "frontendPort": 5173,
+    "preWriteIdentityVerified": true,
+    "batch1AdminIdVerified": "cmwdp2ch40000vrl4bm66vo35",
+    "reusedRecoveryAdminAfterInterruptedRun": true,
+    "bootstrapAdminUsedForQaAccountRecovery": true,
+    "finalizationDatabaseIdentityVerified": true,
+    "batch2LiveBrowserScenariosCompleted": true,
+    "resultsVerifiedAgainstDatabaseOn5433": true,
+    "finalizedWithRegisteredQaRecoveryAccount": true,
+    "screenshotsForFailures": true,
+    "clusterStoppedAfterTest": true,
+    "frontendBackendStoppedAfterTest": true,
+    "originalDatabaseModified": false,
+    "backendDatabasePortVerified": 5433
+  },
+  "scenarios": {
+    "QA recovery administrator login": {
+      "status": "PASS",
+      "statusCode": 200,
+      "role": "admin",
+      "branchId": null
+    },
+    "Batch 1 administrator password recovery": {
+      "status": "PASS",
+      "resetRequest": {
+        "status": 200,
+        "code": null,
+        "message": null
+      },
+      "activationStatus": 200,
+      "supportedRoute": "POST /api/staff/:id/password-reset then POST /api/auth/activate",
+      "targetId": "cmwdp2ch40000vrl4bm66vo35"
+    },
+    "Batch 1 Super Administrator login after recovery": {
+      "status": "PASS",
+      "statusCode": 200,
+      "role": "admin",
+      "accountId": "cmwdp2ch40000vrl4bm66vo35",
+      "operationalBranchId": null
+    },
+    "Super Administrator session persists after refresh": {
+      "status": "PASS",
+      "authMeStatus": 200,
+      "sameAccount": true
+    },
+    "Super Administrator default dashboard assignment warning": {
+      "status": "PASS",
+      "message": "This account has no valid operational bakery assignment. Ask an administrator to configure the account.",
+      "assignedBranchId": null
+    },
+    "Branch form required fields": {
+      "status": "PASS",
+      "emptyFormSaveDisabled": true
+    },
+    "Create codex-sample data branch through application UI": {
+      "status": "PASS",
+      "createdInEarlierRun": true,
+      "reusedRegisteredBranch": true,
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "code": "CDX202611130058A7E1A"
+    },
+    "Branch list persistence after refresh": {
+      "status": "PASS",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "persistedName": "codex-sample data",
+      "persistedStatus": "active"
+    },
+    "Branch search, status filter and status display": {
+      "status": "PASS",
+      "codeSearchFoundBranch": true,
+      "activeFilterFoundBranch": true,
+      "inactiveFilterShowsEmptyState": true,
+      "statusBadgeValue": "active",
+      "emptyStateText": "No branches yet. Add your first branch to get started."
+    },
+    "Filtered branch empty-state copy": {
+      "status": "FAIL",
+      "condition": "A search/status filter has no matches while branches exist.",
+      "exactText": "No branches yet. Add your first branch to get started.",
+      "screenshot": "QA_EVIDENCE/batch2-failure-filtered-branch-empty-state-copy.png",
+      "finding": "Searching for a value with no matches while branches exist displays the initial-state text “No branches yet. Add your first branch to get started.”"
+    },
+    "Duplicate branch name validation": {
+      "status": "PASS",
+      "statusCode": 409,
+      "errorCode": "BRANCH_NAME_TAKEN",
+      "errorMessage": "A branch with this name already exists."
+    },
+    "Duplicate branch code validation": {
+      "status": "PASS",
+      "statusCode": 409,
+      "errorCode": "CONFLICT",
+      "errorMessage": "A record with that username or unique identifier already exists",
+      "finding": "Validation is correctly rejected with HTTP 409, but the exact response message is “A record with that username or unique identifier already exists,” which does not identify the branch code conflict."
+    },
+    "Repeated branch submission": {
+      "status": "PASS",
+      "firstResponseStatus": 201,
+      "matchingRows": 1,
+      "reusedEarlierVerifiedProbe": true,
+      "branchId": "cmwe9qjfe000cvr0cdfjf4pbv"
+    },
+    "Create second QA branch for isolation matrix": {
+      "status": "PASS",
+      "statusCode": 201,
+      "branchId": "cmwe9qjrt000gvr0ctf0wjifw",
+      "code": "CDX202611130058A7E1B"
+    },
+    "Branch editing": {
+      "status": "PASS",
+      "statusCode": 200,
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "persistedAddress": "QA Test Address A Updated 20261113_0116_09b9, Cebu City",
+      "matchingBranchRows": 1
+    },
+    "Branch dashboard navigation and back button": {
+      "status": "PASS",
+      "branchDashboardStatus": 200,
+      "readOnlyBanner": true,
+      "branchSearchOnlySecondary": true,
+      "mainBranchExcludedBySearch": true,
+      "statusFilterOptions": 3
+    },
+    "Global Dashboard loading, cards, search and branch filter": {
+      "status": "PASS",
+      "loadingStateVisible": true,
+      "globalDashboardStatus": 200,
+      "branchListIncludesBothQARecords": true,
+      "displayedBranchCount": 3,
+      "branchSearchFoundSecondary": true,
+      "filterSelectedBranchB": true,
+      "selectedBranchDashboardStatus": 200,
+      "selectedBranchVisibleInOverview": true,
+      "noMatchingBranchEmptyState": true,
+      "selectedBranchMetricText": "Branches"
+    },
+    "Super Administrator branch oversight is read-only": {
+      "status": "PASS",
+      "oversightDashboardStatus": 200,
+      "otherBranchInventoryStatus": 403,
+      "inventoryError": {
+        "status": 403,
+        "code": "BRANCH_FORBIDDEN",
+        "message": "Operational inventory is available only for the account bakery. Use Branches to inspect read-only branch summaries."
+      },
+      "operationalProductWriteStatus": 403,
+      "operationalProductWriteError": {
+        "status": 403,
+        "code": "OPERATIONAL_BRANCH_REQUIRED",
+        "message": "This account has no valid operational bakery assignment."
+      }
+    },
+    "Staff form required fields": {
+      "status": "PASS",
+      "emptyFormSaveDisabled": true
+    },
+    "Create and assign Branch Manager": {
+      "status": "PASS",
+      "statusCode": 201,
+      "accountId": "cmweadkpf002bvr0ccymowkxh",
+      "role": "manager",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "accountStatus": "active"
+    },
+    "Invalid branch assignment validation": {
+      "status": "FAIL",
+      "statusCode": 500,
+      "error": {
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "message": "Internal server error"
+      },
+      "accountCreated": false,
+      "screenshot": "QA_EVIDENCE/batch2-failure-invalid-branch-assignment-validation.png",
+      "finding": "HTTP 500 INTERNAL_ERROR instead of a client validation or forbidden response; no staff row was created."
+    },
+    "Duplicate username validation": {
+      "status": "PASS",
+      "statusCode": 409,
+      "errorCode": "USERNAME_TAKEN",
+      "errorMessage": "Username already exists",
+      "usernameAlreadyExists": true
+    },
+    "Create and assign Branch Owner A": {
+      "status": "PASS",
+      "statusCode": 200,
+      "accountId": "cmweadn8z002hvr0cvkhk5el0",
+      "role": "owner",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "accountStatus": "active"
+    },
+    "Create and assign Branch Owner B": {
+      "status": "PASS",
+      "statusCode": 200,
+      "accountId": "cmweadnx6002lvr0cezkb8qy0",
+      "role": "owner",
+      "branchId": "cmwe9qjrt000gvr0ctf0wjifw",
+      "accountStatus": "active"
+    },
+    "Branch owners appear in branch list after refresh": {
+      "status": "PASS",
+      "branchAOwner": "codex_sample_data_owner_a_20261113_0116_09b9",
+      "branchBOwner": "codex_sample_data_owner_b_20261113_0116_09b9"
+    },
+    "Branch Owner A login and assigned branch": {
+      "status": "PASS",
+      "statusCode": 200,
+      "role": "owner",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "operationalBranchId": "cmwe9qhxv0006vr0cqqws5t2t"
+    },
+    "Branch Owner session persists after refresh": {
+      "status": "PASS",
+      "authMeStatus": 200,
+      "sameAccount": true,
+      "assignedBranchName": "codex-sample data"
+    },
+    "Branch Owner branch isolation and operational dashboard access": {
+      "status": "PASS",
+      "dashboardVisible": true,
+      "assignedBranchVisible": true,
+      "dashboardApiStatus": 200,
+      "assignedBranchListIds": [
+        "cmwe9qhxv0006vr0cqqws5t2t"
+      ],
+      "crossBranchDashboard": {
+        "status": 403,
+        "code": "BRANCH_FORBIDDEN",
+        "message": "Branch access denied"
+      },
+      "crossBranchContext": {
+        "status": 403,
+        "code": "BRANCH_FORBIDDEN",
+        "message": "Branch switching is not permitted for this account."
+      },
+      "crossBranchRecord": {
+        "status": 200,
+        "code": "CDX202611130058A7E1A",
+        "message": null
+      },
+      "unauthorizedBranchRecordRead": true,
+      "requestedBranchId": "cmwe9qjrt000gvr0ctf0wjifw",
+      "requestedBranchCode": "CDX202611130058A7E1B",
+      "returnedAssignedBranchCode": "CDX202611130058A7E1A",
+      "foreignBranchDataReturned": false,
+      "note": "GET /api/branches/:otherBranchId returned HTTP 200 with the owner’s own assigned branch code; the foreign branch record was not returned. Dashboard and branch-context switching were denied with HTTP 403."
+    },
+    "Batch 1 blocked staff creation flow with valid branch": {
+      "status": "PASS",
+      "statusCode": 201,
+      "accountId": "cmweadqsn002pvr0cqedoqhht",
+      "role": "cashier",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "accountStatus": "active"
+    },
+    "Create branch-assigned Production Staff": {
+      "status": "PASS",
+      "statusCode": 201,
+      "accountId": "cmweadrr7002tvr0cmqpop0kh",
+      "role": "production_staff",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "accountStatus": "active"
+    },
+    "Branch Owner cannot assign staff or operational records to another branch": {
+      "status": "FAIL",
+      "staffAssignment": {
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "message": "Internal server error"
+      },
+      "accountCreated": false,
+      "productWrite": {
+        "status": 403,
+        "code": "BRANCH_FORBIDDEN",
+        "message": "Request branch does not match the account operational bakery."
+      },
+      "screenshot": "QA_EVIDENCE/batch2-failure-branch-owner-cannot-assign-staff-or-operational-records-to-another-branch.png",
+      "finding": "Cross-branch product write is blocked with HTTP 403, but the cross-branch staff request returns HTTP 500 INTERNAL_ERROR; no staff row was created."
+    },
+    "Branch Manager login and branch assignment": {
+      "status": "PASS",
+      "statusCode": 200,
+      "role": "manager",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t"
+    },
+    "Manager permissions and cross-branch denial": {
+      "status": "PASS",
+      "assignedDashboard": 200,
+      "otherBranchDashboard": {
+        "status": 403,
+        "code": "BRANCH_FORBIDDEN",
+        "message": "Branch access denied"
+      },
+      "settingsApi": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Permission denied"
+      },
+      "settingsPageRestricted": true
+    },
+    "Cashier login and branch assignment": {
+      "status": "PASS",
+      "statusCode": 200,
+      "role": "cashier",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "landingPath": "/pos"
+    },
+    "Cashier permitted functions and branch restrictions": {
+      "status": "PASS",
+      "sessionAfterRefresh": 200,
+      "products": 200,
+      "productsBranchScoped": true,
+      "ingredients": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Permission denied"
+      },
+      "staff": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Permission denied"
+      },
+      "settings": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Permission denied"
+      },
+      "branches": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Permission denied"
+      },
+      "blockedInventoryRoute": "not entered; API permission checked only"
+    },
+    "Production Staff login and branch assignment": {
+      "status": "PASS",
+      "statusCode": 200,
+      "role": "production_staff",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t",
+      "landingPath": "/production"
+    },
+    "Production Staff permitted functions and branch restrictions": {
+      "status": "PASS",
+      "ingredients": 200,
+      "productionOrders": 200,
+      "purchaseOrders": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "message": "Permission denied"
+      },
+      "otherBranchContext": {
+        "status": 403,
+        "code": "BRANCH_FORBIDDEN",
+        "message": "Branch switching is not permitted for this account."
+      }
+    },
+    "Branch Owner B login and independent branch assignment": {
+      "status": "PASS",
+      "statusCode": 200,
+      "role": "owner",
+      "branchId": "cmwe9qjrt000gvr0ctf0wjifw",
+      "operationalBranchName": "codex-sample data isolation"
+    },
+    "Branch Owner B sees only assigned branch data": {
+      "status": "PASS",
+      "branchIds": [
+        "cmwe9qjrt000gvr0ctf0wjifw"
+      ],
+      "staffBranchIds": [],
+      "dashboardStatus": 200
+    },
+    "Super Administrator session restored after role transitions": {
+      "status": "PASS",
+      "statusCode": 200,
+      "sameAccount": true
+    },
+    "Supported staff account edit": {
+      "status": "PASS",
+      "statusCode": 200,
+      "accountId": "cmweadkpf002bvr0ccymowkxh",
+      "persistedFullName": "codex-sample data Manager QA Updated 20261113_0116_09b9",
+      "branchId": "cmwe9qhxv0006vr0cqqws5t2t"
+    },
+    "Disable account using supported account edit": {
+      "status": "PASS",
+      "statusCode": 200,
+      "accountId": "cmweadqsn002pvr0cqedoqhht",
+      "accountStatus": "inactive"
+    },
+    "Disabled account login is rejected": {
+      "status": "PASS",
+      "statusCode": 401,
+      "message": "Invalid username or password",
+      "localTokenPresent": false,
+      "logoutStatus": 200
+    },
+    "Restore cashier activation after negative test": {
+      "status": "PASS",
+      "adminLoginStatus": 200,
+      "editStatus": 200,
+      "accountId": "cmweadqsn002pvr0cqedoqhht",
+      "persistedStatus": "active"
+    },
+    "PostgreSQL persistence verification": {
+      "status": "PASS",
+      "branchRowsVerified": true,
+      "ownerRowsVerified": true,
+      "cashierActiveRowVerified": true,
+      "branchCount": 3,
+      "markedAccountCount": 13,
+      "activationTokenRows": 12
+    },
+    "Global Dashboard reporting-schedule alert rendering": {
+      "status": "FAIL",
+      "dashboardApiStatus": 200,
+      "selectedBranchDashboardStatus": 200,
+      "duplicateAlertRows": 3,
+      "exactRenderedProblem": "undefined has no shift-reporting start date",
+      "consoleWarning": "Encountered two children with the same key, schedule:undefined",
+      "likelyFieldMismatch": "GlobalDashboard.jsx reads reporting.unconfigured_branches[].branch_id/branch_name; API client supplies unconfigured_branches entries with id/name.",
+      "screenshot": null
+    }
+  },
+  "apiResponses": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/staff/cmwdp2ch40000vrl4bm66vo35/password-reset",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/staff/cmwdp2ch40000vrl4bm66vo35/password-reset",
+      "status": 200,
+      "case": "reset only the registered Batch 1 QA administrator through supported password recovery",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/activate",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/provisioning-mode",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/branches",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/branches",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/branches",
+      "status": 201,
+      "case": "create required Batch 2 branch through Branches interface",
+      "code": "CDX202611130058A7E1A",
+      "message": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/branches",
+      "status": 409
+    },
+    {
+      "method": "POST",
+      "path": "/branches",
+      "status": 409,
+      "case": "duplicate branch name",
+      "code": "BRANCH_NAME_TAKEN",
+      "message": "A branch with this name already exists."
+    },
+    {
+      "method": "POST",
+      "path": "/branches",
+      "status": 409,
+      "case": "duplicate branch code",
+      "code": "CONFLICT",
+      "message": "A record with that username or unique identifier already exists"
+    },
+    {
+      "method": "POST",
+      "path": "/branches",
+      "status": 201,
+      "case": "create isolated second branch for access-control testing",
+      "code": "CDX202611130058A7E1B",
+      "message": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/branches/cmwe9qjrt000gvr0ctf0wjifw",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/branches/cmwe9qhxv0006vr0cqqws5t2t",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/branches/cmwe9qhxv0006vr0cqqws5t2t/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/branches/cmwe9qhxv0006vr0cqqws5t2t/dashboard",
+      "status": 200,
+      "case": "Super Administrator read-only Branches oversight",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/global",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard/global",
+      "status": 200,
+      "case": "Super Administrator Global Dashboard",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/branches/cmwe9qjrt000gvr0ctf0wjifw/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/branches/cmwe9qjrt000gvr0ctf0wjifw/inventory",
+      "status": 403
+    },
+    {
+      "method": "POST",
+      "path": "/api/products",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/branches/cmwe9qjrt000gvr0ctf0wjifw/inventory",
+      "status": 403,
+      "case": "Super Administrator cross-branch operational read",
+      "code": "BRANCH_FORBIDDEN",
+      "message": "Operational inventory is available only for the account bakery. Use Branches to inspect read-only branch summaries."
+    },
+    {
+      "method": "POST",
+      "path": "/products",
+      "status": 403,
+      "case": "Super Administrator unassigned cross-branch operational write must be denied",
+      "code": "OPERATIONAL_BRANCH_REQUIRED",
+      "message": "This account has no valid operational bakery assignment."
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/staff",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/staff",
+      "status": 201,
+      "case": "admin creates assigned branch manager through Users & Access",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/staff",
+      "status": 500
+    },
+    {
+      "method": "POST",
+      "path": "/staff",
+      "status": 500,
+      "case": "invalid non-existent branch assignment",
+      "code": "INTERNAL_ERROR",
+      "message": "Internal server error"
+    },
+    {
+      "method": "POST",
+      "path": "/api/staff",
+      "status": 409
+    },
+    {
+      "method": "POST",
+      "path": "/staff",
+      "status": 409,
+      "case": "duplicate username",
+      "code": "USERNAME_TAKEN",
+      "message": "Username already exists"
+    },
+    {
+      "method": "POST",
+      "path": "/api/branches/cmwe9qhxv0006vr0cqqws5t2t/owner",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/branches/cmwe9qhxv0006vr0cqqws5t2t/owner",
+      "status": 200,
+      "case": "create and assign branch owner through Branches interface",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/branches/cmwe9qjrt000gvr0ctf0wjifw/owner",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/branches/cmwe9qjrt000gvr0ctf0wjifw/owner",
+      "status": 200,
+      "case": "create second branch owner for isolation comparison",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/branches/cmwe9qjrt000gvr0ctf0wjifw/dashboard",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/branches/cmwe9qjrt000gvr0ctf0wjifw",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 200,
+      "case": "Branch Owner assigned dashboard",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "GET",
+      "path": "/branches/cmwe9qjrt000gvr0ctf0wjifw/dashboard",
+      "status": 403,
+      "case": "Branch Owner cannot inspect other branch dashboard",
+      "code": "BRANCH_FORBIDDEN",
+      "message": "Branch access denied"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 403,
+      "case": "Branch Owner cannot switch via X-Branch-Context",
+      "code": "BRANCH_FORBIDDEN",
+      "message": "Branch switching is not permitted for this account."
+    },
+    {
+      "method": "GET",
+      "path": "/branches/cmwe9qjrt000gvr0ctf0wjifw",
+      "status": 200,
+      "case": "Branch Owner cannot fetch another branch record",
+      "code": "CDX202611130058A7E1A",
+      "message": null
+    },
+    {
+      "method": "POST",
+      "path": "/staff",
+      "status": 201,
+      "case": "Branch Owner creates assigned cashier through Users & Access",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "POST",
+      "path": "/staff",
+      "status": 201,
+      "case": "Branch Owner creates assigned production staff through Users & Access",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "POST",
+      "path": "/staff",
+      "status": 500,
+      "case": "Branch Owner cannot create staff for another branch",
+      "code": "INTERNAL_ERROR",
+      "message": "Internal server error"
+    },
+    {
+      "method": "POST",
+      "path": "/products",
+      "status": 403,
+      "case": "Branch Owner cannot create another branch product",
+      "code": "BRANCH_FORBIDDEN",
+      "message": "Request branch does not match the account operational bakery."
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 200,
+      "case": "Manager assigned-branch dashboard",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "GET",
+      "path": "/branches/cmwe9qjrt000gvr0ctf0wjifw/dashboard",
+      "status": 403,
+      "case": "Manager cross-branch dashboard denial",
+      "code": "BRANCH_FORBIDDEN",
+      "message": "Branch access denied"
+    },
+    {
+      "method": "GET",
+      "path": "/settings",
+      "status": 403,
+      "case": "Manager system settings denial",
+      "code": "FORBIDDEN",
+      "message": "Permission denied"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/ingredients",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/staff",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/branches",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/products",
+      "status": 200,
+      "case": "Cashier permitted catalog read",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "GET",
+      "path": "/ingredients",
+      "status": 403,
+      "case": "Cashier denied ingredients",
+      "code": "FORBIDDEN",
+      "message": "Permission denied"
+    },
+    {
+      "method": "GET",
+      "path": "/staff",
+      "status": 403,
+      "case": "Cashier denied staff administration",
+      "code": "FORBIDDEN",
+      "message": "Permission denied"
+    },
+    {
+      "method": "GET",
+      "path": "/settings",
+      "status": 403,
+      "case": "Cashier denied settings",
+      "code": "FORBIDDEN",
+      "message": "Permission denied"
+    },
+    {
+      "method": "GET",
+      "path": "/branches",
+      "status": 403,
+      "case": "Cashier denied branch list",
+      "code": "FORBIDDEN",
+      "message": "Permission denied"
+    },
+    {
+      "method": "GET",
+      "path": "/api/production-orders",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/ingredients",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/purchase-orders",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/production-orders",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/ingredients",
+      "status": 200,
+      "case": "Production Staff permitted ingredient list",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "GET",
+      "path": "/production-orders",
+      "status": 200,
+      "case": "Production Staff permitted production order list",
+      "code": null,
+      "message": null
+    },
+    {
+      "method": "GET",
+      "path": "/purchase-orders",
+      "status": 403,
+      "case": "Production Staff denied purchases",
+      "code": "FORBIDDEN",
+      "message": "Permission denied"
+    },
+    {
+      "method": "GET",
+      "path": "/production-orders",
+      "status": 403,
+      "case": "Production Staff cannot switch operational branch",
+      "code": "BRANCH_FORBIDDEN",
+      "message": "Branch switching is not permitted for this account."
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/staff/cmweadkpf002bvr0ccymowkxh",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/staff/cmweadqsn002pvr0cqedoqhht",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/staff/cmweadkpf002bvr0ccymowkxh/password-reset",
+      "status": 200,
+      "case": "QA account password reset through supported route"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/activate",
+      "status": 200,
+      "case": "complete supported QA account password reset"
+    },
+    {
+      "method": "GET",
+      "path": "/settings",
+      "status": 403,
+      "case": "Branch Manager settings permission check"
+    },
+    {
+      "method": "PATCH",
+      "path": "/staff/cmweadqsn002pvr0cqedoqhht",
+      "status": 200,
+      "case": "restore QA cashier after disabled-account login test"
+    }
+  ],
+  "console": {
+    "pageErrors": [],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 409 (Conflict)",
+      "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s schedule:undefined \n    at ul\n    at div\n    at CardContentRenderer (http://127.0.0.1:5173/src/components/ui/card.jsx:99:32)\n    at div\n    at CardRenderer (http://127.0.0.1:5173/src/components/ui/card.jsx:19:25)\n    at Das",
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [
+      {
+        "method": "GET",
+        "path": "/api/settings",
+        "error": "net::ERR_ABORTED"
+      },
+      {
+        "method": "GET",
+        "path": "/api/health",
+        "error": "net::ERR_ABORTED"
+      },
+      {
+        "method": "GET",
+        "path": "/api/branches",
+        "error": "net::ERR_ABORTED"
+      },
+      {
+        "method": "GET",
+        "path": "/api/branches/cmwe9qhxv0006vr0cqqws5t2t/dashboard",
+        "error": "net::ERR_ABORTED"
+      },
+      {
+        "method": "GET",
+        "path": "/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+        "error": "net::ERR_ABORTED"
+      }
+    ],
+    "pageErrorCount": 0,
+    "expectedNegativeStatuses": [
+      "POST /api/branches 409",
+      "POST /branches 409",
+      "GET /api/branches/cmwe9qjrt000gvr0ctf0wjifw/inventory 403",
+      "POST /api/products 403",
+      "GET /branches/cmwe9qjrt000gvr0ctf0wjifw/inventory 403",
+      "POST /products 403",
+      "POST /api/staff 409",
+      "POST /staff 409",
+      "GET /api/branches/cmwe9qjrt000gvr0ctf0wjifw/dashboard 403",
+      "GET /api/dashboard 403",
+      "GET /branches/cmwe9qjrt000gvr0ctf0wjifw/dashboard 403",
+      "GET /dashboard 403",
+      "GET /api/settings 403",
+      "GET /settings 403",
+      "GET /api/ingredients 403",
+      "GET /api/staff 403",
+      "GET /api/branches 403",
+      "GET /ingredients 403",
+      "GET /staff 403",
+      "GET /branches 403",
+      "GET /api/purchase-orders 403",
+      "GET /api/production-orders 403",
+      "GET /purchase-orders 403",
+      "GET /production-orders 403",
+      "POST /api/auth/login 401"
+    ]
+  },
+  "database": {
+    "verifiedOnPort": 5433,
+    "database": "crustos_v2",
+    "encoding": "UTF8",
+    "qaBranchAndStaffRows": [
+      "branch|cmwe9qjfe000cvr0cdfjf4pbv|codex-sample data repeat 20261113_0058_a7e1|CDXREPEAT202611130058A7E1|active",
+      "branch|cmwe9qhxv0006vr0cqqws5t2t|codex-sample data|CDX202611130058A7E1A|active",
+      "branch|cmwe9qjrt000gvr0ctf0wjifw|codex-sample data isolation|CDX202611130058A7E1B|active",
+      "staff|cmwe9juft0000vrh4tu3wbvpv|codex-sample data Recovery Admin|codex_sample_data_recovery_admin_20261113_0053_e47b|admin|active|",
+      "staff|cmwe9qd8u0000vry0dkz6i2rg|codex-sample data Recovery Admin|codex_sample_data_recovery_admin_20261113_0058_a7e1|admin|active|",
+      "staff|cmweadqsn002pvr0cqedoqhht|codex-sample data Cashier 20261113_0116_09b9|codex_sample_data_cashier_20261113_0116_09b9|cashier|active|cmwe9qhxv0006vr0cqqws5t2t",
+      "staff|cmwe9vnxg0000vrqk2lnxnazu|codex-sample data Recovery Admin|codex_sample_data_recovery_admin_20261113_0102_f96b|admin|active|",
+      "staff|cmwe9z8j50000vraou9lbto63|codex-sample data Recovery Admin|codex_sample_data_recovery_admin_20261113_0105_ccdb|admin|active|",
+      "staff|cmwea2brr0000vrk4iumqzi6e|codex-sample data Recovery Admin|codex_sample_data_recovery_admin_20261113_0107_3447|admin|active|",
+      "staff|cmwea4ab50000vr20d0lqls5u|codex-sample data Recovery Admin|codex_sample_data_recovery_admin_20261113_0109_2ed7|admin|active|",
+      "staff|cmwea77gk0000vr1k54725834|codex-sample data Recovery Admin|codex_sample_data_recovery_admin_20261113_0111_924e|admin|active|",
+      "staff|cmwdp2ch40000vrl4bm66vo35|codex-sample data Super Admin|codex_sample_data_super_admin_20261112_2315|admin|active|",
+      "staff|cmweadn8z002hvr0cvkhk5el0|codex-sample data Branch Owner A 20261113_0116_09b9|codex_sample_data_owner_a_20261113_0116_09b9|owner|active|cmwe9qhxv0006vr0cqqws5t2t",
+      "staff|cmweadnx6002lvr0cezkb8qy0|codex-sample data Branch Owner B 20261113_0116_09b9|codex_sample_data_owner_b_20261113_0116_09b9|owner|active|cmwe9qjrt000gvr0ctf0wjifw",
+      "staff|cmweadrr7002tvr0cmqpop0kh|codex-sample data Production Staff 20261113_0116_09b9|codex_sample_data_production_20261113_0116_09b9|production_staff|active|cmwe9qhxv0006vr0cqqws5t2t",
+      "staff|cmweadkpf002bvr0ccymowkxh|codex-sample data Manager QA Updated 20261113_0116_09b9|codex_sample_data_manager_20261113_0116_09b9|manager|active|cmwe9qhxv0006vr0cqqws5t2t",
+      "counts|3|13|12"
+    ]
+  },
+  "secrets": {
+    "passwordsRecorded": false,
+    "tokensRecorded": false,
+    "authorizationHeaderRecorded": false
+  },
+  "runnerContinuationNote": "Batch 2 UI scenarios were completed across the initial run and a continuation after correcting QA-runner selectors. No application business logic was modified.",
+  "dataSummary": {
+    "branchCount": 3,
+    "markedAccountCount": 13,
+    "temporaryRecoveryAdminCount": 7,
+    "credentialsOrTokensRecorded": false,
+    "deletedQaRecords": 0
+  },
+  "scenarioCounts": {
+    "PASS": 42,
+    "FAIL": 4
+  }
+}

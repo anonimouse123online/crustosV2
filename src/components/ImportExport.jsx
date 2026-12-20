@@ -1,11 +1,15 @@
 import { useState, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Download, Upload, FileSpreadsheet } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { exportToCsv, downloadTemplate, parseCsvFile } from '@/lib/csvUtils';
 
+/**
+ * @param {{ entityName: string, queryKey: string[], columns: {key: string, type?: string}[], data: any[], filename: string,
+ * transform?: (row: any) => any, flatten?: (row: any) => any[], aggregate?: (rows: any[]) => any[] }} props
+ */
 export default function ImportExport({
   entityName, queryKey, columns, data, filename,
   transform, flatten, aggregate,
@@ -45,8 +49,8 @@ export default function ImportExport({
       if (!records || records.length === 0) {
         toast({ title: 'No valid rows to import', variant: 'destructive' });
       } else {
-        await base44.entities[entityName].bulkCreate(records);
-        qc.invalidateQueries(queryKey);
+        await api.entities[entityName].bulkCreate(records);
+        qc.invalidateQueries({ queryKey });
         toast({ title: `Imported ${records.length} records` });
       }
     } catch (err) {

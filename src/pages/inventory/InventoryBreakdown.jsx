@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,6 +11,8 @@ import { Save, Layers, Download, Upload, FileSpreadsheet } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { exportToCsv, downloadTemplate, parseCsvFile } from '@/lib/csvUtils';
 import { format } from 'date-fns';
+import { useAuth } from '@/lib/AuthContext';
+import { assignedBranchId } from '@/lib/branch-inventory';
 
 const SHIFT_ORDER = { AM: 0, PM: 1 };
 const EXPORT_COLUMNS = [
@@ -60,8 +62,9 @@ const cleanName = (name) => (name || '').replace(/\s*\([^)]*\)/g, '').replace(/\
 const TRACKED = ['kg', 'beg_qty', 'produced_qty', 'pull_out_qty', 'balance_qty', 'unit_price', 'total_qty', 'total_amount'];
 
 export default function InventoryBreakdown() {
+  const { user } = useAuth();
   const [breakdownDate, setBreakdownDate] = useState(format(new Date(), 'yyyy-MM-dd'));
-  const [branchId, setBranchId] = useState('');
+  const branchId = assignedBranchId(user);
   const [shift, setShift] = useState('AM');
   const [rows, setRows] = useState({});
   const [pendingProduced, setPendingProduced] = useState(null);
@@ -70,13 +73,8 @@ export default function InventoryBreakdown() {
   const { toast } = useToast();
   const qc = useQueryClient();
 
-  const { data: branches = [] } = useQuery({ queryKey: ['branches'], queryFn: () => base44.entities.Branch.filter({ status: 'active' }) });
-  const { data: products = [] } = useQuery({ queryKey: ['products', 'active'], queryFn: () => base44.entities.Product.filter({ status: 'active' }) });
-  const { data: breakdowns = [] } = useQuery({ queryKey: ['inventory_breakdowns'], queryFn: () => base44.entities.InventoryBreakdown.list('-breakdown_date', 1000) });
-
-  useEffect(() => {
-    if (!branchId && branches.length > 0) setBranchId(branches[0].id);
-  }, [branches, branchId]);
+  const { data: products = [] } = useQuery({ queryKey: ['products', 'active'], queryFn: () => api.entities.Product.filter({ status: 'active' }) });
+  const { data: breakdowns = [] } = useQuery({ queryKey: ['inventory_breakdowns'], queryFn: () => api.entities.InventoryBreakdown.list('-breakdown_date', 1000) });
 
   // Prior balance per product: most recent breakdown before (date, shift) for same branch
   const priorBalances = useMemo(() => {
@@ -129,16 +127,12 @@ export default function InventoryBreakdown() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const existing = Object.values(todayRows);
-      if (existing.length > 0) {
-        await base44.entities.InventoryBreakdown.deleteMany({ breakdown_date: breakdownDate, branch_id: branchId || '', shift });
-      }
       const payload = products.map(p => {
         const r = rows[p.id] || {};
         return {
           breakdown_date: breakdownDate,
           branch_id: branchId || '',
-          branch_name: branches.find(b => b.id === branchId)?.name || '',
+          branch_name: user?.operational_branch_name || '',
           shift,
           product_id: p.id,
           product_name: p.name,
@@ -153,10 +147,10 @@ export default function InventoryBreakdown() {
         };
       }).filter(r => r.total_qty > 0 || r.kg > 0);
       if (payload.length === 0) throw new Error('No quantities entered');
-      return base44.entities.InventoryBreakdown.bulkCreate(payload);
+      return api.entities.InventoryBreakdown.replaceMany({ breakdown_date: breakdownDate, branch_id: branchId || '', shift }, payload);
     },
     onSuccess: () => {
-      qc.invalidateQueries(['inventory_breakdowns']);
+      qc.invalidateQueries({ queryKey: ['inventory_breakdowns'] });
       toast({ title: 'Inventory breakdown saved' });
     },
     onError: (err) => toast({ title: 'Save failed', description: err.message, variant: 'destructive' }),
@@ -210,9 +204,9 @@ export default function InventoryBreakdown() {
           else skipped++;
         }
       });
-      if (toCreate.length > 0) await base44.entities.InventoryBreakdown.bulkCreate(toCreate);
-      if (toUpdate.length > 0) await base44.entities.InventoryBreakdown.bulkUpdate(toUpdate);
-      qc.invalidateQueries(['inventory_breakdowns']);
+      if (toCreate.length > 0) await api.entities.InventoryBreakdown.bulkCreate(toCreate);
+      if (toUpdate.length > 0) await api.entities.InventoryBreakdown.bulkUpdate(toUpdate);
+      qc.invalidateQueries({ queryKey: ['inventory_breakdowns'] });
       toast({
         title: 'Import complete',
         description: `${toCreate.length} created · ${toUpdate.length} updated · ${skipped} duplicates skipped`,
@@ -252,13 +246,7 @@ export default function InventoryBreakdown() {
               <Label className="text-xs">Date</Label>
               <Input type="date" value={breakdownDate} onChange={e => setBreakdownDate(e.target.value)} className="mt-1 h-9 text-sm" />
             </div>
-            <div>
-              <Label className="text-xs">Branch</Label>
-              <Select value={branchId} onValueChange={setBranchId}>
-                <SelectTrigger className="mt-1 h-9 text-sm"><SelectValue placeholder="Select branch" /></SelectTrigger>
-                <SelectContent>{branches.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
+            <div><Label className="text-xs">Bakery</Label><p className="mt-2 text-sm">{user?.operational_branch_name || 'Unassigned'}</p></div>
             <div>
               <Label className="text-xs">Shift</Label>
               <Select value={shift} onValueChange={setShift}>

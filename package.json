@@ -1,19 +1,20 @@
 {
-  "name": "base44-app",
+  "name": "crustos-v2",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node --test --test-concurrency=1 src/api/client.test.js src/lib/branch-inventory.test.js src/lib/imported-records.test.js src/lib/navigation.test.js src/lib/query-client.test.js src/lib/sales-extraction.test.js src/lib/shift-report-currency.test.js src/lib/shift-report-history.test.js src/lib/shift-report-guidance.test.js src/lib/shift-report-validation.test.js src/lib/spreadsheet-import-validation.test.js src/lib/toast-utils.test.js src/pages/BranchDashboard.test.js src/pages/Branches.test.js src/pages/Dashboard.test.js src/pages/Forecasting.test.js src/pages/Planning.test.js src/pages/ShiftReportDetail.test.js src/pages/ShiftReports.test.js src/pages/inventory/InventoryChecks.test.js src/pages/inventory/Products.test.js src/components/shift-reports/ImportedRecordsSummary.test.js src/components/shift-reports/SpreadsheetImportPanel.test.js src/components/shift-reports/SpreadsheetInvestigationReport.test.js",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "backend:dev": "npm --prefix backend run dev",
+    "backend:test": "npm --prefix backend test"
   },
   "dependencies": {
-    "@base44/sdk": "^0.8.57",
-    "@base44/vite-plugin": "^1.0.50",
     "@hello-pangea/dnd": "^17.0.0",
     "@hookform/resolvers": "^4.1.2",
     "@radix-ui/react-accordion": "^1.2.3",
@@ -67,16 +68,14 @@
     "react-hot-toast": "^2.6.0",
     "react-leaflet": "^4.2.1",
     "react-markdown": "^9.0.1",
-    "react-quill": "^2.0.0",
     "react-resizable-panels": "^2.1.7",
-    "react-router-dom": "^6.26.0",
+    "react-router-dom": "^7.18.5",
     "recharts": "^2.15.4",
     "sonner": "^2.0.1",
     "tailwind-merge": "^3.0.2",
     "tailwindcss-animate": "^1.0.7",
     "three": "^0.171.0",
-    "vaul": "^1.1.2",
-    "zod": "^3.24.2"
+    "vaul": "^1.1.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.19.0",
@@ -96,5 +95,8 @@
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.2",
     "vite": "^6.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
   }
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,28 +12,31 @@ import { Plus, Search, Edit, Trash2, ChevronDown, ChevronRight } from 'lucide-re
 import ImportExport from '@/components/ImportExport';
 import BomImport from '@/components/BomImport';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/lib/AuthContext';
 
 export default function Recipes() {
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [expanded, setExpanded] = useState(null);
-  const [form, setForm] = useState({ product_name: '', product_id: '', batch_size: '', batch_unit: 'pcs', yield_percentage: 100, version: '1.0', instructions: '', is_active: true, ingredients: [] });
+  const [form, setForm] = useState(/** @type {{product_name: string, product_id: string, batch_size: string, batch_unit: string, yield_percentage: string, version: string, instructions: string, is_active: boolean, ingredients: any[]}} */ ({ product_name: '', product_id: '', batch_size: '', batch_unit: 'pcs', yield_percentage: '100', version: '1.0', instructions: '', is_active: true, ingredients: [] }));
   const [editId, setEditId] = useState(null);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const canManageRecipes = user?.role === 'admin';
   const qc = useQueryClient();
 
-  const { data: recipes = [], isLoading } = useQuery({ queryKey: ['recipes'], queryFn: () => base44.entities.Recipe.list() });
-  const { data: products = [] } = useQuery({ queryKey: ['products'], queryFn: () => base44.entities.Product.filter({ status: 'active' }) });
-  const { data: ingredients = [] } = useQuery({ queryKey: ['ingredients'], queryFn: () => base44.entities.Ingredient.filter({ status: 'active' }) });
+  const { data: recipes = [], isLoading } = useQuery({ queryKey: ['recipes'], queryFn: () => api.entities.Recipe.list() });
+  const { data: products = [] } = useQuery({ queryKey: ['products'], queryFn: () => api.entities.Product.filter({ status: 'active' }) });
+  const { data: ingredients = [] } = useQuery({ queryKey: ['ingredients'], queryFn: () => api.entities.Ingredient.filter({ status: 'active' }) });
 
   const saveMutation = useMutation({
-    mutationFn: (data) => editId ? base44.entities.Recipe.update(editId, data) : base44.entities.Recipe.create(data),
-    onSuccess: () => { qc.invalidateQueries(['recipes']); setShowModal(false); toast({ title: editId ? 'Recipe updated' : 'Recipe created' }); },
+    mutationFn: /** @param {Record<string, any>} data */ (data) => editId ? api.entities.Recipe.update(editId, data) : api.entities.Recipe.create(data),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['recipes'] }); setShowModal(false); toast({ title: editId ? 'Recipe updated' : 'Recipe created' }); },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Recipe.delete(id),
-    onSuccess: () => { qc.invalidateQueries(['recipes']); toast({ title: 'Recipe deleted' }); },
+    mutationFn: /** @param {string} id */ (id) => api.entities.Recipe.delete(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['recipes'] }); toast({ title: 'Recipe deleted' }); },
   });
 
   const addIngredientLine = () => setForm(f => ({ ...f, ingredients: [...f.ingredients, { ingredient_id: '', ingredient_name: '', quantity: '', unit: 'kg' }] }));
@@ -50,7 +53,7 @@ export default function Recipes() {
           <p className="text-sm text-muted-foreground mt-0.5">{recipes.length} recipes defined</p>
         </div>
         <div className="flex items-center gap-2">
-          <ImportExport entityName="Recipe" queryKey={['recipes']} data={recipes} filename="recipes_bom" columns={[
+          {canManageRecipes && <ImportExport entityName="Recipe" queryKey={['recipes']} data={recipes} filename="recipes_bom" columns={[
             { key: 'product_name' }, { key: 'product_id' }, { key: 'batch_size', type: 'number' }, { key: 'batch_unit' },
             { key: 'yield_percentage', type: 'number' }, { key: 'version' }, { key: 'is_active' }, { key: 'instructions' },
             { key: 'ingredient_name' }, { key: 'ingredient_id' }, { key: 'quantity', type: 'number' }, { key: 'unit' }, { key: 'is_optional' },
@@ -73,11 +76,11 @@ export default function Recipes() {
               is_active: g.meta.is_active !== 'false', instructions: g.meta.instructions || '',
               ingredients: g.ingredients,
             }));
-          }} />
-          <BomImport />
-          <Button size="sm" onClick={() => { setForm({ product_name: '', product_id: '', batch_size: '', batch_unit: 'pcs', yield_percentage: 100, version: '1.0', instructions: '', is_active: true, ingredients: [] }); setEditId(null); setShowModal(true); }}>
+          }} />}
+          {canManageRecipes && <BomImport />}
+          {canManageRecipes && <Button size="sm" onClick={() => { setForm({ product_name: '', product_id: '', batch_size: '', batch_unit: 'pcs', yield_percentage: '100', version: '1.0', instructions: '', is_active: true, ingredients: [] }); setEditId(null); setShowModal(true); }}>
             <Plus className="w-4 h-4 mr-1.5" /> New Recipe
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -109,8 +112,8 @@ export default function Recipes() {
                 <Badge variant="outline" className={`text-[10px] ${recipe.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ''}`}>
                   {recipe.is_active ? 'Active' : 'Inactive'}
                 </Badge>
-                <button onClick={(e) => { e.stopPropagation(); setForm({ ...recipe }); setEditId(recipe.id); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>
-                <button onClick={(e) => { e.stopPropagation(); deleteMutation.mutate(recipe.id); }} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+                  {canManageRecipes && <><button onClick={(e) => { e.stopPropagation(); setForm({ ...recipe }); setEditId(recipe.id); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>
+                  <button onClick={(e) => { e.stopPropagation(); deleteMutation.mutate(recipe.id); }} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button></>}
               </div>
             </div>
             {expanded === recipe.id && recipe.ingredients?.length > 0 && (

@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { getVisibleNavItems } from './navigation.js';
+
+const navItems = [
+  { label: 'Dashboard' }, { label: 'Global Dashboard' }, { label: 'Point of Sale' },
+  { label: 'Shift Reports' }, { label: 'Branches' }, { label: 'Analytics' },
+];
+
+test('global dashboard and branch oversight navigation are Super Admin only', () => {
+  const adminLabels = getVisibleNavItems(navItems, 'admin').map(item => item.label);
+  assert.ok(adminLabels.includes('Global Dashboard'));
+  assert.ok(adminLabels.includes('Branches'));
+  for (const role of ['owner','manager','cashier','production_staff']) {
+    const labels = getVisibleNavItems(navItems, role).map(item => item.label);
+    assert.equal(labels.includes('Global Dashboard'), false, `${role} must not see global dashboard`);
+    assert.equal(labels.includes('Branches'), false, `${role} must not see branch oversight`);
+  }
+});
+
+test('normal bakery accounts keep the authorized branch operational navigation', () => {
+  for (const role of ['owner','manager']) {
+    const labels = getVisibleNavItems(navItems, role).map(item => item.label);
+    for (const expected of ['Dashboard','Point of Sale','Shift Reports','Analytics']) assert.ok(labels.includes(expected));
+  }
+});

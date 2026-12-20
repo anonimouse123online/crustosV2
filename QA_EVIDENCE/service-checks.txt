@@ -1,0 +1,33 @@
+CRUSTOS V2 Batch 1 service checks
+Date: 2026-11-12 (Asia/Manila)
+
+Frontend
+GET http://127.0.0.1:5173/ -> HTTP 200 (616 bytes)
+GET http://127.0.0.1:5173/login -> HTTP 200
+
+Backend against isolated QA PostgreSQL cluster
+GET http://localhost:5001/api/health -> HTTP 200
+Response fields: status=ok, database=ready, demoData=false
+Database: 127.0.0.1:5433/crustos_v2 (UTF8)
+
+Populated local database safety check (read-only)
+Configured target: localhost:5432/crustos_v2
+Active administrators: 2
+Branches: 1
+Biasong-named branches: 1
+Marked codex-sample data accounts: 0
+No login or write operation was sent to this database.
+
+Console asset check
+GET http://127.0.0.1:5173/favicon.ico -> HTTP 404
+One initial-load console 404 was observed. The page contains no favicon link; public/ contains manifest.json only.
+
+Backend log check
+Pino request-completion events covered health, authentication, and staff-management calls.
+Authorization header was logged as [Redacted]. Passwords and token values were not present in captured output.
+
+After evidence capture
+Frontend server stopped.
+Backend server stopped.
+Temporary PostgreSQL cluster on port 5433 stopped; its data directory was retained.
+Original PostgreSQL service on port 5432 remains running and unchanged.
