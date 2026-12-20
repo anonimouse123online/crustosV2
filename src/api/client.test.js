@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { api } from './client.js';
+import { api, resolveApiBaseUrl } from './client.js';
 
 let originalFetch;
 let originalLocalStorage;
@@ -19,6 +19,46 @@ after(async () => {
   globalThis.fetch = originalFetch;
   if (originalLocalStorage === undefined) delete globalThis.localStorage;
   else globalThis.localStorage = originalLocalStorage;
+});
+
+test('development keeps the localhost API default and loopback hosts', () => {
+  assert.equal(resolveApiBaseUrl({ PROD: false }), 'http://localhost:5001/api');
+  for (const url of [
+    'http://localhost:5001/api',
+    'http://127.0.0.1:5001/api',
+    'http://[::1]:5001/api',
+  ]) {
+    assert.equal(resolveApiBaseUrl({ PROD: false, VITE_API_BASE_URL: url }), url);
+  }
+});
+
+test('development still rejects API URLs hosted on another computer', () => {
+  assert.throws(
+    () => resolveApiBaseUrl({ PROD: false, VITE_API_BASE_URL: 'https://crustos-api-123.run.app/api' }),
+    /Crustos V2 local mode only allows an API URL on this computer\./,
+  );
+});
+
+test('production accepts and normalizes an HTTPS Cloud Run API URL', () => {
+  assert.equal(
+    resolveApiBaseUrl({ PROD: true, VITE_API_BASE_URL: 'https://crustos-api-123.run.app/api/' }),
+    'https://crustos-api-123.run.app/api',
+  );
+});
+
+test('production requires a configured valid HTTPS API URL', () => {
+  assert.throws(
+    () => resolveApiBaseUrl({ PROD: true }),
+    /VITE_API_BASE_URL is required and must be an HTTPS API URL in production\./,
+  );
+  assert.throws(
+    () => resolveApiBaseUrl({ PROD: true, VITE_API_BASE_URL: 'http://crustos-api-123.run.app/api' }),
+    /VITE_API_BASE_URL must use HTTPS in production\./,
+  );
+  assert.throws(
+    () => resolveApiBaseUrl({ PROD: true, VITE_API_BASE_URL: 'not a URL' }),
+    /VITE_API_BASE_URL must be a valid absolute HTTP\(S\) API URL\./,
+  );
 });
 
 test('shift report confirmation sends the canonical POST request to the mounted API path', async () => {

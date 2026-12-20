@@ -1,4 +1,37 @@
-const API_BASE = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:5001/api').replace(/\/$/, '');
+const LOCAL_API_BASE = 'http://localhost:5001/api';
+const LOCAL_API_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+
+export function resolveApiBaseUrl(env = import.meta.env ?? {}) {
+  const isProduction = env.PROD === true;
+  const configuredApiBase = typeof env.VITE_API_BASE_URL === 'string' ? env.VITE_API_BASE_URL.trim() : '';
+  if (isProduction && !configuredApiBase) {
+    throw new Error('VITE_API_BASE_URL is required and must be an HTTPS API URL in production.');
+  }
+
+  let apiUrl;
+  try {
+    apiUrl = new URL(configuredApiBase || LOCAL_API_BASE);
+  } catch {
+    throw new Error('VITE_API_BASE_URL must be a valid absolute HTTP(S) API URL.');
+  }
+
+  if (!['http:', 'https:'].includes(apiUrl.protocol) || !apiUrl.hostname
+    || apiUrl.username || apiUrl.password || apiUrl.search || apiUrl.hash) {
+    throw new Error('VITE_API_BASE_URL must be a valid absolute HTTP(S) API URL without credentials, query, or fragment.');
+  }
+
+  if (isProduction) {
+    if (apiUrl.protocol !== 'https:') {
+      throw new Error('VITE_API_BASE_URL must use HTTPS in production.');
+    }
+  } else if (!LOCAL_API_HOSTS.has(apiUrl.hostname)) {
+    throw new Error('Crustos V2 local mode only allows an API URL on this computer.');
+  }
+
+  return apiUrl.toString().replace(/\/$/, '');
+}
+
+const API_BASE = resolveApiBaseUrl(import.meta.env ?? {});
 const TOKEN_KEY = 'crustos_access_token';
 
 export class ApiError extends Error {
@@ -29,11 +62,6 @@ function uploadSpreadsheet(file, branchId, onProgress = () => {}, aiConsent = fa
     xhr.send(file);
   });
 }
-const apiHostname = new URL(API_BASE).hostname;
-if (!['localhost','127.0.0.1','::1'].includes(apiHostname)) {
-  throw new Error('Crustos V2 local mode only allows an API URL on this computer.');
-}
-
 const resourcePaths = {
   Branch: 'branches', Product: 'products', Ingredient: 'ingredients', Supplier: 'suppliers',
   Recipe: 'recipes', ProductionOrder: 'production-orders', PurchaseOrder: 'purchase-orders',
