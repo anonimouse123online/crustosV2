@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { Search, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone, Receipt, RotateCcw } from 'lucide-react';
+import { Search, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone, Receipt, RotateCcw, Maximize2, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
 import { useAuth } from '@/lib/AuthContext';
@@ -31,29 +31,44 @@ const PAYMENT_METHODS = [
 
 export default function POS() {
   const [cart, setCart] = useState([]);
+  const [productQuantities, setProductQuantities] = useState({});
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [discountType, setDiscountType] = useState('none');
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [amountTendered, setAmountTendered] = useState('');
+  const [isCompactPos, setIsCompactPos] = useState(() => window.matchMedia('(max-width: 639px), (orientation: landscape) and (max-height: 500px) and (max-width: 1024px)').matches);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
   const [lastTransaction, setLastTransaction] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const checkoutRef = useRef(null);
+  const posRef = useRef(null);
+  const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  const [fallbackFullscreen, setFallbackFullscreen] = useState(false);
+  const fullscreenActive = nativeFullscreen || fallbackFullscreen;
   const { toast } = useToast();
   const { user } = useAuth();
   const operationalBranchId = user?.operational_branch_id || '';
   const { settings } = useSettings();
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 639px)');
-    const closeOnDesktop = () => {
+    const mediaQuery = window.matchMedia('(max-width: 639px), (orientation: landscape) and (max-height: 500px) and (max-width: 1024px)');
+    const updateCompactLayout = () => {
+      setIsCompactPos(mediaQuery.matches);
       if (!mediaQuery.matches) setMobileCartOpen(false);
     };
-    mediaQuery.addEventListener('change', closeOnDesktop);
-    return () => mediaQuery.removeEventListener('change', closeOnDesktop);
+    mediaQuery.addEventListener('change', updateCompactLayout);
+    return () => mediaQuery.removeEventListener('change', updateCompactLayout);
+  }, []);
+
+  useEffect(() => {
+    const syncFullscreenState = () => {
+      setNativeFullscreen(document.fullscreenElement === posRef.current);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreenState);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreenState);
   }, []);
 
   const { data: products = [] } = useQuery({
@@ -70,16 +85,72 @@ export default function POS() {
     return matchSearch && matchCat;
   });
 
-  const addToCart = (product) => {
+  const addToCart = (product, quantity = 1) => {
     setCart(prev => {
       const existing = prev.find(i => i.product_id === product.id);
       if (existing) return prev.map(i => {
         if (i.product_id !== product.id) return i;
-        const quantity = i.quantity + 1;
-        return { ...i, quantity, subtotal: quantity * i.unit_price };
+        const updatedQuantity = i.quantity + quantity;
+        return { ...i, quantity: updatedQuantity, subtotal: updatedQuantity * i.unit_price };
       });
-      return [...prev, { product_id: product.id, product_name: product.name, unit_price: product.selling_price, quantity: 1, discount_amount: 0, subtotal: product.selling_price }];
+      return [...prev, { product_id: product.id, product_name: product.name, unit_price: product.selling_price, quantity, discount_amount: 0, subtotal: product.selling_price * quantity }];
     });
+  };
+
+  const addSelectedProductQuantity = (product) => {
+    const quantity = Number(productQuantities[product.id] ?? '1');
+    if (!Number.isSafeInteger(quantity) || quantity < 1) {
+      toast({
+        title: 'Enter a valid quantity',
+        description: 'Quantity must be a whole number greater than zero.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    addToCart(product, quantity);
+    setProductQuantities(prev => ({ ...prev, [product.id]: '1' }));
+  };
+
+  const enterFullscreen = async () => {
+    const element = posRef.current;
+    if (element && typeof element.requestFullscreen === 'function' && typeof document.exitFullscreen === 'function') {
+      try {
+        await element.requestFullscreen();
+        setFallbackFullscreen(false);
+        return;
+      } catch {
+        // Fall back to an in-page full-screen layout when native full-screen is blocked.
+      }
+    }
+    setFallbackFullscreen(true);
+  };
+
+  const exitFullscreen = async () => {
+    if (document.fullscreenElement === posRef.current && typeof document.exitFullscreen === 'function') {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        toast({ title: 'Could not exit full screen', description: 'Use your browser controls to leave full screen.', variant: 'destructive' });
+      }
+      return;
+    }
+    setNativeFullscreen(false);
+    setFallbackFullscreen(false);
+  };
+
+  const openMobileCart = async () => {
+    // Move native fullscreen to the in-page fallback so the portaled order sheet stays visible.
+    if (document.fullscreenElement === posRef.current && typeof document.exitFullscreen === 'function') {
+      try {
+        await document.exitFullscreen();
+        setFallbackFullscreen(true);
+      } catch {
+        toast({ title: 'Could not open the order', description: 'Exit full screen before opening the order.', variant: 'destructive' });
+        return;
+      }
+    }
+    setMobileCartOpen(true);
   };
 
   const updateQty = (productId, delta) => {
@@ -157,26 +228,40 @@ export default function POS() {
   };
 
   return (
-    <div className="flex h-full max-[639px]:min-h-0 max-[639px]:flex-col">
+    <div
+      ref={posRef}
+      style={fallbackFullscreen ? { position: 'fixed', inset: 0, zIndex: 40, height: '100dvh', width: '100vw' } : nativeFullscreen ? { height: '100dvh', width: '100vw' } : undefined}
+      className={`flex h-full min-w-0 ${fullscreenActive ? 'bg-background' : ''} ${isCompactPos ? 'min-h-0 flex-col overflow-hidden' : ''}`}
+    >
       {/* Product Grid */}
-      <div className="flex-1 flex flex-col overflow-hidden border-r border-border max-[639px]:min-h-0 max-[639px]:border-r-0">
+      <div className={`flex-1 flex min-w-0 flex-col overflow-hidden border-r border-border ${isCompactPos ? 'min-h-0 border-r-0' : ''}`}>
         {!operationalBranchId && ['admin','owner','manager','cashier','production_staff'].includes(user?.role) && <div role="alert" className="px-4 py-2 border-b bg-amber-50 text-xs text-amber-900">This account has no valid operational bakery assignment. POS is unavailable until it is provisioned.</div>}
         {/* Search + Filter */}
         <div className="p-4 border-b border-border bg-card space-y-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input placeholder="Search products..." className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input placeholder="Search products..." className={`pl-9 ${isCompactPos ? 'h-11 text-base' : ''}`} value={search} onChange={e => setSearch(e.target.value)} />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className={`h-11 shrink-0 px-3 text-xs ${isCompactPos ? '' : 'hidden'}`}
+              onClick={fullscreenActive ? exitFullscreen : enterFullscreen}
+            >
+              {fullscreenActive ? <><ArrowLeft className="h-4 w-4" />Exit full screen</> : <><Maximize2 className="h-4 w-4" />Full screen</>}
+            </Button>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {categories.map(cat => (
               <Button key={cat} size="sm" variant={selectedCategory === cat ? 'default' : 'outline'}
-                className="shrink-0 capitalize text-xs h-7 px-3 max-[639px]:h-11"
+                className={`shrink-0 capitalize text-xs px-3 ${isCompactPos ? 'h-11' : 'h-7'}`}
                 onClick={() => setSelectedCategory(cat)}>
                 {cat}
               </Button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground sm:hidden">Tap a product to add one; use +/− to change quantity.</p>
+          <p className={`text-xs text-muted-foreground ${isCompactPos ? '' : 'hidden'}`}>Set a quantity, then tap a product to add it; use +/− in the cart to adjust.</p>
         </div>
 
         {/* Grid */}
@@ -187,32 +272,46 @@ export default function POS() {
               <p className="text-xs mt-1">Add products in the Inventory module</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+            <div className={`grid min-w-0 gap-3 ${isCompactPos ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4'}`}>
               {filteredProducts.map(product => (
-                <button key={product.id} onClick={() => addToCart(product)}
-                  className="bg-card border border-border rounded-xl p-3 text-left hover:border-primary hover:shadow-md transition-all group max-[639px]:min-h-11">
-                  <div className="w-full aspect-square bg-primary/5 rounded-lg mb-2 flex items-center justify-center">
-                    <span className="text-2xl">🍞</span>
-                  </div>
-                  <p className="text-xs font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors">{product.name}</p>
-                  <p className="text-sm font-bold text-primary mt-1">₱{product.selling_price?.toFixed(2)}</p>
-                  <Badge variant="outline" className="mt-1 text-[10px] capitalize">{product.category}</Badge>
-                </button>
+                <div key={product.id} className="min-w-0">
+                  <button type="button" onClick={() => addSelectedProductQuantity(product)}
+                    className="w-full bg-card border border-border rounded-xl p-3 text-left hover:border-primary hover:shadow-md transition-all group max-[639px]:min-h-11">
+                    <div className="w-full aspect-square bg-primary/5 rounded-lg mb-2 flex items-center justify-center">
+                      <span className="text-2xl">🍞</span>
+                    </div>
+                    <p className="text-xs font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors">{product.name}</p>
+                    <p className="text-sm font-bold text-primary mt-1">₱{product.selling_price?.toFixed(2)}</p>
+                    <Badge variant="outline" className="mt-1 text-[10px] capitalize">{product.category}</Badge>
+                  </button>
+                  <label htmlFor={`pos-quantity-${product.id}`} className={`mt-2 block text-xs font-medium text-muted-foreground ${isCompactPos ? '' : 'hidden'}`}>Quantity</label>
+                  <Input
+                    id={`pos-quantity-${product.id}`}
+                    aria-label={`Quantity for ${product.name}`}
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    step="1"
+                    value={productQuantities[product.id] ?? '1'}
+                    onChange={event => setProductQuantities(prev => ({ ...prev, [product.id]: event.target.value }))}
+                    className={`mt-1 h-11 text-base ${isCompactPos ? '' : 'hidden'}`}
+                  />
+                </div>
               ))}
             </div>
           )}
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-border bg-card p-3 sm:hidden">
-        <Button className="h-12 w-full" onClick={() => setMobileCartOpen(true)}>
+      <div className={`shrink-0 border-t border-border bg-card p-3 ${isCompactPos ? '' : 'hidden'}`}>
+        <Button className="h-12 w-full" onClick={openMobileCart}>
           <Receipt className="h-4 w-4" />
           View order · {cart.length} item(s) · ₱{total.toFixed(2)}
         </Button>
       </div>
 
       {/* Order Panel */}
-      <div className="hidden w-80 xl:w-96 flex-col bg-card overflow-hidden sm:flex">
+      <div className={`w-80 xl:w-96 flex-col bg-card overflow-hidden ${isCompactPos ? 'hidden' : 'flex'}`}>
         <div className="p-4 border-b border-border">
           <h2 className="font-sora font-semibold text-sm">Current Order</h2>
           <p className="text-xs text-muted-foreground">{cart.length} item(s)</p>
@@ -316,15 +415,24 @@ export default function POS() {
       <Sheet open={mobileCartOpen} onOpenChange={setMobileCartOpen}>
         <SheetContent
           side="bottom"
-          className="max-[639px]:flex max-[639px]:h-[90dvh] max-[639px]:w-full max-[639px]:max-w-none max-[639px]:flex-col max-[639px]:overflow-y-auto max-[639px]:rounded-t-2xl max-[639px]:bg-card max-[639px]:p-4 sm:hidden [&>button]:right-3 [&>button]:top-3 [&>button]:h-11 [&>button]:w-11"
+          className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col overflow-hidden rounded-t-2xl bg-card p-4 [&>button]:right-3 [&>button]:top-3 [&>button]:h-11 [&>button]:w-11"
         >
           <SheetTitle className="sr-only">Current order</SheetTitle>
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="shrink-0 border-b border-border pb-3 pr-12">
-              <h2 className="font-sora font-semibold">Current Order</h2>
-              <p className="text-sm text-muted-foreground">{cart.length} item(s)</p>
+          <div className="flex h-full min-h-0 flex-1 flex-col">
+            <div className="shrink-0 border-b border-border pb-3">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pr-12">
+                <div className="min-w-0">
+                  <h2 className="font-sora font-semibold">Current Order</h2>
+                  <p className="text-sm text-muted-foreground">{cart.length} item(s)</p>
+                </div>
+                {fullscreenActive && (
+                  <Button type="button" variant="outline" className="h-11 shrink-0 px-2 text-xs" onClick={exitFullscreen}>
+                    <ArrowLeft className="h-4 w-4" />Exit full screen
+                  </Button>
+                )}
+              </div>
             </div>
-            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto py-3">
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain py-3">
               {cart.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">Add items to start</p>
               ) : cart.map(item => (
@@ -349,7 +457,7 @@ export default function POS() {
                 </div>
               ))}
             </div>
-            <div className="shrink-0 space-y-3 border-t border-border pt-3">
+            <div className="max-h-[54dvh] shrink-0 space-y-3 overflow-y-auto overscroll-contain border-t border-border pt-3">
               <Select value={discountType} onValueChange={setDiscountType}>
                 <SelectTrigger className="h-11 text-base"><SelectValue /></SelectTrigger>
                 <SelectContent>
