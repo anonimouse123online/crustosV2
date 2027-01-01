@@ -113,15 +113,14 @@ test('AI forecasting route is bakery-scoped, falls back deterministically, and p
     [prisma.branch, 'findFirst', async () => branch],
     [prisma.product, 'findMany', async () => []],
     [prisma.shiftReport, 'findMany', async () => []],
-    [prisma.productionOrder, 'findMany', async () => []],
-    [prisma.branchInventoryBalance, 'findMany', async () => []],
     [prisma.purchaseOrder, 'findMany', async () => []],
+    [prisma.branchInventoryBalance, 'findMany', async () => []],
     [prisma.inventoryTransaction, 'findMany', async () => []],
   ];
   const writeMethods = [
     [prisma.shiftReport, 'create'], [prisma.shiftReport, 'update'], [prisma.shiftReport, 'updateMany'],
     [prisma.inventoryTransaction, 'create'], [prisma.inventoryTransaction, 'createMany'],
-    [prisma.purchaseOrder, 'create'], [prisma.productionOrder, 'create'],
+    [prisma.purchaseOrder, 'create'],
   ];
   const originalMethods = [...modelMethods.map(([model, name]) => [model, name, model[name]]), ...writeMethods.map(([model, name]) => [model, name, model[name]])];
   let groqCalls = 0;
@@ -189,7 +188,7 @@ test('AI forecasting route is bakery-scoped, falls back deterministically, and p
     const cached = await fetch(`${baseUrl}/api/forecasting/ai-recommendations`, { method: 'POST', headers, body: JSON.stringify({ horizonDays: 7 }) });
     assert.equal(cached.status, 200);
     assert.equal(groqCalls, callsAfterFirstRequest, 'identical bakery planning inputs reuse the cached provider result');
-    assert.deepEqual(saved, [], 'recommendation requests do not write reports, inventory, purchase orders, or production orders');
+    assert.deepEqual(saved, [], 'recommendation requests do not write reports, inventory, or purchase orders');
 
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   } finally {

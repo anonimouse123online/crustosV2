@@ -34,7 +34,8 @@ async function main() {
     const productIds = new Set(products.filter(row => row.sku?.startsWith(KEY_PREFIX)).map(row => row.id));
     const supplierIds = new Set(suppliers.filter(row => row.code?.startsWith(KEY_PREFIX)).map(row => row.id));
     const recipeIds = new Set(recipes.filter(row => row.instructions?.startsWith(DEMO_TAG) && productIds.has(row.productId)).map(row => row.id));
-    const poIds = new Set(purchaseOrders.filter(row => row.poNumber?.startsWith(KEY_PREFIX)).map(row => row.id));
+    const purchaseOrderIds = new Set(purchaseOrders.map(row => row.id));
+    const demoInventoryTransactions = inventoryTransactions.filter(row => row.idempotencyKey?.startsWith(KEY_PREFIX));
     const productionIds = new Set(productionOrders.filter(row => row.orderNumber?.startsWith(KEY_PREFIX)).map(row => row.id));
     const saleIds = new Set(sales.filter(row => row.transactionNumber.startsWith(`${KEY_PREFIX}SALE-`)).map(row => row.id));
     const allMarked = branches.every(row => branchIds.has(row.id)) &&
@@ -43,19 +44,23 @@ async function main() {
       suppliers.every(row => supplierIds.has(row.id)) &&
       recipes.every(row => recipeIds.has(row.id)) &&
       recipeLines.every(row => recipeIds.has(row.recipeId)) &&
-      purchaseOrders.every(row => poIds.has(row.id)) &&
-      purchaseItems.every(row => poIds.has(row.purchaseOrderId)) &&
       productionOrders.every(row => productionIds.has(row.id)) &&
       productionLines.every(row => productionIds.has(row.productionOrderId)) &&
       sales.every(row => saleIds.has(row.id)) &&
       saleItems.every(row => saleIds.has(row.saleTransactionId)) &&
       inventoryChecks.every(row => row.notes?.startsWith(DEMO_TAG)) &&
       inventoryBreakdowns.every(row => row.notes?.startsWith(DEMO_TAG)) &&
-      inventoryTransactions.every(row => row.idempotencyKey?.startsWith(KEY_PREFIX) || (row.referenceType === 'purchase_order' && poIds.has(row.referenceId))) &&
+      inventoryTransactions.every(row => row.idempotencyKey?.startsWith(KEY_PREFIX) || (row.referenceType === 'purchase_order' && purchaseOrderIds.has(row.referenceId))) &&
       forecasts.length === 0 && users.length === 0;
     if (!allMarked) throw new Error('Refusing removal because unmarked business records exist. No records were changed.');
-    if (![branches, products, ingredients, suppliers, recipes, inventoryTransactions, inventoryChecks,
-      inventoryBreakdowns, purchaseOrders, productionOrders, sales].some(rows => rows.length)) {
+    const legacyPurchaseOrdersReferToDemoData = purchaseOrders.some(row => branchIds.has(row.branchId) || supplierIds.has(row.supplierId)) ||
+      purchaseItems.some(row => ingredients.some(ingredient => ingredient.sku?.startsWith(KEY_PREFIX) && ingredient.id === row.ingredientId));
+    if (legacyPurchaseOrdersReferToDemoData) throw new Error('Purchase order history references marked demo branches, suppliers, or ingredients. It was preserved; no demo records were removed. Export or migrate the linked history before removing those demo records.');
+    const legacyProductionOrdersReferToDemoData = productionOrders.some(row => branchIds.has(row.branchId) || productIds.has(row.productId)) ||
+      productionLines.some(row => ingredients.some(ingredient => ingredient.sku?.startsWith(KEY_PREFIX) && ingredient.id === row.ingredientId));
+    if (legacyProductionOrdersReferToDemoData) throw new Error('Production order history references marked demo branches, products, or ingredients. It was preserved; no demo records were removed. Export or migrate the linked history before removing those demo records.');
+    if (![branches, products, ingredients, suppliers, recipes, demoInventoryTransactions, inventoryChecks,
+      inventoryBreakdowns, productionOrders, sales].some(rows => rows.length)) {
       return { status: 'no demo records found', deleted: {} };
     }
 
@@ -70,12 +75,7 @@ async function main() {
     await del('sale_transactions', tx.saleTransaction, { id: { in: [...saleIds] } });
     await del('inventory_breakdowns', tx.inventoryBreakdown, { notes: { startsWith: DEMO_TAG } });
     await del('inventory_checks', tx.inventoryCheck, { notes: { startsWith: DEMO_TAG } });
-    await del('inventory_transactions', tx.inventoryTransaction, { OR: [
-      { idempotencyKey: { startsWith: KEY_PREFIX } },
-      { referenceType: 'purchase_order', referenceId: { in: [...poIds] } },
-    ] });
-    await del('production_orders', tx.productionOrder, { id: { in: [...productionIds] } });
-    await del('purchase_orders', tx.purchaseOrder, { id: { in: [...poIds] } });
+    await del('inventory_transactions', tx.inventoryTransaction, { idempotencyKey: { startsWith: KEY_PREFIX } });
     await del('recipes', tx.recipe, { id: { in: [...recipeIds] } });
     const markerSettings = await tx.appSetting.findMany({ where: { companyName: { startsWith: 'Crustos Demo Bakery' } } });
     const exactDemoSettings = markerSettings.filter(row => row.companyName === 'Crustos Demo Bakery — DEMO DATA').map(row => row.id);

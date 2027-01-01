@@ -26,17 +26,17 @@ The PostgreSQL service may require an administrator password when creating the d
 
 ## Frontend and API
 
-The React app uses server-verified JWT login and REST resources for branches, products, ingredients, suppliers, recipes, production orders, purchase orders, sales, inventory, staff, and settings. Protected requests use the JWT returned by `POST /api/auth/login`; logout clears the local token. API errors are surfaced to the existing page feedback.
+The React app uses server-verified JWT login and REST resources for branches, products, ingredients, suppliers, recipes, purchase orders, sales, inventory, staff, and settings. Protected requests use the JWT returned by `POST /api/auth/login`; logout clears the local token. API errors are surfaced to the existing page feedback.
 
 Set `VITE_API_BASE_URL` for a non-default API origin. The default is `http://localhost:5001/api`.
 
 ## Current limitations
 
 - Sales images are stored with their shift report until staff remove them or the report is otherwise retained/removed under the database policy. Requesting extraction sends the selected image to Groq; the UI discloses this before the action. Do not upload images that should not be shared with the configured provider.
-- AI planning suggestions are review-only and reference supplied history, forecast, recipe, and inventory context. They never update inventory or create purchase/production orders. The deterministic forecast is independent and remains visible if AI is disabled, unavailable, or rejected.
+- Forecasting recommendations are advisory and do not create orders or update inventory. The deterministic forecast remains visible if optional AI assistance is disabled, unavailable, or rejected. Purchase Orders can be created from MRP recommendations and received into ingredient inventory.
 - Groq credentials and model configuration belong only in the backend environment. Never put provider credentials in `VITE_*` variables.
 - Shift Report XLSX import is available as a review-only preview. It groups daily product movement sheets into proposed Products, Shift Reports, and Inventory Breakdown records; it does not write to the database. When configured, the backend sends sheet names, headers, and up to three sample rows per sheet to Groq for interpretation. Configure `groq_api` and `GROQ_TEXT_MODEL` only in `backend/.env`; never put provider credentials in a `VITE_*` variable.
-- The July workbook contains shift totals rather than POS transaction/payment details, so the preview does not fabricate POS transactions, cash totals, purchasing, or production orders. Staff must review and complete payment totals before imported Shift Reports could be submitted. XLSX BOM import remains unavailable.
+- The July workbook contains shift totals rather than POS transaction/payment details, so the preview does not fabricate POS transactions, cash totals, or purchasing records. Staff must review and complete payment totals before imported Shift Reports could be submitted. XLSX BOM import remains unavailable.
 - The source application does not define branch-level product stock. Product inventory movements remain ledger-only; ingredient stock changes on receipts and supported inventory movements.
 - Former OAuth/MCP consent pages and hosted import functions were removed because the independent application has no replacement integration.
 

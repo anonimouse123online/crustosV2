@@ -119,6 +119,7 @@ export default function Recipes() {
             {expanded === recipe.id && recipe.ingredients?.length > 0 && (
               <div className="border-t border-border bg-muted/20 px-4 py-3">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ingredients per batch</p>
+                <div className="mobile-table-scroll">
                 <table className="w-full text-xs">
                   <thead><tr className="text-muted-foreground"><th className="text-left py-1">Ingredient</th><th className="text-left py-1">Quantity</th><th className="text-left py-1">Unit</th></tr></thead>
                   <tbody>
@@ -131,6 +132,7 @@ export default function Recipes() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             )}
           </Card>
@@ -142,7 +144,7 @@ export default function Recipes() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle className="font-sora">{editId ? 'Edit Recipe' : 'New Recipe'}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 max-[639px]:grid-cols-1">
               <div className="col-span-2">
                 <Label className="text-xs">Product</Label>
                 <Select value={form.product_name} onValueChange={v => { const p = products.find(p => p.name === v); setForm(f => ({ ...f, product_name: v, product_id: p?.id || '' })); }}>

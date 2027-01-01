@@ -85,7 +85,7 @@ export function collectForecastWarnings(data) {
 
 const recommendationLabels = {
   review_demand: 'Review demand pattern',
-  review_production: 'Review production plan',
+  review_production: 'Review forecast quantity',
   verify_inventory: 'Verify inventory balance',
   review_replenishment: 'Review replenishment need',
   review_data_quality: 'Review data completeness',

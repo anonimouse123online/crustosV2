@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createAccountQueryClient } from '@/lib/query-client';
-import { BrowserRouter as Router, Route, Routes, useLocation, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation, Link, Navigate } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import Layout from '@/components/Layout';
@@ -19,7 +19,6 @@ import Products from '@/pages/inventory/Products';
 import InventoryTransactions from '@/pages/inventory/InventoryTransactions';
 import InventoryChecks from '@/pages/inventory/InventoryChecks';
 import InventoryBreakdown from '@/pages/inventory/InventoryBreakdown';
-import ProductionOrders from '@/pages/production/ProductionOrders';
 import Recipes from '@/pages/production/Recipes';
 import AISuggestions from '@/pages/production/AISuggestions';
 import PurchaseOrders from '@/pages/purchasing/PurchaseOrders';
@@ -71,7 +70,7 @@ const AuthenticatedApp = () => {
         <Route path="/inventory/transactions" element={<RoleGate roles={['admin','manager','owner']}><InventoryTransactions /></RoleGate>} />
         <Route path="/inventory/checks" element={<RoleGate roles={['admin','manager','owner']}><AppErrorBoundary><InventoryChecks /></AppErrorBoundary></RoleGate>} />
         <Route path="/inventory/breakdown" element={<RoleGate roles={['admin','manager','owner']}><InventoryBreakdown /></RoleGate>} />
-        <Route path="/production" element={<RoleGate roles={['admin','manager','owner','production_staff']}><ProductionOrders /></RoleGate>} />
+        <Route path="/production" element={<Navigate to="/production/recipes" replace />} />
         <Route path="/production/recipes" element={<RoleGate roles={['admin','manager','owner','production_staff']}><Recipes /></RoleGate>} />
         <Route path="/production/ai-suggestions" element={<RoleGate roles={['admin','manager','owner']}><AISuggestions /></RoleGate>} />
         <Route path="/purchasing" element={<RoleGate roles={['admin','manager','owner']}><PurchaseOrders /></RoleGate>} />

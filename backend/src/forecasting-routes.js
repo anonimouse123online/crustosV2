@@ -31,10 +31,9 @@ async function requireOperationalBranch(user) {
 async function loadPlanningData(branch) {
   const today = manilaBusinessDate();
   const historyStart = addBusinessDays(today, -180);
-  const [products, reports, orders, inventory, purchaseOrders] = await Promise.all([
+  const [products, reports, inventory, purchaseOrders] = await Promise.all([
     prisma.product.findMany({ where: { status: 'active', OR: [{ branchId: null }, { branchId: branch.id }] }, include: { recipes: { where: { isActive: true }, orderBy: { createdAt: 'desc' }, take: 1, include: { ingredients: { include: { ingredient: { include: { preferredSupplier: true } } } } } } }, orderBy: { name: 'asc' } }),
     prisma.shiftReport.findMany({ where: { branchId: branch.id, status: 'approved', businessDate: { gte: new Date(`${historyStart}T00:00:00.000Z`) } }, include: { productSales: true, expenses: true }, orderBy: [{ businessDate: 'asc' }, { shiftType: 'asc' }] }),
-    prisma.productionOrder.findMany({ where: { branchId: branch.id, status: { in: ['scheduled','in_progress'] }, plannedDate: { gte: new Date(`${today}T00:00:00.000Z`) } }, select: { productId: true, plannedQuantity: true, plannedDate: true, status: true } }),
     prisma.branchInventoryBalance.findMany({ where: { branchId: branch.id }, include: { ingredient: { include: { preferredSupplier: true } } } }),
     prisma.purchaseOrder.findMany({ where: { branchId: branch.id, status: { in: ['submitted','confirmed','partially_received'] } }, include: { items: true } }),
   ]);
@@ -69,12 +68,10 @@ async function loadPlanningData(branch) {
     const weekForecastRows = forecasts.filter(item => item.productId === product.id && item.forecastDate <= addBusinessDays(today,7));
     const weeklyDemand = weekForecastRows.length && weekForecastRows.every(item => item.forecastQty != null) ? weekForecastRows.reduce((sum,item) => sum + item.forecastQty,0) : null;
     const stock = stockByProduct.get(product.id);
-    const scheduled = orders.filter(order => order.productId === product.id && order.plannedDate.toISOString().slice(0,10) === addBusinessDays(today,1)).reduce((sum,order) => sum + Number(order.plannedQuantity),0);
-    const weeklyScheduled = orders.filter(order => order.productId === product.id && order.plannedDate.toISOString().slice(0,10) <= addBusinessDays(today,7)).reduce((sum,order) => sum + Number(order.plannedQuantity),0);
     const recipe = product.recipes[0];
     const recipeHasForeignIngredient = Boolean(recipe?.ingredients.some(line => line.ingredient.branchId && line.ingredient.branchId !== branch.id));
-    const recommendation = demand == null ? null : stock?.quantity == null ? demand : Math.max(0,demand - stock.quantity - scheduled);
-    const weeklyRecommendation = weeklyDemand == null ? null : stock?.quantity == null ? weeklyDemand : Math.max(0,weeklyDemand - stock.quantity - weeklyScheduled);
+    const recommendation = demand == null ? null : stock?.quantity == null ? demand : Math.max(0,demand - stock.quantity);
+    const weeklyRecommendation = weeklyDemand == null ? null : stock?.quantity == null ? weeklyDemand : Math.max(0,weeklyDemand - stock.quantity);
     const lineIngredients = [];
     let costComplete = Boolean(recipe && !recipeHasForeignIngredient && weeklyRecommendation != null);
     if (recipe && !recipeHasForeignIngredient && weeklyRecommendation != null) {
@@ -97,7 +94,7 @@ async function loadPlanningData(branch) {
     const productionCost = costComplete && lineIngredients.every(line => line.requiredQuantity != null)
       ? lineIngredients.reduce((sum,line) => { const ingredient = ingredientCostLines.find(row => row.ingredientId === line.ingredientId)?.ingredient; return sum + line.requiredQuantity * Number(ingredient.costPerUnit); },0)
       : null;
-    production.push({ productId: product.id, productName: product.name, recipeId: recipeHasForeignIngredient ? null : recipe?.id || null, productUnit: product.unit, forecastedDemand: demand, forecastedWeeklyDemand: weeklyDemand, availableStock: stock?.quantity ?? null, stockBasis: stock?.source ?? 'unavailable', stockBasisDate: stock?.basisDate ?? null, scheduledProduction: scheduled, recommendedProduction: recommendation, recommendedWeeklyProduction: weeklyRecommendation, reason: recipeHasForeignIngredient ? 'The linked recipe references an ingredient from another branch and was excluded from this plan.' : stock?.quantity == null ? 'Finished stock is unavailable or stale; recommendation equals unadjusted forecast demand and must be reviewed.' : 'Forecasted shift demand adjusted by the latest approved count, later inventory ledger, and scheduled production.', recipeAvailable: Boolean(recipe && !recipeHasForeignIngredient), recipeIngredients: lineIngredients, estimatedWeeklyProductionCost: costComplete && productionCost != null ? Number(productionCost.toFixed(2)) : null, estimatedSalesValue: demand == null || product.sellingPrice == null ? null : demand * Number(product.sellingPrice), costStatus: costComplete && productionCost > 0 ? 'estimated_from_recipe' : 'incomplete' });
+    production.push({ productId: product.id, productName: product.name, recipeId: recipeHasForeignIngredient ? null : recipe?.id || null, productUnit: product.unit, forecastedDemand: demand, forecastedWeeklyDemand: weeklyDemand, availableStock: stock?.quantity ?? null, stockBasis: stock?.source ?? 'unavailable', stockBasisDate: stock?.basisDate ?? null, recommendedProduction: recommendation, recommendedWeeklyProduction: weeklyRecommendation, reason: recipeHasForeignIngredient ? 'The linked recipe references an ingredient from another branch and was excluded from this plan.' : stock?.quantity == null ? 'Finished stock is unavailable or stale; recommendation equals unadjusted forecast demand and must be reviewed.' : 'Forecasted shift demand adjusted by the latest approved count and later inventory ledger.', recipeAvailable: Boolean(recipe && !recipeHasForeignIngredient), recipeIngredients: lineIngredients, estimatedWeeklyProductionCost: costComplete && productionCost != null ? Number(productionCost.toFixed(2)) : null, estimatedSalesValue: demand == null || product.sellingPrice == null ? null : demand * Number(product.sellingPrice), costStatus: costComplete && productionCost > 0 ? 'estimated_from_recipe' : 'incomplete' });
   }
   const inventoryById = new Map(inventory.map(row => [row.ingredientId,row]));
   const incomingByIngredient = new Map();
@@ -115,7 +112,7 @@ async function loadPlanningData(branch) {
     return { ingredientId: ingredient.id, ingredientName: ingredient.name, unit: ingredient.unit, requiredQuantity: Number(quantity.toFixed(4)), usableStock, expectedIncoming: incoming, safetyStock: safety, shortage: shortage == null ? null : Number(shortage.toFixed(4)), suggestedPurchaseQuantity: suggested == null ? null : Number(suggested.toFixed(4)), estimatedUnitCost: unitCost > 0 ? unitCost : null, estimatedTotalCost: estimatedCost, supplierId: ingredient.preferredSupplier?.id || null, supplierName: ingredient.preferredSupplier?.name || null, leadTimeDays: ingredient.leadTimeDays ?? null, dataStatus: usableStock == null ? 'stock_unverified' : unitCost <= 0 ? 'cost_missing' : 'calculated' };
   });
   const horizon = forecasts.filter(item => item.forecastDate <= addBusinessDays(today,7));
-  return { branch: { id: branch.id, name: branch.name }, horizonDays: 30, generatedAt: new Date().toISOString(), forecasts, production, ingredientPlan, history: analysis, historyDays: 180, dataWarnings: [...analysis.warnings, ...(reports.length ? [] : ['No approved Shift Reports are available in the 180-day history window.']), ...production.filter(item => !item.recipeAvailable).map(item => item.reason.startsWith('The linked recipe') ? `${item.productName}: ${item.reason}` : `No active recipe is configured for ${item.productName}.`), ...ingredientPlan.filter(item => item.dataStatus === 'stock_unverified').map(item => `Inventory is not verified for ${item.ingredientName}; shortage is not calculated.`)], proposedWeekForecastRevenue: horizon.some(item => item.estimatedRevenue == null) ? null : Number(horizon.reduce((sum,item) => sum + item.estimatedRevenue,0).toFixed(2)), planLifecycle: 'review_and_create_drafts_manually', purchaseOrders };
+  return { branch: { id: branch.id, name: branch.name }, horizonDays: 30, generatedAt: new Date().toISOString(), forecasts, production, ingredientPlan, history: analysis, historyDays: 180, dataWarnings: [...analysis.warnings, ...(reports.length ? [] : ['No approved Shift Reports are available in the 180-day history window.']), ...production.filter(item => !item.recipeAvailable).map(item => item.reason.startsWith('The linked recipe') ? `${item.productName}: ${item.reason}` : `No active recipe is configured for ${item.productName}.`), ...ingredientPlan.filter(item => item.dataStatus === 'stock_unverified').map(item => `Inventory is not verified for ${item.ingredientName}; shortage is not calculated.`)], proposedWeekForecastRevenue: horizon.some(item => item.estimatedRevenue == null) ? null : Number(horizon.reduce((sum,item) => sum + item.estimatedRevenue,0).toFixed(2)), planLifecycle: 'review_recommendations_manually' };
 }
 
 function previousWeekRange(today) {
@@ -139,7 +136,6 @@ forecastingRouter.get('/forecasting', authenticate, allowRoles(...operationalRol
     return item.forecastDate <= addBusinessDays(today,days);
   }), horizonDays: days });
 }));
-
 // Called only when staff explicitly request AI assistance. This read-only endpoint
 // never creates or changes inventory, production, purchase, or report records.
 forecastingRouter.post('/forecasting/ai-recommendations', authenticate, allowRoles(...operationalRoles), wrap(async (req,res) => {

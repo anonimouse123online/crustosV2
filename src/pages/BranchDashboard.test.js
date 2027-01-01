@@ -24,7 +24,7 @@ after(async () => { await vite?.close(); delete globalThis.window; });
 
 const payload = {
   branch: { id: 'viewed-branch', name: 'Viewed Bakery', code: 'VB', status: 'active', owner: null },
-  totals: {}, staff: [], production: [], purchases: [],
+  totals: {}, staff: [], purchases: [],
   inventory: { setup_complete: true, items: [], warning_count: 0, out_of_stock: 0, unverified: 0 },
   financials: {},
   shift_reporting: { financials: {}, reporting: {}, weekly_sales_trend: [], alerts: [] },

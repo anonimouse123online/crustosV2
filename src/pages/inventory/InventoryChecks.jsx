@@ -108,7 +108,7 @@ export default function InventoryChecks() {
 
       <Card className="border border-border">
         <CardContent className="p-4">
-            <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="grid grid-cols-3 gap-3 mb-4 max-[639px]:grid-cols-1">
             <div>
               <Label className="text-xs">Check Date</Label>
               <Input type="date" value={checkDate} onChange={e => setCheckDate(e.target.value)} className="mt-1 h-9 text-sm" />

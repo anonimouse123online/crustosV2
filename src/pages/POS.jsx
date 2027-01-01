@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Search, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone, Receipt, RotateCcw } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
@@ -36,6 +37,7 @@ export default function POS() {
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [amountTendered, setAmountTendered] = useState('');
+  const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
   const [lastTransaction, setLastTransaction] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,6 +46,15 @@ export default function POS() {
   const { user } = useAuth();
   const operationalBranchId = user?.operational_branch_id || '';
   const { settings } = useSettings();
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 639px)');
+    const closeOnDesktop = () => {
+      if (!mediaQuery.matches) setMobileCartOpen(false);
+    };
+    mediaQuery.addEventListener('change', closeOnDesktop);
+    return () => mediaQuery.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   const { data: products = [] } = useQuery({
     queryKey: ['products_pos'],
@@ -137,13 +148,14 @@ export default function POS() {
     setCart([]);
     setAmountTendered('');
     setDiscountType('none');
+    setMobileCartOpen(false);
     toast({ title: 'Transaction complete!', description: `₱${total.toFixed(2)} received` });
   };
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full max-[639px]:min-h-0 max-[639px]:flex-col">
       {/* Product Grid */}
-      <div className="flex-1 flex flex-col overflow-hidden border-r border-border">
+      <div className="flex-1 flex flex-col overflow-hidden border-r border-border max-[639px]:min-h-0 max-[639px]:border-r-0">
         {!operationalBranchId && ['admin','owner','manager','cashier','production_staff'].includes(user?.role) && <div role="alert" className="px-4 py-2 border-b bg-amber-50 text-xs text-amber-900">This account has no valid operational bakery assignment. POS is unavailable until it is provisioned.</div>}
         {/* Search + Filter */}
         <div className="p-4 border-b border-border bg-card space-y-3">
@@ -154,7 +166,7 @@ export default function POS() {
           <div className="flex gap-2 overflow-x-auto pb-1">
             {categories.map(cat => (
               <Button key={cat} size="sm" variant={selectedCategory === cat ? 'default' : 'outline'}
-                className="shrink-0 capitalize text-xs h-7 px-3"
+                className="shrink-0 capitalize text-xs h-7 px-3 max-[639px]:h-11"
                 onClick={() => setSelectedCategory(cat)}>
                 {cat}
               </Button>
@@ -173,7 +185,7 @@ export default function POS() {
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
               {filteredProducts.map(product => (
                 <button key={product.id} onClick={() => addToCart(product)}
-                  className="bg-card border border-border rounded-xl p-3 text-left hover:border-primary hover:shadow-md transition-all group">
+                  className="bg-card border border-border rounded-xl p-3 text-left hover:border-primary hover:shadow-md transition-all group max-[639px]:min-h-11">
                   <div className="w-full aspect-square bg-primary/5 rounded-lg mb-2 flex items-center justify-center">
                     <span className="text-2xl">🍞</span>
                   </div>
@@ -187,8 +199,15 @@ export default function POS() {
         </div>
       </div>
 
+      <div className="shrink-0 border-t border-border bg-card p-3 sm:hidden">
+        <Button className="h-12 w-full" onClick={() => setMobileCartOpen(true)}>
+          <Receipt className="h-4 w-4" />
+          View order · {cart.length} item(s) · ₱{total.toFixed(2)}
+        </Button>
+      </div>
+
       {/* Order Panel */}
-      <div className="w-80 xl:w-96 flex flex-col bg-card overflow-hidden">
+      <div className="hidden w-80 xl:w-96 flex-col bg-card overflow-hidden sm:flex">
         <div className="p-4 border-b border-border">
           <h2 className="font-sora font-semibold text-sm">Current Order</h2>
           <p className="text-xs text-muted-foreground">{cart.length} item(s)</p>
@@ -288,6 +307,100 @@ export default function POS() {
           </Button>
         </div>
       </div>
+
+      <Sheet open={mobileCartOpen} onOpenChange={setMobileCartOpen}>
+        <SheetContent
+          side="bottom"
+          className="max-[639px]:flex max-[639px]:h-[90dvh] max-[639px]:w-full max-[639px]:max-w-none max-[639px]:flex-col max-[639px]:overflow-y-auto max-[639px]:rounded-t-2xl max-[639px]:bg-card max-[639px]:p-4 sm:hidden [&>button]:right-3 [&>button]:top-3 [&>button]:h-11 [&>button]:w-11"
+        >
+          <SheetTitle className="sr-only">Current order</SheetTitle>
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="shrink-0 border-b border-border pb-3 pr-12">
+              <h2 className="font-sora font-semibold">Current Order</h2>
+              <p className="text-sm text-muted-foreground">{cart.length} item(s)</p>
+            </div>
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto py-3">
+              {cart.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">Add items to start</p>
+              ) : cart.map(item => (
+                <div key={item.product_id} className="flex flex-wrap items-center gap-2 rounded-lg bg-secondary/50 p-2">
+                  <div className="min-w-0 flex-1 basis-full">
+                    <p className="truncate text-sm font-medium">{item.product_name}</p>
+                    <p className="text-sm font-bold text-primary">₱{item.unit_price.toFixed(2)}</p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button aria-label={`Decrease ${item.product_name} quantity`} onClick={() => updateQty(item.product_id, -1)} className="flex h-11 w-11 items-center justify-center rounded border border-border hover:bg-muted">
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-8 text-center text-sm font-semibold">{item.quantity}</span>
+                    <button aria-label={`Increase ${item.product_name} quantity`} onClick={() => updateQty(item.product_id, 1)} className="flex h-11 w-11 items-center justify-center rounded border border-border hover:bg-muted">
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <p className="w-20 text-right text-sm font-bold">₱{item.subtotal.toFixed(2)}</p>
+                  <button aria-label={`Remove ${item.product_name}`} onClick={() => removeItem(item.product_id)} className="flex h-11 w-11 items-center justify-center text-destructive hover:text-destructive/80">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="shrink-0 space-y-3 border-t border-border pt-3">
+              <Select value={discountType} onValueChange={setDiscountType}>
+                <SelectTrigger className="h-11 text-base"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {DISCOUNT_TYPES.map(d => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {discountType === 'promotional' && (
+                <Input
+                  aria-label="Promotional discount percentage"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  placeholder="Promotional discount (%)"
+                  value={promoDiscount}
+                  onChange={e => setPromoDiscount(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
+                  className="h-11 text-base"
+                />
+              )}
+              <div className="space-y-1 text-sm">
+                <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>₱{subtotal.toFixed(2)}</span></div>
+                {discountAmount > 0 && <div className="flex justify-between text-emerald-600"><span>Discount ({(discountRate*100).toFixed(0)}%)</span><span>-₱{discountAmount.toFixed(2)}</span></div>}
+                <div className="flex justify-between text-muted-foreground"><span>VAT ({taxRate}%)</span><span>₱{tax.toFixed(2)}</span></div>
+                <Separator />
+                <div className="flex justify-between font-bold"><span>TOTAL</span><span className="text-primary">₱{total.toFixed(2)}</span></div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {PAYMENT_METHODS.slice(0, 3).map(pm => (
+                  <button key={pm.value} onClick={() => setPaymentMethod(pm.value)} className={`min-h-11 rounded-lg border p-2 text-sm font-medium transition-colors ${paymentMethod === pm.value ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted'}`}>
+                    {pm.label}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {PAYMENT_METHODS.slice(3).map(pm => (
+                  <button key={pm.value} onClick={() => setPaymentMethod(pm.value)} className={`min-h-11 rounded-lg border p-2 text-sm font-medium transition-colors ${paymentMethod === pm.value ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted'}`}>
+                    {pm.label}
+                  </button>
+                ))}
+              </div>
+              {paymentMethod === 'cash' && (
+                <div className="space-y-1">
+                  <Input placeholder="Amount tendered" className="h-11 text-base" type="number" value={amountTendered} onChange={e => setAmountTendered(e.target.value)} />
+                  {change >= 0 && amountTendered && <p className="text-sm font-medium text-emerald-600">Change: ₱{change.toFixed(2)}</p>}
+                </div>
+              )}
+              <Button className="h-12 w-full" onClick={handleCheckout} disabled={!operationalBranchId || cart.length === 0 || isSubmitting}>
+                <Receipt className="mr-2 h-4 w-4" /> {isSubmitting ? 'Processing Sale…' : `Complete Sale · ₱${total.toFixed(2)}`}
+              </Button>
+              <Button variant="outline" className="h-11 w-full" onClick={() => setCart([])}>
+                <RotateCcw className="mr-1.5 h-4 w-4" /> Clear Order
+              </Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Receipt Modal */}
       <Dialog open={showReceipt} onOpenChange={setShowReceipt}>

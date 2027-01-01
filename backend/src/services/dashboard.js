@@ -1,50 +1,14 @@
-const productionStatusFields = Object.freeze({
-  draft: 'draftProduction',
-  scheduled: 'scheduledProduction',
-  in_progress: 'inProgressProduction',
-  completed: 'completedProduction',
-});
-
-/** Aggregate Prisma production groupBy rows without relying on branch ownership. */
-export function summarizeProductionCounts(rows = []) {
-  const summary = {
-    productionOrders: 0,
-    pendingProduction: 0,
-    draftProduction: 0,
-    scheduledProduction: 0,
-    inProgressProduction: 0,
-    completedProduction: 0,
-  };
-
-  for (const row of rows) {
-    const count = Number(row?._count?._all ?? 0);
-    if (!Number.isFinite(count) || count < 0) continue;
-    summary.productionOrders += count;
-    const field = productionStatusFields[row?.status];
-    if (field) summary[field] += count;
-    if (row?.status === 'draft' || row?.status === 'scheduled') summary.pendingProduction += count;
-  }
-
-  return summary;
-}
-
 /** Operational totals deliberately include active branches regardless of owner assignment. */
 export function summarizeActiveBranchOperations(branches = []) {
   return branches.filter(branch => branch.status === 'active').reduce((totals, branch) => {
     totals.branches += 1;
-    for (const field of ['staffCount', 'productionOrders', 'pendingProduction', 'draftProduction', 'scheduledProduction', 'inProgressProduction', 'completedProduction', 'purchaseOrders']) {
+    for (const field of ['staffCount', 'purchaseOrders']) {
       totals[field] += Number(branch[field] ?? 0);
     }
     return totals;
   }, {
     branches: 0,
     staffCount: 0,
-    productionOrders: 0,
-    pendingProduction: 0,
-    draftProduction: 0,
-    scheduledProduction: 0,
-    inProgressProduction: 0,
-    completedProduction: 0,
     purchaseOrders: 0,
   });
 }

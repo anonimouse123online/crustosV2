@@ -27,17 +27,20 @@ function assertDevelopmentDatabase() {
 
 async function inspectOwnership(tx) {
   const [branches, products, ingredients, suppliers, recipes, recipeLines, inventoryTransactions,
-    inventoryChecks, inventoryBreakdowns, purchaseOrders, purchaseItems, productionOrders,
+    inventoryChecks, inventoryBreakdowns, purchaseOrders, productionOrders,
     productionLines, sales, saleItems, forecasts, settings, users] = await Promise.all([
     tx.branch.findMany(), tx.product.findMany(), tx.ingredient.findMany(), tx.supplier.findMany(),
     tx.recipe.findMany(), tx.recipeIngredient.findMany(), tx.inventoryTransaction.findMany(),
     tx.inventoryCheck.findMany(), tx.inventoryBreakdown.findMany(), tx.purchaseOrder.findMany(),
-    tx.purchaseOrderItem.findMany(), tx.productionOrder.findMany(), tx.productionOrderIngredient.findMany(),
+    tx.productionOrder.findMany(), tx.productionOrderIngredient.findMany(),
     tx.saleTransaction.findMany(), tx.saleItem.findMany(), tx.forecast.findMany(), tx.appSetting.findMany(),
     tx.user.findMany(),
   ]);
-  const empty = [branches, products, ingredients, suppliers, recipes, recipeLines, inventoryTransactions,
-    inventoryChecks, inventoryBreakdowns, purchaseOrders, purchaseItems, productionOrders,
+  const purchaseOrderIds = new Set(purchaseOrders.map(row => row.id));
+  const legacyDemoPurchaseOrderIds = new Set(purchaseOrders.filter(row => row.poNumber?.startsWith(KEY_PREFIX)).map(row => row.id));
+  const standaloneInventoryTransactions = inventoryTransactions.filter(row => !(row.referenceType === 'purchase_order' && purchaseOrderIds.has(row.referenceId)));
+  const empty = [branches, products, ingredients, suppliers, recipes, recipeLines, standaloneInventoryTransactions, purchaseOrders,
+    inventoryChecks, inventoryBreakdowns, productionOrders,
     productionLines, sales, saleItems, forecasts, settings, users].every(rows => rows.length === 0);
   if (empty) return { existingDemo: false };
 
@@ -46,11 +49,10 @@ async function inspectOwnership(tx) {
   const ingredientIds = new Set(ingredients.filter(row => row.sku?.startsWith(KEY_PREFIX)).map(row => row.id));
   const supplierIds = new Set(suppliers.filter(row => row.code?.startsWith(KEY_PREFIX)).map(row => row.id));
   const recipeIds = new Set(recipes.filter(row => row.instructions?.startsWith(DEMO_TAG) && productIds.has(row.productId)).map(row => row.id));
-  const purchaseOrderIds = new Set(purchaseOrders.filter(row => row.poNumber?.startsWith(KEY_PREFIX)).map(row => row.id));
   const productionOrderIds = new Set(productionOrders.filter(row => row.orderNumber?.startsWith(KEY_PREFIX)).map(row => row.id));
   const saleIds = new Set(sales.filter(row => row.transactionNumber.startsWith(`${KEY_PREFIX}SALE-`)).map(row => row.id));
-  const hasDemoBusinessRows = [branches, products, ingredients, suppliers, recipes, recipeLines,
-    inventoryTransactions, inventoryChecks, inventoryBreakdowns, purchaseOrders, purchaseItems,
+  const hasDemoBusinessRows = [branches, products, ingredients, suppliers, recipes, recipeLines, purchaseOrders,
+    standaloneInventoryTransactions, inventoryChecks, inventoryBreakdowns,
     productionOrders, productionLines, sales, saleItems].some(rows => rows.length > 0);
   const allMarked =
     branches.every(row => branchIds.has(row.id)) &&
@@ -59,19 +61,18 @@ async function inspectOwnership(tx) {
     suppliers.every(row => supplierIds.has(row.id)) &&
     recipes.every(row => recipeIds.has(row.id)) &&
     recipeLines.every(row => recipeIds.has(row.recipeId)) &&
-    purchaseOrders.every(row => purchaseOrderIds.has(row.id)) &&
-    purchaseItems.every(row => purchaseOrderIds.has(row.purchaseOrderId)) &&
+    purchaseOrders.every(row => legacyDemoPurchaseOrderIds.has(row.id)) &&
     productionOrders.every(row => productionOrderIds.has(row.id)) &&
     productionLines.every(row => productionOrderIds.has(row.productionOrderId)) &&
     sales.every(row => saleIds.has(row.id)) &&
     saleItems.every(row => saleIds.has(row.saleTransactionId)) &&
     inventoryChecks.every(row => row.notes?.startsWith(DEMO_TAG)) &&
     inventoryBreakdowns.every(row => row.notes?.startsWith(DEMO_TAG)) &&
-    inventoryTransactions.every(row => row.idempotencyKey?.startsWith(KEY_PREFIX) || (row.referenceType === 'purchase_order' && purchaseOrderIds.has(row.referenceId))) &&
+    standaloneInventoryTransactions.every(row => row.idempotencyKey?.startsWith(KEY_PREFIX)) &&
     forecasts.length === 0 && users.length === 0 && settings.length <= 1 &&
     settings.every(row => row.companyName === COMPANY_NAME || hasDemoBusinessRows);
   if (!allMarked) throw new Error('Refusing to mix demonstration records with existing business data. No records were changed.');
-  return { existingDemo: true, branchIds, productIds, ingredientIds, supplierIds, recipeIds, purchaseOrderIds, productionOrderIds, saleIds };
+  return { existingDemo: true, branchIds, productIds, ingredientIds, supplierIds, recipeIds, legacyDemoPurchaseOrderIds, productionOrderIds, saleIds };
 }
 
 async function main() {
@@ -261,7 +262,7 @@ async function main() {
         tally('purchase_order_items', 'reused', po.items.length);
       }
       if (spec.status === 'received' && po.status !== 'received') {
-        po = await receivePurchaseOrderInTransaction(tx, po.id, { role: 'admin', branchId: null });
+        po = await receivePurchaseOrderInTransaction(tx, po.id, { role: 'admin', branchId: mainBranch.id });
       }
       purchaseOrders.push(po);
     }
@@ -276,17 +277,11 @@ async function main() {
           itemType: 'ingredient', itemId: ingredients[key].id, transactionType: 'waste', quantity,
           branchId: mainBranch.id, unit: ingredients[key].unit, unitCost: Number(ingredients[key].costPerUnit),
           idempotencyKey, transactionDate: dateAgo(2 + index),
-          notes: `${DEMO_TAG}: illustrative sample waste adjustment; not linked to a production order.`,
+          notes: `${DEMO_TAG}: illustrative sample waste adjustment recorded as an inventory movement.`,
         });
         tally('inventory_transactions', 'inserted');
       } else tally('inventory_transactions', 'reused');
     }
-    // Count receipt rows produced by the shared transactional receiving service.
-    const receivedOrderIds = purchaseOrders.filter(po => po.status === 'received').map(po => po.id);
-    const receiptTransactions = await tx.inventoryTransaction.count({ where: { referenceType: 'purchase_order', referenceId: { in: receivedOrderIds } } });
-    counts.inventory_transactions ??= { inserted: 0, reused: 0 };
-    counts.inventory_transactions.inserted += ownership.existingDemo ? 0 : receiptTransactions;
-    counts.inventory_transactions.reused += ownership.existingDemo ? receiptTransactions : 0;
 
     const refreshedIngredients = await tx.ingredient.findMany();
     for (let index = 0; index < refreshedIngredients.length; index++) {
@@ -306,32 +301,6 @@ async function main() {
         } });
         tally('inventory_checks', 'inserted');
       } else tally('inventory_checks', 'reused');
-    }
-
-    const productionSpecs = Array.from({ length: 12 }, (_, index) => {
-      const productKey = Object.keys(products)[index % Object.keys(products).length];
-      const status = index < 6 ? 'completed' : index < 8 ? 'in_progress' : index < 10 ? 'scheduled' : 'draft';
-      const plannedQuantity = 60 + (index * 17) % 95;
-      const actualQuantity = status === 'completed' ? plannedQuantity - (index % 4) * 2 : null;
-      return { index, productKey, status, plannedQuantity, actualQuantity };
-    });
-    const productionOrders = [];
-    for (const spec of productionSpecs) {
-      const orderNumber = `${KEY_PREFIX}PROD-${String(spec.index + 1).padStart(3, '0')}`;
-      let order = await tx.productionOrder.findUnique({ where: { orderNumber } });
-      if (!order) {
-        const plannedDate = dateAgo((spec.index * 2) % 25, 5, spec.index);
-        order = await tx.productionOrder.create({ data: {
-          orderNumber, branchId: spec.index % 3 === 0 ? outlet.id : mainBranch.id,
-          productId: products[spec.productKey].id, recipeId: recipes[spec.productKey].id,
-          plannedQuantity: spec.plannedQuantity, actualQuantity: spec.actualQuantity, unit: 'piece', plannedDate,
-          status: spec.status, operatorName: 'Demo Bakery Team', wasteQuantity: spec.status === 'completed' ? spec.index % 3 : null,
-          notes: `${DEMO_TAG}: fictional production work order; no ingredient consumption was posted.`,
-          aiSuggested: false,
-        } });
-        tally('production_orders', 'inserted');
-      } else tally('production_orders', 'reused');
-      productionOrders.push(order);
     }
 
     const saleCountsByDay = [2, 3, 4, 3, 2, 5, 4];

@@ -5,6 +5,7 @@ import { getVisibleNavItems } from './navigation.js';
 const navItems = [
   { label: 'Dashboard' }, { label: 'Global Dashboard' }, { label: 'Point of Sale' },
   { label: 'Shift Reports' }, { label: 'Branches' }, { label: 'Analytics' },
+  { label: 'Recipes & BOM' },
 ];
 
 test('global dashboard and branch oversight navigation are Super Admin only', () => {
@@ -23,4 +24,11 @@ test('normal bakery accounts keep the authorized branch operational navigation',
     const labels = getVisibleNavItems(navItems, role).map(item => item.label);
     for (const expected of ['Dashboard','Point of Sale','Shift Reports','Analytics']) assert.ok(labels.includes(expected));
   }
+});
+
+test('production staff keep access to recipes without production-order navigation', () => {
+  const labels = getVisibleNavItems(navItems, 'production_staff').map(item => item.label);
+  assert.ok(labels.includes('Recipes & BOM'));
+  assert.equal(labels.includes('Production Orders'), false);
+  assert.equal(labels.includes('Production'), false);
 });

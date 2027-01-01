@@ -102,3 +102,123 @@
     @apply bg-muted/30;
   }
 }
+
+@media (max-width: 639px) {
+  .erp-content {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .erp-content > :is(div, main),
+  .erp-content :is(.flex, .grid) > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .erp-content .p-5,
+  .erp-content .p-6 {
+    padding: 1rem;
+  }
+
+  .erp-content > :is(div, main).p-5 > :first-child,
+  .erp-content > :is(div, main).p-6 > :first-child,
+  .erp-content .flex.items-center.justify-between {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .erp-content .grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .erp-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .erp-content select,
+  .erp-content textarea,
+  .erp-content [role="combobox"] {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .erp-content button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]),
+  .erp-content [role="button"] {
+    min-height: 44px;
+  }
+
+  .erp-content button[class~="w-9"]:not([role="switch"]) {
+    min-width: 44px;
+  }
+
+  .erp-content td button,
+  .erp-content button[aria-label] {
+    min-width: 44px;
+  }
+
+  .erp-content [role="tablist"] {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .erp-content [role="tab"] {
+    min-height: 44px;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .erp-content :where(h1, h2, h3, p, a) {
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-table-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-table-scroll > table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .mobile-dialog-content {
+    inset: 1rem;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    transform: none;
+  }
+
+  .mobile-dialog-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .mobile-dialog-content select,
+  .mobile-dialog-content textarea,
+  .mobile-dialog-content [role="combobox"] {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .mobile-dialog-content button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]),
+  .mobile-dialog-content [role="button"] {
+    min-height: 44px;
+  }
+
+  .mobile-dialog-content > button,
+  .mobile-dialog-content button[aria-label] {
+    min-width: 44px;
+  }
+
+  .mobile-dialog-content [class~="col-span-2"] {
+    grid-column: 1 / -1;
+  }
+}

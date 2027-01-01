@@ -51,7 +51,7 @@ export default function DefaultsTab() {
     <Card className="border border-border">
       <CardHeader className="pb-3">
         <CardTitle className="font-sora text-base">Branch &amp; Stock Defaults</CardTitle>
-        <CardDescription>Defaults applied when creating new products, ingredients and production orders</CardDescription>
+        <CardDescription>Defaults applied when creating new products and ingredients</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

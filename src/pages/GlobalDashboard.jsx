@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { AlertTriangle, Factory, Package, RefreshCw, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, Package, RefreshCw, ShoppingBag } from 'lucide-react';
 import { DashboardChartCard, DashboardKpi, DashboardPageHeader, DashboardPanel, ModuleMetric } from '@/components/dashboard/DashboardPrimitives';
 import ShiftSalesDetails from '@/components/dashboard/ShiftSalesDetails';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -32,8 +32,6 @@ export default function GlobalDashboard() {
   const inventoryWarningDetail = selected
     ? `${inventory.out_of_stock ?? 0} out of stock · ${inventory.unverified ?? 0} unverified`
     : `${inventory.out_of_stock_ingredients ?? 0} out of stock · ${inventory.branches_with_incomplete_setup ?? 0} branches need setup`;
-  const productionScope = selected || totals;
-  const activeProductionCount = productionScope.in_progress_production;
   const visible = useMemo(() => branches.filter(branch => (branchFilter === 'all' || branch.id === branchFilter) && `${branch.name} ${branch.code}`.toLowerCase().includes(search.toLowerCase())), [branches, branchFilter, search]);
   const operationalAlerts = useMemo(() => {
     const scope = selected ? [selected] : branches;
@@ -43,21 +41,16 @@ export default function GlobalDashboard() {
         detail: `${branch.name} · ${item.current_stock} ${item.unit} remaining`, critical: item.stock_status === 'out_of_stock',
       }));
       if (!branch.inventory?.setup_complete) stockAlerts.unshift({ key: `${branch.id}:setup`, title: 'Inventory setup incomplete', detail: `${branch.name} has ${branch.inventory?.unverified ?? 0} unverified ingredient balances.` });
-      if (branch.pending_production > 0) stockAlerts.push({ key: `${branch.id}:production`, title: 'Production awaiting start', detail: `${branch.pending_production} draft or scheduled orders at ${branch.name}.` });
       return stockAlerts;
     });
   }, [branches, selected]);
   const alerts = [...operationalAlerts, ...(shiftReporting?.alerts || []).map(alert => ({ ...alert, key: alert.id, critical: alert.severity === 'critical' }))];
   for (const branch of shiftReporting?.reporting?.unconfigured_branches || []) alerts.push({ key: `schedule:${branch.branch_id}`, title: 'Reporting schedule not configured', detail: `${branch.branch_name} has no shift-reporting start date. Missing reports are not inferred for earlier dates.` });
   const shownStaff = selected ? selected.staff_count : totals.assigned_employees;
-  const shownOrders = selected ? selected.production_orders : totals.production_orders;
   const shownPurchases = selected ? selected.purchase_orders : totals.purchase_orders;
   const shownProducts = selected ? selected.products : totals.products;
   const shownIngredients = selected ? selected.inventory?.total_ingredients : totals.ingredients;
   const shownBranches = selected ? 1 : totals.registered_branches ?? totals.branches;
-  const shownScheduled = productionScope.scheduled_production;
-  const shownDraft = productionScope.draft_production;
-  const shownCompleted = productionScope.completed_production;
 
   if (isLoading) return <div className="p-5 text-sm text-muted-foreground md:p-6">Loading branch monitoring…</div>;
   if (isError) return <div className="p-5 md:p-6"><DashboardPanel title="Executive dashboard unavailable"><p className="text-sm text-muted-foreground">The server could not load authorized operational summaries.</p><Button className="mt-4" variant="outline" onClick={() => refetch()}>Retry</Button></DashboardPanel></div>;
@@ -71,7 +64,6 @@ export default function GlobalDashboard() {
     <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Executive indicators">
       <DashboardKpi title="Today's Sales" value={shiftFinancials?.recorded_sales == null ? 'Unavailable' : php.format(Number(shiftFinancials.recorded_sales))} detail={shiftFinancials?.recorded_sales == null ? 'Recorded shift sales are unavailable.' : `${php.format(Number(shiftFinancials.confirmed_sales || 0))} confirmed · ${php.format(Number(shiftFinancials.provisional_sales || 0))} provisional`} icon={ShoppingBag} unavailable={shiftFinancials?.recorded_sales == null} />
       <DashboardKpi title="Gross Margin" value={shiftFinancials?.gross_margin_available ? php.format(Number(shiftFinancials.gross_margin)) : 'Cost data unavailable'} detail={shiftFinancials?.gross_margin_available ? `Product sales less recorded product costs${Number(shiftFinancials.provisional_sales) > 0 ? ` · includes ${php.format(Number(shiftFinancials.provisional_sales))} provisional sales` : ''}` : 'Cost data unavailable'} icon={Package} unavailable={!shiftFinancials?.gross_margin_available} />
-      <DashboardKpi title="Active Production" value={activeProductionCount ?? 'Unavailable'} detail={selected ? selected.name : 'Across active branches'} icon={Factory} unavailable={activeProductionCount == null} />
       <DashboardKpi title="Low Stock Alerts" value={inventoryWarningCount ?? 'Unavailable'} detail={selected ? inventoryWarningDetail : `${inventory.out_of_stock_ingredients ?? 0} out of stock · ${inventory.unverified ?? 0} unverified`} icon={AlertTriangle} unavailable={inventoryWarningCount == null} />
     </section>
 
@@ -103,11 +95,6 @@ export default function GlobalDashboard() {
           <ModuleMetric label="Active staff" value={shownStaff} detail="Assigned to branches" />
           <ModuleMetric label="Products" value={shownProducts} detail="Active catalog" />
           <ModuleMetric label="Ingredients tracked" value={shownIngredients} detail="Catalog scope" />
-          <ModuleMetric label="Production orders" value={shownOrders} detail="Recorded orders" />
-          <ModuleMetric label="In progress" value={activeProductionCount ?? 'Unavailable'} detail="Active production" />
-          <ModuleMetric label="Scheduled" value={shownScheduled ?? 'Unavailable'} detail="Scheduled orders" />
-          <ModuleMetric label="Completed" value={shownCompleted ?? 'Unavailable'} detail="Completed orders" />
-          <ModuleMetric label="Draft" value={shownDraft ?? 'Unavailable'} detail="Draft orders" />
           <ModuleMetric label="Purchase orders" value={shownPurchases} detail="Recorded orders" />
         </div>
       </DashboardPanel>
@@ -119,7 +106,7 @@ export default function GlobalDashboard() {
         <div className="flex items-start justify-between gap-3"><div><h2 className="font-semibold">{branch.name}</h2><p className="mt-0.5 font-mono text-xs text-muted-foreground">{branch.code}</p></div><div className="flex flex-wrap justify-end gap-1"><Badge variant="outline">{branch.status}</Badge>{branch.code.startsWith('CRUSTOS-DEMO-V1-') && <Badge className="bg-amber-100 text-amber-900">Demo data</Badge>}</div></div>
         {branch.address && <p className="mt-3 text-xs text-muted-foreground">{branch.address}</p>}
         <p className="mt-3 text-sm"><span className="text-muted-foreground">Owner: </span>{branch.owner?.full_name || 'Not assigned'}</p>
-        <div className="mt-3 grid grid-cols-2 gap-2 text-xs"><span>Active staff <b>{branch.staff_count}</b></span><span>Production <b>{branch.production_orders}</b></span><span>In progress <b>{branch.in_progress_production}</b></span><span>Scheduled <b>{branch.scheduled_production}</b></span><span>Completed <b>{branch.completed_production}</b></span><span>Draft <b>{branch.draft_production}</b></span><span>Purchase orders <b>{branch.purchase_orders}</b></span></div>
+        <div className="mt-3 grid grid-cols-2 gap-2 text-xs"><span>Active staff <b>{branch.staff_count}</b></span><span>Purchase orders <b>{branch.purchase_orders}</b></span></div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs"><span>Known stock warnings <b>{branch.inventory.warning_count}</b></span><Badge variant="outline">{branch.inventory.setup_complete ? 'Inventory verified' : `${branch.inventory.unverified} unverified`}</Badge></div>
         <Button asChild size="sm" className="mt-4 w-full"><Link to={`/branches/${encodeURIComponent(branch.id)}/dashboard`}>View Dashboard</Link></Button>
       </article>)}</div> : <p className="py-8 text-center text-sm text-muted-foreground">No matching branches.</p>}

@@ -97,6 +97,7 @@ export default function UsersTab() {
         </div>
         {activationLink && <div className="mx-4 mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3"><p className="text-sm font-medium">One-time activation link · expires in 48 hours</p><Input className="mt-2 bg-white" readOnly value={activationLink} onFocus={e => e.target.select()} /><p className="mt-1 text-xs text-muted-foreground">Deliver this link securely. It will not be shown again after leaving this page.</p></div>}
 
+        <div className="mobile-table-scroll">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/50">
@@ -136,6 +137,7 @@ export default function UsersTab() {
             ))}
           </tbody>
         </table>
+        </div>
       </CardContent>
 
       <UserDialog

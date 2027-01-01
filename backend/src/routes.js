@@ -11,7 +11,7 @@ import { isDevPasswordProvisioningEnabled, validateProvisioningEnvironment } fro
 import { createInventoryTransaction, createSale, postInventoryTransaction, receivePurchaseOrder } from './services/business.js';
 import { getBranchInventorySnapshot, presentBranchInventory, reconcileOpeningStock } from './services/inventory.js';
 import { createDailyChecks } from './services/daily-checks.js';
-import { summarizeActiveBranchOperations, summarizeInventoryWarnings, summarizeProductionCounts } from './services/dashboard.js';
+import { summarizeActiveBranchOperations, summarizeInventoryWarnings } from './services/dashboard.js';
 import { getDashboardShiftReporting, shiftReportRouter } from './shift-report-routes.js';
 import { forecastingRouter } from './forecasting-routes.js';
 import { analyzeSpreadsheetImport, buildApprovedTemplates } from './services/spreadsheet-import-analysis.js';
@@ -310,8 +310,7 @@ const resources = {
   suppliers: { model: 'supplier', roles: ['admin','manager','owner'], writeRoles: ['admin'] },
   recipes: { model: 'recipe', roles: ['admin','manager','owner','production_staff'], writeRoles: ['admin'] },
   staff: { model: 'staffUser', roles: ['admin','owner'], password: true, readOnly: true },
-  'purchase-orders': { model: 'purchaseOrder', roles: ['admin','manager','owner'] },
-  'production-orders': { model: 'productionOrder', roles: ['admin','manager','owner','production_staff'] },
+  'purchase-orders': { model: 'purchaseOrder', roles: ['admin','manager','owner'], writeRoles: ['admin','manager','owner'] },
   sales: { model: 'saleTransaction', roles: ['admin','manager','owner','cashier'], readOnly: true },
   'inventory-transactions': { model: 'inventoryTransaction', roles: ['admin','manager','owner'], readOnly: true },
   'inventory-checks': { model: 'inventoryCheck', roles: ['admin','manager','owner'] },
@@ -332,29 +331,50 @@ function cleanPayload(data, resource) {
   }
   return out;
 }
+function normalizeProductCreateData(data) {
+  const normalizeOptionalNumber = (key, label, integer = false) => {
+    if (!Object.hasOwn(data, key)) return;
+    const value = data[key];
+    if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
+      data[key] = value === undefined ? undefined : null;
+      return;
+    }
+    const number = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+    if (!Number.isFinite(number) || (integer && !Number.isInteger(number))) {
+      throw new AppError(400, `${label} must be ${integer ? 'a whole number' : 'a finite number'} or blank.`, 'PRODUCT_VALIDATION_ERROR');
+    }
+    data[key] = number;
+  };
+
+  normalizeOptionalNumber('shelfLifeDays', 'Shelf life', true);
+  normalizeOptionalNumber('reorderPoint', 'Reorder point');
+  normalizeOptionalNumber('safetyStock', 'Safety stock');
+  return data;
+}
 async function createResourceRecord(tx, modelName, data, actorId) {
   if (modelName !== 'ingredient') return tx[modelName].create({ data });
-  const openingQuantity = Number(data.currentStock ?? 0);
+  const ingredientData = { ...data };
+  if (typeof ingredientData.sku === 'string') ingredientData.sku = ingredientData.sku.trim() || null;
+  const openingQuantity = Number(ingredientData.currentStock ?? 0);
   if (!Number.isFinite(openingQuantity) || openingQuantity < 0) throw new AppError(400, 'Initial stock must be a nonnegative number');
-  const branchId = data.branchId;
+  const branchId = ingredientData.branchId;
   if (openingQuantity > 0 && !branchId) throw new AppError(400, 'Initial ingredient stock requires an explicit branch assignment', 'BRANCH_REQUIRED');
-  const ingredient = await tx.ingredient.create({ data: { ...data, currentStock: 0 } });
+  const ingredient = await tx.ingredient.create({ data: { ...ingredientData, currentStock: 0 } });
   if (openingQuantity > 0) {
     const now = new Date();
     await postInventoryTransaction(tx, { itemType: 'ingredient', itemId: ingredient.id, transactionType: 'opening', quantity: openingQuantity, branchId, unit: ingredient.unit, referenceId: ingredient.id, referenceType: 'ingredient_opening', createdById: actorId });
-    await tx.branchInventoryBalance.update({ where: { branchId_ingredientId: { branchId, ingredientId: ingredient.id } }, data: { isReconciled: true, reconciledAt: now, reconciledById: actorId, reorderPoint: data.reorderPoint ?? 0, safetyStock: data.safetyStock ?? null } });
+    await tx.branchInventoryBalance.update({ where: { branchId_ingredientId: { branchId, ingredientId: ingredient.id } }, data: { isReconciled: true, reconciledAt: now, reconciledById: actorId, reorderPoint: ingredientData.reorderPoint ?? 0, safetyStock: ingredientData.safetyStock ?? null } });
   }
   return ingredient;
 }
 const includesFor = model => ({
   staffUser: { branch: true },
   recipe: { ingredients: { include: { ingredient: true } }, product: true },
-  productionOrder: { product: true, branch: true, ingredientsUsed: true },
   purchaseOrder: { supplier: true, branch: true, items: true },
   saleTransaction: { items: true }, inventoryTransaction: { branch: true, createdBy: { select: { id: true, fullName: true } } },
   inventoryBreakdown: { product: true, branch: true }, inventoryCheck: { branch: true },
 }[model]);
-const branchOwnedModels = new Set(['purchaseOrder','productionOrder','inventoryTransaction','inventoryCheck','inventoryBreakdown','forecast','saleTransaction']);
+const branchOwnedModels = new Set(['purchaseOrder','inventoryTransaction','inventoryCheck','inventoryBreakdown','forecast','saleTransaction']);
 const branchScopedModels = new Set([...branchOwnedModels, 'product','ingredient']);
 const branchRoles = new Set(['owner','manager','cashier','production_staff']);
 const canManageBranch = user => user.role === 'admin' || (user.branchId && ['owner','manager'].includes(user.role));
@@ -387,12 +407,10 @@ async function assertRelatedBranchItems(tx, modelName, data, branchId) {
     return item;
   };
   if (modelName === 'product' || modelName === 'ingredient') return;
-  if (modelName === 'productionOrder') {
-    await checkItem('product', data.productId);
-    if (data.recipeId) {
-      const recipe = await tx.recipe.findUnique({ where: { id: data.recipeId }, select: { productId: true } });
-      if (!recipe || recipe.productId !== data.productId) throw new AppError(400, 'Recipe does not match the selected product');
-    }
+  if (modelName === 'purchaseOrder') for (const line of data.items || []) {
+    if (!line.ingredientId) throw new AppError(400, 'Purchase lines must reference an ingredient.');
+    const ingredient = await checkItem('ingredient', line.ingredientId);
+    if (line.unit !== ingredient.unit) throw new AppError(400, `Purchase unit for ${ingredient.name} must match its stock unit (${ingredient.unit}); unit conversion is not configured.`, 'INVENTORY_UNIT_MISMATCH');
   }
   if (modelName === 'recipe') {
     await checkItem('product', data.productId);
@@ -401,11 +419,6 @@ async function assertRelatedBranchItems(tx, modelName, data, branchId) {
   if (modelName === 'inventoryCheck' && data.itemType === 'ingredient') await checkItem('ingredient', data.itemId);
   if (modelName === 'inventoryCheck' && data.itemType === 'product') await checkItem('product', data.itemId);
   if (modelName === 'inventoryBreakdown') await checkItem('product', data.productId);
-  if (modelName === 'purchaseOrder') for (const line of data.items || []) {
-    if (!line.ingredientId) throw new AppError(400, 'Purchase lines must reference an ingredient.');
-    const ingredient = await checkItem('ingredient', line.ingredientId);
-    if (line.unit !== ingredient.unit) throw new AppError(400, `Purchase unit for ${ingredient.name} must match its stock unit (${ingredient.unit}); unit conversion is not configured.`, 'INVENTORY_UNIT_MISMATCH');
-  }
 }
 async function assertCurrentBranchOwner(user, branchId, tx = prisma) {
   if (user.role === 'admin') return;
@@ -1193,10 +1206,10 @@ router.post('/spreadsheet-import/:id/confirm', authenticate, allowRoles('admin',
       shiftReports:{created:reportsCreated,approvedAutomatically:0},
       salesRevenue:{reportLines:importedRows,reportedProductSales:importedSales,posTransactionsCreated:0,availability:'eligible only after normal Shift Report approval'},
       historicalInventory:{valuesLinkedToReportLines:importedRows,currentBalancesChanged:false,inventoryMovementsCreated:0},
-      production:{historicalProducedQuantity:producedQty,valuesLinkedToReportLines:importedRows,productionOrdersCreated:0},
+      production:{historicalProducedQuantity:producedQty,valuesLinkedToReportLines:importedRows},
       financialAnalytics:{sourceBackedDraftReports:reportsCreated.length,approvedAnalyticsRowsCreated:0,reason:'Draft reports are excluded until normal approval.'},
       forecasting:{eligibleReportsCreated:0,reason:'Imported reports remain drafts; normal approval is required.'},
-      purchasing:{recordsCreated:0,reason:'No source-backed supplier or purchase order data.'},
+      purchasing:{recordsCreated:0,reason:'No source-backed supplier procurement data.'},
       ingredientsAndRecipes:{recordsCreated:0,reason:'No explicit ingredient or recipe data was supplied.'},
       expensesAndPayments:{recordsCreated:0,reason:'No source-backed expense, cash collection, or payment breakdown data was supplied.'},
       flaggedSourceRows:flaggedRows,sourceRowsImported:importedRows,sourceRowsExcluded:reviewSummary.excludedRowCount,
@@ -1207,7 +1220,7 @@ router.post('/spreadsheet-import/:id/confirm', authenticate, allowRoles('admin',
     await tx.accountAuditEvent.create({ data: { actorId: req.user.sub, branchId: job.branchId, action: 'spreadsheet_import.confirmed', details: { jobId: job.id, sourceHash: job.sourceHash, rows: importedRows, excludedRows:reviewSummary.excludedRowCount, reports: reportsCreated.length } } });
     return { productsCreated: newNames.length, reportsCreated, distributionReport, reviewSummary:finalReviewSummary, excludedShifts };
   }, { isolationLevel: 'Serializable', timeout: 120_000 });
-  res.json({ jobId: job.id, branchId: job.branchId, status: 'confirmed', productsCreated: summaries.productsCreated, reportsCreated: summaries.reportsCreated, distributionReport:summaries.distributionReport, posSalesCreated: 0, purchasingCreated: 0, productionOrdersCreated: 0, currentInventoryChanged: false, message: input.confirmed ? 'Imported Shift Reports are drafts; review and approval remain separate.' : undefined });
+  res.json({ jobId: job.id, branchId: job.branchId, status: 'confirmed', productsCreated: summaries.productsCreated, reportsCreated: summaries.reportsCreated, distributionReport:summaries.distributionReport, posSalesCreated: 0, purchasingCreated: 0, currentInventoryChanged: false, message: input.confirmed ? 'Imported Shift Reports are drafts; review and approval remain separate.' : undefined });
 }));
 
 router.post('/spreadsheet-import/:id/approve-drafts', authenticate, allowRoles('admin','owner'), wrap(async (req,res) => {
@@ -1431,10 +1444,9 @@ router.post('/branches/:id/owner', authenticate, allowRoles('admin'), wrap(async
 router.get('/dashboard/global', authenticate, allowRoles('admin'), wrap(async (_req,res) => {
   const branches = await prisma.branch.findMany({ orderBy: { name: 'asc' }, include: { owner: { select: { id: true, fullName: true, username: true, email: true, status: true } } } });
   const activeBranchIds = branches.filter(branch => branch.status === 'active').map(branch => branch.id);
-  const [staffCounts, productionCounts, purchaseCounts, ingredients, inventoryBalances, productCounts] = await Promise.all([
+  const [staffCounts, purchaseCounts, ingredients, inventoryBalances, productCounts] = await Promise.all([
     prisma.staffUser.groupBy({ by: ['branchId','status'], where: { role: { not: 'admin' } }, _count: { _all: true } }),
-    prisma.productionOrder.groupBy({ by: ['branchId','status'], _count: { _all: true } }),
-    prisma.purchaseOrder.groupBy({ by: ['branchId','status'], _count: { _all: true } }),
+    prisma.purchaseOrder.groupBy({ by: ['branchId'], _count: { _all: true } }),
     prisma.ingredient.findMany({ where: { status: 'active' }, select: { id: true, name: true, branchId: true, reorderPoint: true, safetyStock: true, unit: true, status: true } }),
     prisma.branchInventoryBalance.findMany({ include: { reconciledBy: { select: { id: true, fullName: true } } } }),
     prisma.product.groupBy({ by: ['branchId'], where: { status: 'active' }, _count: { _all: true } }),
@@ -1444,12 +1456,10 @@ router.get('/dashboard/global', authenticate, allowRoles('admin'), wrap(async (_
   const branchSummaries = branches.map(branch => {
     const branchIngredients = ingredients.filter(ingredient => !ingredient.branchId || ingredient.branchId === branch.id);
     const inventory = presentBranchInventory(branchIngredients, inventoryBalances.filter(balance => balance.branchId === branch.id));
-    const production = summarizeProductionCounts(productionCounts.filter(row => row.branchId === branch.id));
     return {
     id: branch.id, name: branch.name, code: branch.code, status: branch.status, address: branch.address, contactNumber: branch.contactNumber,
     owner: branch.owner, staffCount: countFor(staffCounts, branch.id, ['active']),
-    ...production,
-    purchaseOrders: countFor(purchaseCounts, branch.id), pendingPurchases: countFor(purchaseCounts, branch.id, ['submitted','confirmed','partially_received']),
+    purchaseOrders: countFor(purchaseCounts, branch.id),
     products: productCountFor(branch.id),
     inventory,
   }; });
@@ -1459,7 +1469,6 @@ router.get('/dashboard/global', authenticate, allowRoles('admin'), wrap(async (_
   const activeIngredients = ingredients.filter(ingredient => !ingredient.branchId || activeBranchIdSet.has(ingredient.branchId));
   const activeProductCount = productCountFor(null) + productCounts.filter(row => row.branchId !== null && activeBranchIdSet.has(row.branchId)).reduce((sum,row) => sum + row._count._all, 0);
   const unassignedEmployees = countFor(staffCounts, null, ['active']);
-  const unassignedProductionOrders = countFor(productionCounts, null);
   const unassignedPurchaseOrders = countFor(purchaseCounts, null);
   const otherStatusBranches = branches.filter(row => !['active','inactive'].includes(row.status)).length;
   const shiftReporting = await getDashboardShiftReporting(prisma, branches.filter(branch => branch.status === 'active'));
@@ -1467,18 +1476,12 @@ router.get('/dashboard/global', authenticate, allowRoles('admin'), wrap(async (_
     branches: branches.length, registeredBranches: branches.length, activeBranches: operationalTotals.branches,
     inactiveBranches: branches.filter(row => row.status === 'inactive').length,
     assignedEmployees: operationalTotals.staffCount,
-    productionOrders: operationalTotals.productionOrders,
-    pendingProduction: operationalTotals.pendingProduction,
-    draftProduction: operationalTotals.draftProduction,
-    scheduledProduction: operationalTotals.scheduledProduction,
-    inProgressProduction: operationalTotals.inProgressProduction,
-    completedProduction: operationalTotals.completedProduction,
     purchaseOrders: operationalTotals.purchaseOrders,
     products: activeProductCount,
     ingredients: activeIngredients.length,
     inventory: inventoryTotals,
   }, dataQuality: {
-    unassignedEmployees, unassignedProductionOrders, unassignedPurchaseOrders, otherStatusBranches,
+    unassignedEmployees, unassignedPurchaseOrders, otherStatusBranches,
   } });
 }));
 
@@ -1554,29 +1557,23 @@ router.get('/branches/:id/dashboard', authenticate, allowRoles('admin','owner','
   await assertCurrentBranchOwner(req.user, branchId);
   const branch = await prisma.branch.findUnique({ where: { id: branchId }, include: { owner: { select: { id: true, fullName: true, username: true, email: true, status: true } } } });
   if (!branch) throw new AppError(404, 'Branch not found');
-  const [staff, staffCount, production, productionCounts, purchases, purchaseOrderCount, movements, inventory, productCount] = await Promise.all([
+  const [staff, staffCount, purchases, movements, inventory, productCount] = await Promise.all([
     prisma.staffUser.findMany({ where: { branchId }, select: { id: true, fullName: true, username: true, email: true, role: true, status: true }, orderBy: { fullName: 'asc' }, take: 500 }),
     prisma.staffUser.count({ where: { branchId, status: 'active', role: { not: 'admin' } } }),
-    prisma.productionOrder.findMany({ where: { branchId }, include: { product: true, ingredientsUsed: true }, orderBy: { plannedDate: 'desc' }, take: 200 }),
-    prisma.productionOrder.groupBy({ by: ['status'], where: { branchId }, _count: { _all: true } }),
     prisma.purchaseOrder.findMany({ where: { branchId }, include: { supplier: true, items: true }, orderBy: { orderDate: 'desc' }, take: 200 }),
-    prisma.purchaseOrder.count({ where: { branchId } }),
     prisma.inventoryTransaction.findMany({ where: { branchId }, orderBy: { transactionDate: 'desc' }, take: 50 }),
     getBranchInventorySnapshot(prisma, branchId),
     prisma.product.count({ where: { status: 'active', OR: [{ branchId: null }, { branchId }] } }),
   ]);
-  const productionTotals = summarizeProductionCounts(productionCounts);
   const shiftReporting = await getDashboardShiftReporting(prisma, [branch], undefined, {
     from: req.query.from ? String(req.query.from) : null,
     to: req.query.to ? String(req.query.to) : null,
     granularity: req.query.granularity ? String(req.query.granularity) : 'monthly',
   });
-  res.json({ branch, staff, production, purchases, recentInventoryMovements: movements, inventoryBalances: inventory.items,
+  res.json({ branch, staff, purchases, recentInventoryMovements: movements, inventoryBalances: inventory.items,
     inventory: { ...inventory, available: inventory.setupComplete, reason: inventory.setupComplete ? null : 'Branch inventory setup is incomplete. Record and verify physical opening ingredient balances.' },
     shiftReporting,
-    totals: { staff: staffCount, activeStaff: staffCount,
-      ...productionTotals,
-      purchaseOrders: purchaseOrderCount, products: productCount, ingredients: inventory.items.length },
+    totals: { staff: staffCount, activeStaff: staffCount, purchaseOrders: purchases.length, products: productCount, ingredients: inventory.items.length },
     financials: { available: false, reason: 'Manual shift reporting and cash reconciliation have not been implemented.' },
   });
 }));
@@ -1596,7 +1593,7 @@ for (const [path, resource] of Object.entries(resources)) {
     if (resource.model === 'staffUser' && req.user.role !== 'admin') where.branchId = req.user.branchId || '__no_branch__';
     if (resource.model === 'saleTransaction' && req.user.role === 'cashier') where.cashierId = req.user.sub;
     where = scopeCatalogWhere(where, req.user, resource.model);
-    const sortable = ['createdAt','updatedAt','transactionDate','checkDate','breakdownDate','forecastDate','orderDate','plannedDate','name'];
+    const sortable = ['createdAt','updatedAt','transactionDate','checkDate','breakdownDate','forecastDate','plannedDate','name'];
     const sortField = sortable.includes(sort) ? sort : 'createdAt';
     const query = { where, take: Math.min(1000, Math.max(1, Number(limit))), skip: Math.max(0, Number(skip)), orderBy: { [sortField]: direction === 'asc' ? 'asc' : 'desc' } };
     if (includesFor(resource.model)) query.include = includesFor(resource.model);
@@ -1639,6 +1636,7 @@ for (const [path, resource] of Object.entries(resources)) {
     router.post(`/${path}`, authenticate, allowRoles(...(resource.writeRoles || resource.roles)), wrap(async (req,res) => {
       if (resource.password && (typeof req.body.password !== 'string' || req.body.password.length < 12)) throw new AppError(400, 'Staff passwords must be at least 12 characters');
       let body = cleanPayload(req.body, resource);
+      if (resource.model === 'product') body = normalizeProductCreateData(body);
       if (resource.model === 'inventoryTransaction' && body.transactionType === 'opening') throw new AppError(400, 'Opening stock must be recorded through the branch inventory setup workflow.');
       if (resource.model === 'branch') {
         const parsed = branchCreateInput.safeParse(req.body);
@@ -1650,9 +1648,8 @@ for (const [path, resource] of Object.entries(resources)) {
       if (req.user.role === 'owner') await assertCurrentBranchOwner(req.user, req.user.branchId);
       await assertRelatedBranchItems(prisma, resource.model, body, req.user.branchId || body.branchId);
       const data = resource.model === 'recipe' && body.ingredients ? (({ ingredients, ...rest }) => ({ ...rest, ingredients: { create: ingredients.map(({ ingredientNameSnapshot, ...line }) => line) } }))(body) : body;
-      if (resource.model === 'purchaseOrder' && data.items) data.items = { create: data.items };
       if (['product','ingredient'].includes(resource.model) && req.user.role !== 'admin' && !body.branchId) throw new AppError(403, 'Shared catalog records can only be managed by administrators', 'FORBIDDEN');
-      if (req.user.role === 'owner' && !['purchaseOrder','productionOrder','inventoryCheck','inventoryBreakdown','product','ingredient'].includes(resource.model)) throw new AppError(403, 'Permission denied', 'FORBIDDEN');
+      if (req.user.role === 'owner' && !['purchaseOrder','inventoryCheck','inventoryBreakdown','product','ingredient'].includes(resource.model)) throw new AppError(403, 'Permission denied', 'FORBIDDEN');
       if (resource.model === 'staffUser' && !data.passwordHash) throw new AppError(400, 'Password is required for new staff');
       const created = resource.model === 'branch'
         ? await serializableBranchChange(async tx => {
@@ -1700,7 +1697,7 @@ for (const [path, resource] of Object.entries(resources)) {
           if (req.user.role === 'owner') await assertCurrentBranchOwner(req.user, req.user.branchId, tx);
           await assertRelatedBranchItems(tx, resource.model, data, req.user.branchId || data.branchId);
           if (['product','ingredient'].includes(resource.model) && req.user.role !== 'admin' && !data.branchId) throw new AppError(403, 'Shared catalog records can only be managed by administrators', 'FORBIDDEN');
-          if (req.user.role === 'owner' && !['purchaseOrder','productionOrder','inventoryCheck','inventoryBreakdown','product','ingredient'].includes(resource.model)) throw new AppError(403, 'Permission denied', 'FORBIDDEN');
+          if (req.user.role === 'owner' && !['purchaseOrder','inventoryCheck','inventoryBreakdown','product','ingredient'].includes(resource.model)) throw new AppError(403, 'Permission denied', 'FORBIDDEN');
           if (resource.model === 'inventoryTransaction') {
             if (data.transactionType === 'opening') throw new AppError(400, 'Opening stock must be recorded through the branch inventory setup workflow.');
             created.push(await postInventoryTransaction(tx, { ...data, itemName: undefined, createdById: req.user.sub }));
@@ -1709,7 +1706,6 @@ for (const [path, resource] of Object.entries(resources)) {
           if (resource.model === 'recipe' && data.ingredients) {
             data.ingredients = { create: data.ingredients.map(({ ingredientNameSnapshot, ...line }) => line) };
           }
-          if (resource.model === 'purchaseOrder' && data.items) data.items = { create: data.items };
           if (resource.password && !data.passwordHash) throw new AppError(400, 'Password is required for new staff');
           created.push(await createResourceRecord(tx, resource.model, data, req.user.sub));
         }
@@ -1768,7 +1764,6 @@ for (const [path, resource] of Object.entries(resources)) {
         return res.json(updated);
       }
       const data = cleanPayload(req.body, resource);
-      if (resource.model === 'purchaseOrder' && data.status === 'received') throw new AppError(409, 'Use POST /purchase-orders/:id/receive to post inventory');
       if (resource.model === 'ingredient' && Object.hasOwn(data, 'currentStock')) throw new AppError(409, 'Ingredient stock must be changed through the authorized branch inventory workflow.', 'USE_BRANCH_INVENTORY');
       if (req.user.role === 'owner') await assertCurrentBranchOwner(req.user, req.user.branchId);
       if (req.user.role === 'admin') {
@@ -1791,7 +1786,7 @@ for (const [path, resource] of Object.entries(resources)) {
       }
       await assertRelatedBranchItems(prisma, resource.model, data, req.user.role === 'admin' ? (data.branchId || req.user.branchId) : req.user.branchId);
       if (['product','ingredient'].includes(resource.model) && req.user.role !== 'admin' && !req.user.branchId) throw new AppError(403, 'Shared catalog records can only be modified by administrators', 'FORBIDDEN');
-      if (req.user.role === 'owner' && !['purchaseOrder','productionOrder','inventoryCheck','inventoryBreakdown','product','ingredient'].includes(resource.model)) throw new AppError(403, 'Permission denied', 'FORBIDDEN');
+      if (req.user.role === 'owner' && !['purchaseOrder','inventoryCheck','inventoryBreakdown','product','ingredient'].includes(resource.model)) throw new AppError(403, 'Permission denied', 'FORBIDDEN');
       if (resource.model === 'staffUser' && !data.passwordHash) delete data.passwordHash;
       if (resource.model === 'recipe' && Array.isArray(data.ingredients)) {
         const { ingredients, ...fields } = data;
@@ -1808,8 +1803,6 @@ for (const [path, resource] of Object.entries(resources)) {
       }
       if (resource.model === 'purchaseOrder' && Array.isArray(data.items)) {
         const { items, ...fields } = data;
-        const existing = await model.findUnique({ where: { id: params.id } });
-        if (!existing || existing.status !== 'draft') throw new AppError(409, 'Only draft purchase orders can be edited');
         const updated = await prisma.$transaction(async tx => {
           await tx.purchaseOrder.update({ where: { id: params.id }, data: fields });
           await tx.purchaseOrderItem.deleteMany({ where: { purchaseOrderId: params.id } });
@@ -1824,7 +1817,6 @@ for (const [path, resource] of Object.entries(resources)) {
       const id = idParam.parse(req.params).id;
       const data = resource.model === 'recipe' ? { isActive: false }
         : resource.model === 'purchaseOrder' ? { status: 'cancelled' }
-        : resource.model === 'productionOrder' ? { status: 'cancelled' }
         : ['branch','product','ingredient','supplier','staffUser'].includes(resource.model) ? { status: 'inactive' }
         : null;
       if (!data) throw new AppError(409, 'Historical records cannot be deleted');
@@ -1836,7 +1828,7 @@ for (const [path, resource] of Object.entries(resources)) {
         if (!req.user.branchId) throw new AppError(403, 'Select a permitted branch before managing bakery recipes.', 'BRANCH_CONTEXT_REQUIRED');
         const owned = await model.findFirst({ where: { id, product: { branchId: req.user.branchId } } });
         if (!owned) throw new AppError(404, 'Record not found');
-      } else if (req.user.role !== 'admin' && ['purchaseOrder','productionOrder'].includes(resource.model)) {
+      } else if (req.user.role !== 'admin' && resource.model === 'purchaseOrder') {
         const owned = await model.findFirst({ where: { id, branchId: req.user.branchId } });
         if (!owned) throw new AppError(404, 'Record not found');
       }
@@ -1845,7 +1837,7 @@ for (const [path, resource] of Object.entries(resources)) {
         const owned = await model.findFirst({ where: { id, branchId: req.user.branchId } });
         if (!owned) throw new AppError(404, 'Record not found');
       }
-      if (req.user.role === 'owner' && !['purchaseOrder','productionOrder','product','ingredient'].includes(resource.model)) throw new AppError(403, 'Permission denied', 'FORBIDDEN');
+      if (req.user.role === 'owner' && !['purchaseOrder','product','ingredient'].includes(resource.model)) throw new AppError(403, 'Permission denied', 'FORBIDDEN');
       await model.update({ where: { id }, data });
       res.status(204).end();
     }));
@@ -1908,22 +1900,19 @@ router.put('/settings', authenticate, allowRoles('admin'), validate(settingSchem
 router.get('/dashboard', authenticate, allowRoles('admin','manager','owner'), wrap(async (req,res) => {
   if (req.user.role === 'owner') await assertCurrentBranchOwner(req.user, req.user.branchId);
   const branchFilter = req.user.role === 'admin' ? {} : { branchId: req.user.branchId || '__no_branch__' };
-  const [products, productionOrders, purchaseOrders, sales, branches] = await Promise.all([
+  const [products, purchaseOrders, sales, branches] = await Promise.all([
     prisma.product.count({ where: { status: 'active', ...(req.user.role === 'admin' ? {} : { OR: [{ branchId: null }, { branchId: req.user.branchId }] }) } }),
-    prisma.productionOrder.count({ where: branchFilter }), prisma.purchaseOrder.count({ where: branchFilter }),
+    prisma.purchaseOrder.count({ where: branchFilter }),
     prisma.saleTransaction.aggregate({ where: { ...branchFilter, transactionDate: { gte: new Date(new Date().setHours(0,0,0,0)) } }, _sum: { totalAmount: true }, _count: true }),
     prisma.branch.findMany({ where: req.user.role === 'admin' ? { status: 'active' } : { id: req.user.branchId }, select: { id: true } }),
   ]);
   const branchInventories = await Promise.all(branches.map(branch => getBranchInventorySnapshot(prisma, branch.id)));
   const inventoryItems = branchInventories.flatMap(inventory => inventory.items.filter(item => item.status === 'active'));
   const lowStock = inventoryItems.filter(item => item.stockStatus === 'low_stock' || item.stockStatus === 'out_of_stock');
-  res.json({ products, ingredients: inventoryItems, lowStock, inventory: { total: inventoryItems.length, unverified: inventoryItems.filter(item => !item.isReconciled).length, lowStock: lowStock.filter(item => item.stockStatus === 'low_stock').length, outOfStock: lowStock.filter(item => item.stockStatus === 'out_of_stock').length }, productionOrders, purchaseOrders, todaySales: sales._sum.totalAmount || 0, todayTransactions: sales._count });
+  res.json({ products, ingredients: inventoryItems, lowStock, inventory: { total: inventoryItems.length, unverified: inventoryItems.filter(item => !item.isReconciled).length, lowStock: lowStock.filter(item => item.stockStatus === 'low_stock').length, outOfStock: lowStock.filter(item => item.stockStatus === 'out_of_stock').length }, purchaseOrders, todaySales: sales._sum.totalAmount || 0, todayTransactions: sales._count });
 }));
 router.post('/forecasts/generate', authenticate, allowRoles('admin','manager'), wrap(async (_req,res) => {
   throw new AppError(501, 'Forecast generation requires a configured model/provider. Use recorded forecasts or connect a provider through the AI integration boundary.');
-}));
-router.post('/production-suggestions/generate', authenticate, allowRoles('admin','manager'), wrap(async (_req,res) => {
-  throw new AppError(501, 'Production suggestions require a configured model/provider.');
 }));
 router.post('/mrp/generate', authenticate, allowRoles('admin','manager'), wrap(async (_req,res) => {
   throw new AppError(501, 'AI MRP recommendations require a configured model/provider.');

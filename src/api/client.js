@@ -64,11 +64,11 @@ function uploadSpreadsheet(file, branchId, onProgress = () => {}, aiConsent = fa
 }
 const resourcePaths = {
   Branch: 'branches', Product: 'products', Ingredient: 'ingredients', Supplier: 'suppliers',
-  Recipe: 'recipes', ProductionOrder: 'production-orders', PurchaseOrder: 'purchase-orders',
+  Recipe: 'recipes', PurchaseOrder: 'purchase-orders',
   SaleTransaction: 'sales', StaffUser: 'staff', InventoryTransaction: 'inventory-transactions',
   InventoryCheck: 'inventory-checks', InventoryBreakdown: 'inventory-breakdowns', Forecast: 'forecasts',
 };
-const dateFields = new Set(['transactionDate','checkDate','breakdownDate','forecastDate','orderDate','expectedDelivery','plannedDate','businessDate']);
+const dateFields = new Set(['transactionDate','checkDate','breakdownDate','forecastDate','orderDate','expectedDelivery','businessDate']);
 const numericFields = new Set(['sellingPrice','costPrice','currentStock','reorderPoint','safetyStock','maxStock','minOrderQty','costPerUnit','unitCost','rating','batchSize','minimumBatchQty','yieldPercentage','quantity','unitPrice','totalPrice','receivedQuantity','subtotal','discountAmount','taxAmount','totalAmount','amountTendered','changeAmount','loyaltyPointsEarned','loyaltyPointsUsed','beginningQty','endingQty','variance','kg','producedQty','pullOutQty','balanceQty','totalQty','confidenceLevel','forecastQty','actualQty','mape','plannedQuantity','actualQuantity','wasteQuantity','taxRate','lowStockThreshold','defaultReorderPoint','defaultSafetyStock','shelfLifeDays','leadTimeDays']);
 const toCamel = key => key.replace(/_([a-z])/g, (_, char) => char.toUpperCase());
 const toSnake = key => key.replace(/[A-Z]/g, char => `_${char.toLowerCase()}`);
@@ -177,8 +177,8 @@ function entity(name) {
 
 const entityMap = {
   Branch: entity('Branch'), Product: entity('Product'), Ingredient: entity('Ingredient'),
-  Supplier: entity('Supplier'), Recipe: entity('Recipe'), ProductionOrder: entity('ProductionOrder'),
-  PurchaseOrder: entity('PurchaseOrder'), SaleTransaction: entity('SaleTransaction'), StaffUser: entity('StaffUser'),
+  Supplier: entity('Supplier'), Recipe: entity('Recipe'), PurchaseOrder: entity('PurchaseOrder'),
+  SaleTransaction: entity('SaleTransaction'), StaffUser: entity('StaffUser'),
   InventoryTransaction: entity('InventoryTransaction'), InventoryCheck: entity('InventoryCheck'),
   InventoryBreakdown: entity('InventoryBreakdown'), Forecast: entity('Forecast'),
 };

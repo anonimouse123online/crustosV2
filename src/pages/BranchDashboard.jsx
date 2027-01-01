@@ -5,7 +5,7 @@ import { api } from '@/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, ArrowLeft, Factory, Package, ShoppingBag, Wallet, TrendingUp, Sun, Moon } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Package, ShoppingBag, Wallet, TrendingUp, Sun, Moon } from 'lucide-react';
 import { DashboardChartCard, DashboardKpi, DashboardPageHeader, DashboardPanel, ModuleMetric } from '@/components/dashboard/DashboardPrimitives';
 import ShiftSalesDetails from '@/components/dashboard/ShiftSalesDetails';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -149,7 +149,6 @@ export default function BranchDashboard({ branchId: branchIdProp } = {}) {
   };
   const totals = data.totals && typeof data.totals === 'object' ? data.totals : {};
   const staff = Array.isArray(data.staff) ? data.staff.filter(Boolean) : [];
-  const production = Array.isArray(data.production) ? data.production.filter(Boolean) : [];
   const purchases = Array.isArray(data.purchases) ? data.purchases.filter(Boolean) : [];
   const inventory = data.inventory && typeof data.inventory === 'object' ? data.inventory : {};
   const shiftReporting = data.shift_reporting && typeof data.shift_reporting === 'object' ? data.shift_reporting : {};
@@ -182,12 +181,9 @@ export default function BranchDashboard({ branchId: branchIdProp } = {}) {
     { shift: 'Morning', report_count: morningReportCount, confirmed_sales: Number(periodFinancials.morning_sales || 0) - Number(periodFinancials.provisional_morning_sales || 0), provisional_sales: Number(periodFinancials.provisional_morning_sales || 0) },
     { shift: 'Night', report_count: nightReportCount, confirmed_sales: Number(periodFinancials.night_sales || 0) - Number(periodFinancials.provisional_night_sales || 0), provisional_sales: Number(periodFinancials.provisional_night_sales || 0) },
   ].filter(row => row.report_count > 0);
-  const activeProduction = totals.in_progress_production;
   const inventoryItems = Array.isArray(inventory.items) ? inventory.items.filter(Boolean) : [];
   const shiftAlerts = Array.isArray(shiftReporting.alerts) ? shiftReporting.alerts.filter(Boolean) : [];
   const stockAlerts = inventoryItems.filter(item => ['low_stock','out_of_stock'].includes(item.stock_status));
-  const pendingProduction = production.filter(order => order && ['draft','scheduled'].includes(order.status));
-  const pendingProductionCount = totals.pending_production ?? pendingProduction.length;
 
   return <main className="space-y-5 p-5 md:p-6">
     {branch.code?.startsWith('CRUSTOS-DEMO-V1-') && <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Demo data · operational figures on this branch are fictional sample records.</div>}
@@ -248,7 +244,6 @@ export default function BranchDashboard({ branchId: branchIdProp } = {}) {
 
     <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Operational indicators">
       <DashboardKpi title="Gross Margin" value={periodFinancials.gross_margin_available ? php.format(Number(periodFinancials.gross_margin)) : 'Cost data unavailable'} detail={periodFinancials.gross_margin_available ? `Product sales less recorded product costs${Number(periodFinancials.provisional_sales) > 0 ? ` · includes ${php.format(Number(periodFinancials.provisional_sales))} provisional sales` : ''}` : 'Cost data unavailable'} icon={Package} unavailable={!periodFinancials.gross_margin_available} />
-      <DashboardKpi title="Active Production" value={activeProduction ?? 'Unavailable'} detail="Orders in progress" icon={Factory} unavailable={activeProduction == null} />
       <DashboardKpi title="Low Stock Alerts" value={inventory.warning_count ?? 'Unavailable'} detail={`${inventory.out_of_stock ?? 0} out of stock ? ${inventory.unverified ?? 0} unverified`} icon={AlertTriangle} unavailable={inventory.warning_count == null} />
     </section>
 
@@ -258,20 +253,13 @@ export default function BranchDashboard({ branchId: branchIdProp } = {}) {
         {shiftReporting.reporting?.schedule_configured === false && <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">Shift-reporting start date has not been configured. Missing reports are not inferred for historical dates.</div>}
         {shiftAlerts.length > 0 && <ul className="mb-3 space-y-2">{shiftAlerts.map((alert, index) => <li key={alert.id || index} className="rounded-lg border p-3"><p className="text-sm font-medium">{alert.title || 'Branch alert'}</p><p className="mt-1 text-xs text-muted-foreground">{alert.detail || ''}</p></li>)}</ul>}
         {stockAlerts.length > 0 && <ul className="space-y-2">{stockAlerts.slice(0, 10).map(item => <li key={item.id} className="flex items-start justify-between gap-3 rounded-lg border p-3"><div className="flex items-start gap-2"><AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${item.stock_status === 'out_of_stock' ? 'text-destructive' : 'text-amber-600'}`} /><div><p className="text-sm font-medium">{item.stock_status === 'out_of_stock' ? 'Out of stock' : 'Low stock'} · {item.name}</p><p className="text-xs text-muted-foreground">{item.current_stock} {item.unit} · reorder point {item.reorder_point} {item.unit}</p></div></div><Badge variant="outline">Verified</Badge></li>)}</ul>}
-        {pendingProductionCount > 0 && <div className="mt-3 rounded-lg border p-3"><p className="text-sm font-medium">Production awaiting start</p><p className="mt-0.5 text-xs text-muted-foreground">{pendingProductionCount} draft or scheduled orders are recorded.</p></div>}
-        {inventory.setup_complete && stockAlerts.length === 0 && pendingProductionCount === 0 && <div className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">No supported unresolved alerts are recorded. This does not confirm that every business process is complete.</div>}
+        {inventory.setup_complete && stockAlerts.length === 0 && shiftAlerts.length === 0 && <div className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">No supported unresolved alerts are recorded. This does not confirm that every business process is complete.</div>}
       </DashboardPanel>
       <DashboardPanel title="Module Overview" description="Recorded branch activity">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <ModuleMetric label="Branch staff" value={totals.staff ?? 0} detail={`${staff.filter(person => person.status === 'active').length} active · ${staff.filter(person => person.status !== 'active').length} inactive or pending`} />
           <ModuleMetric label="Products" value={totals.products ?? '—'} detail="Active catalog" />
           <ModuleMetric label="Ingredients" value={totals.ingredients ?? inventory.items?.length ?? '—'} detail="Branch inventory scope" />
-          <ModuleMetric label="Production orders" value={totals.production_orders ?? production.length} detail="Recorded orders" />
-          <ModuleMetric label="Pending production" value={totals.pending_production ?? pendingProduction.length} detail="Draft or scheduled" />
-          <ModuleMetric label="In progress" value={totals.in_progress_production ?? 'Unavailable'} detail="Active production" />
-          <ModuleMetric label="Scheduled" value={totals.scheduled_production ?? 'Unavailable'} detail="Scheduled orders" />
-          <ModuleMetric label="Completed" value={totals.completed_production ?? 'Unavailable'} detail="Completed orders" />
-          <ModuleMetric label="Draft" value={totals.draft_production ?? 'Unavailable'} detail="Draft orders" />
           <ModuleMetric label="Purchase orders" value={totals.purchase_orders ?? purchases.length} detail="Recorded orders" />
         </div>
       </DashboardPanel>
@@ -288,12 +276,8 @@ export default function BranchDashboard({ branchId: branchIdProp } = {}) {
         {inventory.items?.length ? <div className="max-h-[360px] overflow-auto rounded-lg border"><table className="w-full min-w-[620px] text-sm"><thead className="sticky top-0 bg-muted/70"><tr className="text-left text-xs text-muted-foreground"><th className="px-3 py-2">Ingredient</th><th className="px-3 py-2">Verified stock</th><th className="px-3 py-2">Reorder level</th><th className="px-3 py-2">Status</th></tr></thead><tbody>{inventory.items.map(item => <tr key={item.id} className="border-t"><td className="px-3 py-2 font-medium">{item.name}</td><td className="px-3 py-2">{item.current_stock == null ? 'Unverified' : `${item.current_stock} ${item.unit}`}</td><td className="px-3 py-2">{item.reorder_point == null ? '—' : `${item.reorder_point} ${item.unit}`}</td><td className="px-3 py-2"><Badge variant="outline" className="capitalize">{item.stock_status?.replaceAll('_', ' ')}</Badge></td></tr>)}</tbody></table></div> : <p className="text-sm text-muted-foreground">No active ingredients are configured for this branch.</p>}
         {branch.id === user?.operational_branch_id && <Button asChild className="mt-3" size="sm" variant="outline"><Link to="/inventory/ingredients">Manage inventory</Link></Button>}
       </DashboardPanel>
-      <DashboardPanel title="Production Activity" description="Branch production orders">
-        {production.length ? <div className="divide-y">{production.slice(0, 8).map(order => <div key={order.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><span className="min-w-0 truncate">{order.product?.name || 'Product'} · {Number(order.actual_quantity ?? order.planned_quantity)} {order.unit || ''}</span><Badge variant="outline" className="capitalize">{order.status.replaceAll('_', ' ')}</Badge></div>)}</div> : <p className="text-sm text-muted-foreground">No production orders recorded.</p>}
-        <p className="mt-3 text-xs text-muted-foreground">Ingredient usage is actual only when recorded on the production order. Recipe estimates are not treated as consumption.</p>
-      </DashboardPanel>
       <DashboardPanel title="Purchasing Activity" description="Branch purchase orders">
-        {purchases.length ? <div className="divide-y">{purchases.slice(0, 8).map(order => <div key={order.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><span>{order.po_number || order.supplier?.name || 'Purchase order'}</span><Badge variant="outline" className="capitalize">{order.status.replaceAll('_', ' ')}</Badge></div>)}</div> : <p className="text-sm text-muted-foreground">No branch purchase orders recorded.</p>}
+        {purchases.length ? <div className="divide-y">{purchases.slice(0, 8).map(order => <div key={order.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><span className="min-w-0 truncate">{order.po_number || order.supplier?.name || 'Purchase order'}</span><Badge variant="outline" className="capitalize">{order.status.replaceAll('_', ' ')}</Badge></div>)}</div> : <p className="text-sm text-muted-foreground">No branch purchase orders recorded.</p>}
       </DashboardPanel>
     </section>
     <p className="text-xs text-muted-foreground">Recorded sales less recorded expenses is shown separately from gross margin and net profit. Reporting completeness is tracked independently of recorded sales.</p>

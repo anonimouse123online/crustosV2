@@ -28,6 +28,82 @@ const expenseCategories = ['transportation','utilities','supplies','emergency_pu
 const paymentMethods = ['cash','gcash','maya','card','bank_transfer','other'];
 const paymentSources = ['shift_cash_drawer','branch_bank_account','gcash_wallet','personal_funds','other'];
 const movementTypes = ['other_inflow','withdrawal_before_count','deposit_before_count','transfer_in','transfer_out'];
+const SALES_IMAGE_TARGET_SIZE = 4 * 1024 * 1024;
+const SALES_IMAGE_MAX_SIZE = 10 * 1024 * 1024;
+
+function formatImageSize(size) {
+  return size < 1024 * 1024 ? `${(size / 1024).toFixed(1)} KB` : `${(size / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function canvasToImageBlob(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
+    try {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image encoding failed.')), type, quality);
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+async function compressSalesImage(file) {
+  const previewUrl = URL.createObjectURL(file);
+  const image = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error('Image could not be decoded.'));
+      image.src = previewUrl;
+    });
+
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas is unavailable.');
+
+    const scales = [1, 0.92, 0.84, 0.76, 0.68, 0.6];
+    const qualities = [0.94, 0.9, 0.86, 0.82, 0.78];
+    const formats = file.type === 'image/png'
+      ? [{ type: 'image/png', qualities: [undefined] }, { type: 'image/webp', qualities }]
+      : [{ type: file.type, qualities }];
+    let smallestBlob = null;
+
+    for (const scale of scales) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      for (const format of formats) {
+        for (const quality of format.qualities) {
+          let blob;
+          try {
+            blob = await canvasToImageBlob(canvas, format.type, quality);
+          } catch {
+            continue;
+          }
+          if (blob.size < file.size && (!smallestBlob || blob.size < smallestBlob.size)) smallestBlob = blob;
+          if (blob.size <= SALES_IMAGE_TARGET_SIZE) {
+            const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+            const outputType = blob.type || format.type;
+            if (!extensions[outputType]) continue;
+            const baseName = file.name.replace(/\.[^.]+$/, '') || 'sales-image';
+            const name = outputType === file.type ? file.name : `${baseName}.${extensions[outputType]}`;
+            return new File([blob], name, { type: outputType, lastModified: file.lastModified });
+          }
+        }
+      }
+    }
+
+    if (!smallestBlob) return null;
+    const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    const outputType = smallestBlob.type;
+    if (!extensions[outputType]) return null;
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'sales-image';
+    const name = outputType === file.type ? file.name : `${baseName}.${extensions[outputType]}`;
+    return new File([smallestBlob], name, { type: outputType, lastModified: file.lastModified });
+  } finally {
+    URL.revokeObjectURL(previewUrl);
+  }
+}
 
 function cents(value) {
   const match = String(value ?? '0').match(/^(\d{1,12})(?:\.(\d{1,2}))?$/);
@@ -72,12 +148,14 @@ export default function ShiftReportForm() {
   const [imageError, setImageError] = useState('');
   const [imageSaved, setImageSaved] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
+  const [imageProcessing, setImageProcessing] = useState(false);
   const [imageRemoved, setImageRemoved] = useState(false);
   const [guideLocale, setGuideLocale] = useState('en');
   const [walkthrough, dispatchWalkthrough] = useReducer(walkthroughReducer, { open: false, step: 0 });
   const [validationFeedback, setValidationFeedback] = useState(null);
   const [duplicateReport, setDuplicateReport] = useState(null);
   const walkthroughButtonRef = useRef(null);
+  const imageSelectionRef = useRef(0);
   const [reportId, setReportId] = useState(id || null);
   const [version, setVersion] = useState(1);
   const [isDirty, setIsDirty] = useState(!id);
@@ -121,7 +199,7 @@ export default function ShiftReportForm() {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [isDirty]);
-  useEffect(() => () => { if (salesImage?.previewUrl) URL.revokeObjectURL(salesImage.previewUrl); }, [salesImage]);
+  useEffect(() => () => { if (salesImage?.previewUrl) URL.revokeObjectURL(salesImage.previewUrl); }, [salesImage?.previewUrl]);
   useEffect(() => {
     if (!savedImageQuery.data) return undefined;
     const url = URL.createObjectURL(savedImageQuery.data);
@@ -241,7 +319,7 @@ export default function ShiftReportForm() {
     inFlight.current = true;
     mutation.mutate(undefined, { onSettled: () => { inFlight.current = false; } });
   };
-  const selectSalesImage = event => {
+  const selectSalesImage = async event => {
     const file = event.target.files?.[0];
     event.target.value = '';
     setImageError('');
@@ -250,9 +328,36 @@ export default function ShiftReportForm() {
     setExtractionError('');
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setImageError('Choose a JPG, PNG, or WebP image.'); return; }
-    if (file.size > 10 * 1024 * 1024) { setImageError('Image must be 10 MB or smaller.'); return; }
+    if (file.size > SALES_IMAGE_MAX_SIZE) { setImageError(`Image must be 10 MB or smaller. Selected image: ${formatImageSize(file.size)}.`); return; }
+    const selectionId = ++imageSelectionRef.current;
     setImageSaved(false);
-    setSalesImage({ file, name: file.name, previewUrl: URL.createObjectURL(file) });
+    setImageProcessing(file.size >= SALES_IMAGE_TARGET_SIZE);
+    setSalesImage({ file, name: file.name, previewUrl: URL.createObjectURL(file), originalSize: file.size, selectionId, compressed: false, compressionFailed: false });
+    if (file.size < SALES_IMAGE_TARGET_SIZE) return;
+
+    try {
+      const compressedFile = await compressSalesImage(file);
+      if (selectionId !== imageSelectionRef.current) return;
+      if (!compressedFile) {
+        setSalesImage(current => current?.selectionId === selectionId ? { ...current, compressionFailed: true } : current);
+        return;
+      }
+
+      const compressedPreviewUrl = URL.createObjectURL(compressedFile);
+      if (compressedFile.size > SALES_IMAGE_MAX_SIZE) {
+        setSalesImage(current => current?.selectionId === selectionId ? { ...current, file: null, previewUrl: compressedPreviewUrl, compressed: true, compressedSize: compressedFile.size } : current);
+        setImageError('The compressed image is still over 10 MB. Choose a smaller image.');
+        return;
+      }
+
+      setSalesImage(current => current?.selectionId === selectionId ? { ...current, file: compressedFile, previewUrl: compressedPreviewUrl, compressed: true, compressedSize: compressedFile.size } : current);
+    } catch {
+      if (selectionId === imageSelectionRef.current) {
+        setSalesImage(current => current?.selectionId === selectionId ? { ...current, compressionFailed: true } : current);
+      }
+    } finally {
+      if (selectionId === imageSelectionRef.current) setImageProcessing(false);
+    }
   };
   const selectProduct = (index, productId) => {
     const product = productsQuery.data?.find(item => item.id === productId);
@@ -270,7 +375,8 @@ export default function ShiftReportForm() {
     return nextId;
   };
   const uploadSalesImage = async () => {
-    if (!salesImage?.file) return;
+    if (!salesImage?.file || imageProcessing) return;
+    if (salesImage.file.size > SALES_IMAGE_MAX_SIZE) { setImageError('Image must be 10 MB or smaller.'); return; }
     setImageUploading(true);
     setImageError('');
     try {
@@ -284,6 +390,8 @@ export default function ShiftReportForm() {
     finally { setImageUploading(false); }
   };
   const removeSalesImage = async () => {
+    imageSelectionRef.current += 1;
+    setImageProcessing(false);
     if ((imageSaved || reportQuery.data?.sales_image) && reportId) {
       try { await api.shiftReports.deleteImage(reportId); setImageSaved(false); await queryClient.invalidateQueries({ queryKey: ['shift-report', reportId] }); await queryClient.invalidateQueries({ queryKey: ['shift-report-image', reportId] }); }
       catch (error) { setImageError(error.message || 'Could not remove the attached image.'); return; }
@@ -388,7 +496,24 @@ export default function ShiftReportForm() {
       <div className="rounded-lg border border-dashed p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold">Attach sales image or receipt</h3><p className="mt-1 text-xs text-muted-foreground">JPG, PNG, or WebP · up to 10 MB · select a saved image or use your phone camera</p></div><label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"><ImagePlus className="h-4 w-4" />Choose or capture<input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Choose sales sheet or receipt image" onChange={selectSalesImage} /></label></div>
         {imageError && <p role="alert" className="mt-3 text-sm text-destructive">{imageError}</p>}
-        {salesImage && <div className="mt-4 flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-start"><img src={salesImage.previewUrl} alt={`Preview of ${salesImage.name}`} className="max-h-64 w-full rounded object-contain sm:w-64" /><div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm">{salesImage.name}</p><p role="status" className="mt-1 text-xs text-muted-foreground">{getAttachmentStatus({ uploading: imageUploading, saved: imageSaved, selected: Boolean(salesImage), removed: imageRemoved, error: imageError }) === 'uploading' ? 'Uploading and attaching image…' : imageSaved ? 'Image saved with this shift report.' : imageError ? 'Image was not attached. You can retry or remove it.' : 'Image selected. Save it to attach it to this report.'}</p></div><div className="flex gap-2"><Button type="button" variant="outline" size="sm" disabled={imageSaved || imageUploading} onClick={uploadSalesImage}>{imageUploading ? 'Uploading…' : imageSaved ? 'Attached' : 'Save image'}</Button><Button type="button" variant="outline" size="sm" disabled={imageUploading} onClick={removeSalesImage}><X className="mr-1.5 h-4 w-4" />Remove</Button></div></div></div>}
+        {salesImage && <div className="mt-4 flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-start">
+          <img src={salesImage.previewUrl} alt={`Preview of ${salesImage.name}`} className="max-h-64 w-full rounded object-contain sm:w-64" />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="truncate text-sm">{salesImage.name}</p>
+              <p role="status" className="mt-1 text-xs text-muted-foreground">
+                {imageProcessing ? 'Compressing image in your browser…' : getAttachmentStatus({ uploading: imageUploading, saved: imageSaved, selected: Boolean(salesImage), removed: imageRemoved, error: imageError }) === 'uploading' ? 'Uploading and attaching image…' : imageSaved ? 'Image saved with this shift report.' : imageError ? salesImage.file ? 'Image was not attached. You can retry or remove it.' : 'Image cannot be attached. Remove it or choose a smaller image.' : 'Image selected. Save it to attach it to this report.'}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Selected image size: {formatImageSize(salesImage.originalSize)}</p>
+              {salesImage.compressed && <p role="status" className="mt-1 text-xs text-muted-foreground">Before: {formatImageSize(salesImage.originalSize)} · After: {formatImageSize(salesImage.compressedSize)}</p>}
+              {salesImage.compressionFailed && <p role="status" className="mt-1 text-xs text-muted-foreground">Compression was unavailable. Before: {formatImageSize(salesImage.originalSize)} · Uploading the original: {formatImageSize(salesImage.file.size)}.</p>}
+            </div>
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" size="sm" disabled={imageSaved || imageUploading || imageProcessing || !salesImage.file} onClick={uploadSalesImage}>{imageProcessing ? 'Compressing…' : imageUploading ? 'Uploading…' : imageSaved ? 'Attached' : 'Save image'}</Button>
+              <Button type="button" variant="outline" size="sm" disabled={imageUploading} onClick={removeSalesImage}><X className="mr-1.5 h-4 w-4" />Remove</Button>
+            </div>
+          </div>
+        </div>}
         {!salesImage && imageRemoved && <p role="status" className="mt-3 text-xs text-muted-foreground">Sales image removed from this report.</p>}
         {!salesImage && reportQuery.data?.sales_image && <div className="mt-4 flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-start">{savedImageUrl && <img src={savedImageUrl} alt={`Attached ${reportQuery.data.sales_image.file_name}`} className="max-h-64 w-full rounded object-contain sm:w-64" />}<div className="flex flex-1 items-center justify-between gap-2"><div><p className="text-sm font-medium">{reportQuery.data.sales_image.file_name}</p><p className="text-xs text-muted-foreground">Attached to this bakery’s shift report</p></div><Button type="button" size="sm" variant="outline" onClick={removeSalesImage}>Remove attachment</Button></div></div>}
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center"><Button type="button" variant="outline" disabled={!imageSaved || !aiStatusQuery.data?.vision_ready || extractingSales} onClick={extractSalesImage}><ImagePlus className="mr-2 h-4 w-4" />{extractingSales ? 'Extracting…' : aiStatusQuery.data?.vision_ready ? 'Extract Sales with AI' : 'AI extraction unavailable'}</Button><p role="status" className="text-xs text-muted-foreground">{aiStatusQuery.data?.extraction_message || 'Checking Groq availability…'} AI values require review before application. Manual entry remains available.</p></div>

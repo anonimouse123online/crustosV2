@@ -96,6 +96,7 @@ export default function Products() {
 
       <Card className="border border-border">
         <CardContent className="p-0">
+          <div className="mobile-table-scroll">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
@@ -132,13 +133,14 @@ export default function Products() {
               ))}
             </tbody>
           </table>
+          </div>
         </CardContent>
       </Card>
 
       <Dialog open={showModal} onOpenChange={setShowModal}>
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle className="font-sora">{editId ? 'Edit Product' : 'New Product'}</DialogTitle></DialogHeader>
-          <div className="grid grid-cols-2 gap-3 py-2">
+          <div className="grid grid-cols-2 gap-3 py-2 max-[639px]:grid-cols-1">
             <div className="col-span-2">
               <Label className="text-xs">Name</Label>
               <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="mt-1 h-8 text-sm" />

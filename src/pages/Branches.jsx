@@ -147,7 +147,7 @@ export default function Branches() {
       <Dialog open={showModal} onOpenChange={setShowModal}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle className="font-sora">{editId ? 'Edit Branch' : 'New Branch'}</DialogTitle></DialogHeader>
-          <div className="grid grid-cols-2 gap-3 py-2">
+          <div className="grid grid-cols-2 gap-3 py-2 max-[639px]:grid-cols-1">
             {[{ key: 'name', label: 'Branch Name', colSpan: 2 }, { key: 'code', label: 'Branch Code' }, { key: 'manager_name', label: 'Manager Name' }, { key: 'contact_number', label: 'Contact Number' }, { key: 'address', label: 'Address', colSpan: 2 }].map(field => (
               <div key={field.key} className={field.colSpan === 2 ? 'col-span-2' : ''}>
                 <Label className="text-xs">{field.label}</Label>

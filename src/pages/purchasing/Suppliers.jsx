@@ -105,7 +105,7 @@ export default function Suppliers() {
       {canManage && <Dialog open={showModal} onOpenChange={setShowModal}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle className="font-sora">{editId ? 'Edit Supplier' : 'New Supplier'}</DialogTitle></DialogHeader>
-          <div className="grid grid-cols-2 gap-3 py-2">
+          <div className="grid grid-cols-2 gap-3 py-2 max-[639px]:grid-cols-1">
             {[{ key: 'name', label: 'Company Name', colSpan: 2 }, { key: 'code', label: 'Supplier Code' }, { key: 'contact_person', label: 'Contact Person' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }, { key: 'address', label: 'Address', colSpan: 2 }].map(field => (
               <div key={field.key} className={field.colSpan === 2 ? 'col-span-2' : ''}>
                 <Label className="text-xs">{field.label}</Label>

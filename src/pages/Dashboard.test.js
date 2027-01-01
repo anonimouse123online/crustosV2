@@ -22,7 +22,7 @@ after(async () => { await vite?.close(); delete globalThis.window; });
 test('Super Admin and Branch Owner open the same assigned-bakery dashboard', () => {
   const data = {
     branch: { id: 'branch-a', name: 'Bakery A', code: 'A', status: 'active', owner: null },
-    totals: { products: 0, staff: 0 }, staff: [], production: [], purchases: [],
+    totals: { products: 0, staff: 0, purchase_orders: 0 }, staff: [], purchases: [],
     inventory: { setup_complete: true, items: [], warning_count: 0 }, financials: {},
     shift_reporting: { financials: {}, reporting: {}, weekly_sales_trend: [], alerts: [] },
   };
