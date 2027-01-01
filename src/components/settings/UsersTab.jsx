@@ -34,9 +34,6 @@ export default function UsersTab() {
     queryKey: ['branches'],
     queryFn: () => api.entities.Branch.filter({ status: 'active' }),
   });
-  const { data: provisioningMode } = useQuery({ queryKey: ['account_provisioning_mode'], queryFn: api.account.provisioningMode });
-  const devPasswordProvisioning = provisioningMode?.enabled === true;
-
   const saveMutation = useMutation({
     mutationFn: /** @param {{form: Record<string, any>, id?: string}} variables */ async ({ form, id }) => {
       const payload = {
@@ -45,10 +42,10 @@ export default function UsersTab() {
         email: form.email?.trim() || null,
         role: form.role,
         branch_id: isOwner ? user.branch_id : form.branch_id || '',
-        status: form.status,
+        ...(form.status === 'active' || form.status === 'inactive' ? { status: form.status } : {}),
       };
       if (form.password) payload.password = form.password;
-      if (isOwner && devPasswordProvisioning) payload.confirm_password = form.confirm_password;
+      if (isOwner && form.password) payload.confirm_password = form.confirm_password;
       return id ? api.entities.StaffUser.update(id, payload) : api.entities.StaffUser.create(payload);
     },
     onSuccess: async result => {
@@ -80,7 +77,14 @@ export default function UsersTab() {
   const handleSave = async (form) => {
     try {
       await saveMutation.mutateAsync({ form, id: editing?.id });
-      toast({ title: editing ? 'Staff account updated' : 'Staff account created', description: !editing && !form.password ? 'Account is pending activation; the one-time link is shown on this page.' : undefined });
+      const description = editing?.status === 'pending' && form.password
+        ? 'Account activated. The staff member can sign in with the username and password you set.'
+        : !editing && form.password
+          ? 'Account is active. The staff member can sign in with the username and password you set.'
+          : !editing
+            ? 'Account is pending activation; the one-time link is shown on this page.'
+            : undefined;
+      toast({ title: editing ? 'Staff account updated' : 'Staff account created', description });
     } catch (e) {
       toast({ title: 'Could not save account', description: e.message, variant: 'destructive' });
     }
@@ -240,7 +244,6 @@ export default function UsersTab() {
         isSaving={saveMutation.isPending}
         onSave={handleSave}
         isOwner={isOwner}
-        devPasswordProvisioning={devPasswordProvisioning}
       />
 
       <Dialog open={Boolean(usernameTarget)} onOpenChange={open => { if (!open) closeUsernameEditor(); }}>

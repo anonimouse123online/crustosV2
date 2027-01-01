@@ -1421,10 +1421,9 @@ router.get('/staff', authenticate, allowRoles('admin','owner'), wrap(async (req,
 }));
 
 router.post('/staff', authenticate, allowRoles('admin','owner'), wrap(async (req,res) => {
-  const schema = z.object({ fullName: z.string().trim().min(1).max(160), username: z.string().trim().min(3).max(80), email: z.string().email().nullable().optional(), role: z.enum(['manager','cashier','production_staff']), branchId: z.string().nullable().optional(), password: z.string().min(12).max(200).refine(value => value.trim().length > 0, 'Password must not be blank').optional(), confirmPassword: z.string().optional() }).refine(v => (req.user.role === 'admin' && !v.confirmPassword) || v.password === v.confirmPassword || (!v.password && !v.confirmPassword), { path: ['confirmPassword'], message: 'Password confirmation does not match' });
+  const passwordInput = z.string().min(12).max(200).refine(value => value.trim().length > 0, 'Password must not be blank').optional();
+  const schema = z.object({ fullName: z.string().trim().min(1).max(160), username: z.string().trim().min(3).max(80), email: z.string().email().nullable().optional(), role: z.enum(['manager','cashier','production_staff']), branchId: z.string().nullable().optional(), password: passwordInput, confirmPassword: z.string().optional() }).refine(v => (req.user.role === 'admin' && !v.confirmPassword) || v.password === v.confirmPassword || (!v.password && !v.confirmPassword), { path: ['confirmPassword'], message: 'Password confirmation does not match' });
   const input = schema.parse(req.body);
-  if (input.password && !devPasswordProvisioningEnabled()) throw new AppError(403, 'Manual password provisioning is disabled', 'PROVISIONING_DISABLED');
-  if (req.user.role === 'owner' && devPasswordProvisioningEnabled() && !input.password) throw new AppError(400, 'A password is required while development provisioning is enabled', 'PASSWORD_REQUIRED');
   if (req.user.role === 'owner') {
     await assertCurrentBranchOwner(req.user, req.user.branchId);
     if (!['cashier','production_staff'].includes(input.role)) throw new AppError(403, 'Branch owners may create cashiers and production staff only', 'FORBIDDEN');
@@ -1433,9 +1432,7 @@ router.post('/staff', authenticate, allowRoles('admin','owner'), wrap(async (req
   if (await prisma.staffUser.findUnique({ where: { username: input.username }, select: { id: true } })) throw new AppError(409, 'Username already exists', 'USERNAME_TAKEN');
   const branchId = req.user.role === 'owner' ? req.user.branchId : input.branchId ?? null;
   if (['manager','owner','cashier','production_staff'].includes(input.role) && !branchId) throw new AppError(400, 'A branch assignment is required for this role', 'BRANCH_REQUIRED');
-    const plainActivation = !input.password;
-    if (req.user.role === 'owner' && plainActivation && devPasswordProvisioningEnabled()) throw new AppError(400, 'A password is required while development provisioning is enabled', 'PASSWORD_REQUIRED');
-    if (req.user.role === 'owner' && input.password && !devPasswordProvisioningEnabled()) throw new AppError(403, 'Manual password provisioning is disabled', 'PROVISIONING_DISABLED');
+  const plainActivation = !input.password;
   const result = await prisma.$transaction(async tx => {
     const user = await tx.staffUser.create({ data: {
       fullName: input.fullName, username: input.username, email: input.email ?? null, role: input.role,
@@ -1505,23 +1502,33 @@ router.patch('/staff/:id/admin-name', authenticate, allowRoles('admin'), wrap(as
 
 router.patch('/staff/:id', authenticate, allowRoles('admin','owner'), wrap(async (req,res) => {
   const id = idParam.parse(req.params).id;
-  const schema = z.object({ fullName: z.string().trim().min(1).max(160).optional(), username: z.string().trim().min(3).max(80).optional(), email: z.string().email().nullable().optional(), role: z.enum(['manager','cashier','production_staff']).optional(), status: z.enum(['active','inactive']).optional(), password: z.string().min(12).max(200).optional() });
+  const passwordInput = z.string().min(12).max(200).refine(value => value.trim().length > 0, 'Password must not be blank').optional();
+  const schema = z.object({ fullName: z.string().trim().min(1).max(160).optional(), username: z.string().trim().min(3).max(80).optional(), email: z.string().email().nullable().optional(), role: z.enum(['manager','cashier','production_staff']).optional(), status: z.enum(['active','inactive']).optional(), password: passwordInput, confirmPassword: z.string().optional() }).refine(v => (req.user.role === 'admin' && !v.confirmPassword) || v.password === v.confirmPassword || (!v.password && !v.confirmPassword), { path: ['confirmPassword'], message: 'Password confirmation does not match' });
   const input = schema.parse(req.body);
   const target = await prisma.staffUser.findUnique({ where: { id } });
   if (!target) throw new AppError(404, 'Staff account not found');
   if (req.user.role === 'owner') {
     await assertCurrentBranchOwner(req.user, req.user.branchId);
     if (target.branchId !== req.user.branchId || !['cashier','production_staff'].includes(target.role)) throw new AppError(404, 'Staff account not found');
-    if (input.password) throw new AppError(403, 'Branch owners cannot set employee passwords directly', 'FORBIDDEN');
+    if (input.password && target.status !== 'pending') throw new AppError(403, 'Branch owners may set passwords only when activating pending staff accounts.', 'FORBIDDEN');
     if (input.role && !['cashier','production_staff'].includes(input.role)) throw new AppError(403, 'Branch owners may assign cashier or production staff roles only', 'FORBIDDEN');
-    if (input.status === 'active' && target.status === 'pending') throw new AppError(403, 'Pending accounts must be activated using their invitation', 'FORBIDDEN');
+    if (input.status === 'active' && target.status === 'pending' && !input.password) throw new AppError(403, 'Pending accounts must be activated using their invitation or a password.', 'FORBIDDEN');
   }
+  const targetWasPending = target.status === 'pending';
+  const targetWasActive = target.status === 'active';
   const { password, ...fields } = input;
-  const data = { ...fields, ...(password ? { passwordHash: await bcrypt.hash(password, 12) } : {}) };
+  delete fields.confirmPassword;
+  const data = {
+    ...fields,
+    ...(password && target.status === 'pending' ? { status: 'active' } : {}),
+    ...(password ? { passwordHash: await bcrypt.hash(password, 12) } : {}),
+  };
   const updated = await prisma.$transaction(async tx => {
     const user = await tx.staffUser.update({ where: { id }, data, include: { branch: true } });
     await tx.accountAuditEvent.create({ data: { actorId: req.user.sub, targetUserId: id, branchId: target.branchId, action: 'account.updated', details: { fields: Object.keys(data).filter(key => key !== 'passwordHash') } } });
-    if (target.status === 'active' && user.status !== 'active') await tx.accountActivationToken.updateMany({ where: { userId: id, consumedAt: null }, data: { consumedAt: new Date() } });
+    if ((targetWasPending && user.status === 'active') || (targetWasActive && user.status !== 'active')) {
+      await tx.accountActivationToken.updateMany({ where: { userId: id, consumedAt: null }, data: { consumedAt: new Date() } });
+    }
     return user;
   });
   res.json(safeAccount(updated));
