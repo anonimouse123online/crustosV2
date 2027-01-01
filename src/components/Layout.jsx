@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   LayoutDashboard, ShoppingCart, Package, Factory,
   ShoppingBag, TrendingUp, BarChart3, Sparkles, ChevronLeft, ChevronRight,
-  Croissant, Bell, ChevronDown, Store, Settings, LogOut, ClipboardList, Globe2, Menu
+  Croissant, Bell, ChevronDown, Store, Settings, LogOut, ClipboardList, Globe2, Menu, Clock3
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,9 @@ const navItems = [
   { label: 'Global Dashboard', icon: Globe2, path: '/global' },
   { label: 'Point of Sale', icon: ShoppingCart, path: '/pos' },
   { label: 'Shift Reports', icon: ClipboardList, path: '/shift-reports' },
+  { label: 'My Attendance', icon: Clock3, path: '/attendance', roles: ['cashier'] },
+  { label: 'Staff Attendance', icon: Clock3, path: '/attendance', roles: ['owner'] },
+  { label: 'Attendance', icon: Clock3, path: '/attendance', roles: ['admin'] },
   {
     label: 'Inventory', icon: Package, path: '/inventory',
     children: [

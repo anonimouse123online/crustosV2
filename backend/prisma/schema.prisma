@@ -168,6 +168,7 @@ model Branch {
   shiftReports            ShiftReport[]
   spreadsheetImports      SpreadsheetImportJob[]
   spreadsheetImportMappings SpreadsheetImportMapping[]
+  attendanceRecords       AttendanceRecord[]
   createdAt               DateTime                 @default(now()) @map("created_at")
   updatedAt               DateTime                 @updatedAt @map("updated_at")
 
@@ -200,10 +201,27 @@ model StaffUser {
   shiftReportEvents             ShiftReportEvent[]       @relation("ShiftEventActor")
   spreadsheetImports            SpreadsheetImportJob[]
   approvedSpreadsheetMappings   SpreadsheetImportMapping[] @relation("SpreadsheetImportMappingApprover")
+  attendanceRecords             AttendanceRecord[]
   createdAt                     DateTime                 @default(now()) @map("created_at")
   updatedAt                     DateTime                 @updatedAt @map("updated_at")
 
   @@map("staff_users")
+}
+
+model AttendanceRecord {
+  id         String    @id @default(cuid())
+  staffId    String    @map("staff_id")
+  staff      StaffUser @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  branchId   String    @map("branch_id")
+  branch     Branch    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  clockInAt  DateTime  @default(now()) @map("clock_in_at") @db.Timestamp(3)
+  clockOutAt DateTime? @map("clock_out_at") @db.Timestamp(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamp(3)
+
+  @@index([branchId, clockInAt])
+  @@index([staffId, clockInAt])
+  @@map("attendance_records")
 }
 
 model Product {

@@ -33,6 +33,7 @@ import ActivateAccount from '@/pages/ActivateAccount';
 import ShiftReports from '@/pages/ShiftReports';
 import ShiftReportForm from '@/pages/ShiftReportForm';
 import ShiftReportDetail from '@/pages/ShiftReportDetail';
+import Attendance from '@/pages/Attendance';
 
 const AuthenticatedApp = () => {
   const { user, isLoadingAuth, isAuthenticated } = useAuth();
@@ -84,6 +85,7 @@ const AuthenticatedApp = () => {
         <Route path="/shift-reports/new" element={<RoleGate roles={['admin','owner','manager','cashier','production_staff']}><ShiftReportForm /></RoleGate>} />
         <Route path="/shift-reports/:id/edit" element={<RoleGate roles={['admin','owner','manager','cashier','production_staff']}><ShiftReportForm /></RoleGate>} />
         <Route path="/shift-reports/:id" element={<RoleGate roles={['admin','owner','manager','cashier','production_staff']}><ShiftReportDetail /></RoleGate>} />
+        <Route path="/attendance" element={<RoleGate roles={['admin','owner','cashier']}><Attendance /></RoleGate>} />
         <Route path="/branches" element={<RoleGate roles={['admin']}><Branches /></RoleGate>} />
         <Route path="/branches/:branchId/dashboard" element={<RoleGate roles={['admin']}><BranchDashboard /></RoleGate>} />
         <Route path="/settings" element={<RoleGate roles={['admin','owner']}><Settings /></RoleGate>} />

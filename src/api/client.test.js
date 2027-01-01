@@ -118,6 +118,62 @@ test('AI planning request is an explicit authenticated POST and sends only the s
   assert.deepEqual(JSON.parse(captured.options.body), { horizonDays: 14 });
 });
 
+test('Super Administrator username update uses the authenticated username-only endpoint', async () => {
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url: String(url), options };
+    return { ok: true, status: 200, json: async () => ({ id: 'admin-1', username: 'new-admin-name' }) };
+  };
+
+  const result = await api.account.updateSuperAdminUsername('admin-1', 'new-admin-name');
+  assert.equal(new URL(captured.url).pathname, '/api/staff/admin-1/admin-username');
+  assert.equal(captured.options.method, 'PATCH');
+  assert.equal(captured.options.headers.Authorization, 'Bearer contract-test-token');
+  assert.deepEqual(JSON.parse(captured.options.body), { username: 'new-admin-name' });
+  assert.equal(result.username, 'new-admin-name');
+});
+
+test('Super Administrator staff name update uses the authenticated name-only endpoint', async () => {
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url: String(url), options };
+    return { ok: true, status: 200, json: async () => ({ id: 'admin-1', fullName: 'New Staff Name' }) };
+  };
+
+  const result = await api.account.updateSuperAdminName('admin-1', 'New Staff Name');
+  assert.equal(new URL(captured.url).pathname, '/api/staff/admin-1/admin-name');
+  assert.equal(captured.options.method, 'PATCH');
+  assert.equal(captured.options.headers.Authorization, 'Bearer contract-test-token');
+  assert.deepEqual(JSON.parse(captured.options.body), { fullName: 'New Staff Name' });
+  assert.equal(result.full_name, 'New Staff Name');
+});
+
+test('attendance requests use authenticated self actions and filtered staff reads', async () => {
+  const captured = [];
+  globalThis.fetch = async (url, options) => {
+    captured.push({ url: String(url), options });
+    return { ok: true, status: 200, json: async () => ({ records: [] }) };
+  };
+
+  await api.attendance.mine();
+  await api.attendance.clockIn();
+  await api.attendance.clockOut();
+  await api.attendance.staff({ date: '2027-01-01', branchId: 'branch-a' });
+
+  assert.equal(new URL(captured[0].url).pathname, '/api/attendance/me');
+  assert.equal(new URL(captured[1].url).pathname, '/api/attendance/me/clock-in');
+  assert.equal(captured[1].options.method, 'POST');
+  assert.equal(captured[1].options.headers.Authorization, 'Bearer contract-test-token');
+  assert.deepEqual(JSON.parse(captured[1].options.body), {});
+  assert.equal(new URL(captured[2].url).pathname, '/api/attendance/me/clock-out');
+  assert.equal(captured[2].options.method, 'POST');
+  assert.deepEqual(JSON.parse(captured[2].options.body), {});
+  const staffUrl = new URL(captured[3].url);
+  assert.equal(staffUrl.pathname, '/api/attendance/staff');
+  assert.equal(staffUrl.searchParams.get('date'), '2027-01-01');
+  assert.equal(staffUrl.searchParams.get('branchId'), 'branch-a');
+});
+
 test('investigation row action fetches the authorized exact source-row endpoint', async () => {
   let captured;
   globalThis.fetch = async (url, options) => {

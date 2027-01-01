@@ -55,6 +55,17 @@ export default function Branches() {
     mutationFn: /** @param {string} id */ (id) => api.entities.Branch.delete(id),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['branches'] }); toast({ title: 'Branch deleted' }); },
   });
+  const statusMutation = useMutation({
+    mutationFn: /** @param {{id: string, status: string}} variables */ ({ id, status }) => api.entities.Branch.update(id, { status }),
+    onSuccess: async (_branch, variables) => {
+      await Promise.all([
+        qc.invalidateQueries(),
+        refreshUser ? refreshUser().catch(() => null) : Promise.resolve(),
+      ]);
+      toast({ title: variables.status === 'active' ? 'Branch activated' : 'Branch deactivated' });
+    },
+    onError: error => toast({ title: 'Could not update branch status', description: error.message, variant: 'destructive' }),
+  });
   const ownerMutation = useMutation({
     mutationFn: /** @param {{id: string, data: Record<string, any>}} variables */ ({ id, data }) => api.branches.assignOwner(id, data),
     onSuccess: (result, variables) => {
@@ -135,6 +146,9 @@ export default function Branches() {
               </div>
               <div className="mt-3 pt-3 border-t border-border flex flex-wrap justify-end gap-2">
                 <Button asChild size="sm" variant="outline"><Link to={`/branches/${encodeURIComponent(branch.id)}/dashboard`}>View Dashboard</Link></Button>
+                {isAdmin && branch.status === 'inactive' && <Button size="sm" variant="outline" className="min-h-10" aria-label={`Activate branch ${branch.name}`} disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: branch.id, status: 'active' })}>
+                  {statusMutation.isPending && statusMutation.variables?.id === branch.id ? 'Activating...' : 'Activate'}
+                </Button>}
                 {isAdmin && <><Button size="icon" variant="ghost" aria-label="Edit branch" onClick={() => { setForm({ ...branch }); setEditId(branch.id); setShowModal(true); }}><Edit className="w-3.5 h-3.5" /></Button>
                 <Button size="icon" variant="ghost" aria-label="Manage owner" onClick={() => { setOwnerTarget(branch); setOwnerForm({ full_name: '', username: '', email: '', password: '', confirm_password: '' }); setShowOwnerPassword(false); setShowOwnerConfirmPassword(false); setActivationUrl(''); }}><User className="w-3.5 h-3.5" /></Button>
                 <Button size="icon" variant="ghost" aria-label="Deactivate branch" onClick={() => deleteMutation.mutate(branch.id)}><Trash2 className="w-3.5 h-3.5" /></Button></>}

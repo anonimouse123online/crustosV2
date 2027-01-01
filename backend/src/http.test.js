@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { allowRoles } from './middleware/auth.js';
 import { prisma } from './db.js';
@@ -35,6 +36,174 @@ test('health endpoint reports database readiness independently', async () => {
     assert.equal(body.status, 'ok');
     assert.equal(body.database, 'unavailable');
   } finally { server.close(); prisma.$queryRaw = originalQueryRaw; }
+});
+
+test('Super Administrator name and username edits preserve other account data and login', async () => {
+  const originalJwtSecret = process.env.JWT_SECRET;
+  const password = 'ExistingAdminPassword123!';
+  const passwordHash = await bcrypt.hash(password, 4);
+  const admin = {
+    id: 'username-edit-admin',
+    username: 'admin-before-edit',
+    fullName: 'Username Edit Admin',
+    email: 'admin@example.test',
+    role: 'admin',
+    branchId: null,
+    status: 'active',
+    passwordHash,
+    branch: null,
+    ownedBranch: null,
+  };
+  const owner = { id: 'username-edit-owner', username: 'username-edit-owner', fullName: 'Branch Owner', role: 'owner', branchId: null, status: 'active', passwordHash: admin.passwordHash, branch: null, ownedBranch: null };
+  const otherAdmin = { id: 'username-edit-other-admin', username: 'Already-Used', fullName: 'Other Admin', role: 'admin', branchId: null, status: 'active', passwordHash: admin.passwordHash, branch: null, ownedBranch: null };
+  const accounts = [admin, owner, otherAdmin];
+  const auditEvents = [];
+  const updatePayloads = [];
+  const originals = [
+    [prisma.staffUser, 'findUnique', prisma.staffUser.findUnique],
+    [prisma.branch, 'findMany', prisma.branch.findMany],
+    [prisma.accountAuditEvent, 'create', prisma.accountAuditEvent.create],
+  ];
+  const originalTransaction = prisma.$transaction;
+  const tx = {
+    staffUser: {
+      findUnique: async ({ where }) => accounts.find(account => account.id === where.id) || null,
+      findFirst: async ({ where }) => {
+        const found = accounts.find(account => account.id !== where.id.not && account.username.toLowerCase() === where.username.equals.toLowerCase());
+        return found ? { id: found.id } : null;
+      },
+      update: async ({ where, data }) => {
+        updatePayloads.push({ id: where.id, data });
+        const account = accounts.find(item => item.id === where.id);
+        Object.assign(account, data);
+        return { ...account, branch: null };
+      },
+    },
+    accountAuditEvent: { create: async ({ data }) => { auditEvents.push(data); return data; } },
+  };
+
+  try {
+    process.env.JWT_SECRET = 'username-edit-http-test-secret-with-more-than-32-characters';
+    prisma.staffUser.findUnique = async ({ where }) => {
+      if (where.id) return accounts.find(account => account.id === where.id) || null;
+      if (where.username) return accounts.find(account => account.username === where.username) || null;
+      return null;
+    };
+    prisma.branch.findMany = async () => [];
+    prisma.$transaction = async (work, options) => {
+      if (options) assert.equal(options.isolationLevel, 'Serializable');
+      return work(tx);
+    };
+
+    const { app } = await import('./app.js');
+    const server = app.listen(0);
+    await new Promise(resolve => server.once('listening', resolve));
+    const baseUrl = `http://127.0.0.1:${server.address().port}`;
+    const adminToken = jwt.sign({ sub: admin.id }, process.env.JWT_SECRET);
+    const ownerToken = jwt.sign({ sub: owner.id }, process.env.JWT_SECRET);
+    const adminHeaders = { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' };
+
+    try {
+      const unauthenticatedName = await fetch(`${baseUrl}/api/staff/${admin.id}/admin-name`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ fullName: 'Unauthenticated Name Change' }),
+      });
+      const unauthenticatedNameBody = await unauthenticatedName.json();
+      assert.equal(unauthenticatedName.status, 401);
+      assert.equal(unauthenticatedNameBody.error.code, 'UNAUTHENTICATED');
+      assert.equal(updatePayloads.length, 0);
+
+      const nameUpdate = await fetch(`${baseUrl}/api/staff/${admin.id}/admin-name`, {
+        method: 'PATCH', headers: adminHeaders, body: JSON.stringify({ fullName: '  Updated Admin Name  ' }),
+      });
+      const nameUpdateBody = await nameUpdate.json();
+      assert.equal(nameUpdate.status, 200);
+      assert.equal(nameUpdateBody.fullName, 'Updated Admin Name');
+      assert.deepEqual(updatePayloads, [{ id: admin.id, data: { fullName: 'Updated Admin Name' } }]);
+      assert.equal(admin.username, 'admin-before-edit');
+      assert.equal(admin.passwordHash, passwordHash);
+      assert.deepEqual(auditEvents[0].details, { fields: ['fullName'] });
+
+      const blankName = await fetch(`${baseUrl}/api/staff/${admin.id}/admin-name`, {
+        method: 'PATCH', headers: adminHeaders, body: JSON.stringify({ fullName: '   ' }),
+      });
+      const blankNameBody = await blankName.json();
+      assert.equal(blankName.status, 400);
+      assert.equal(blankNameBody.error.message, 'Staff name cannot be blank.');
+
+      const refreshedNameSession = await fetch(`${baseUrl}/api/auth/me`, { headers: { authorization: `Bearer ${adminToken}` } });
+      const refreshedNameSessionBody = await refreshedNameSession.json();
+      assert.equal(refreshedNameSession.status, 200);
+      assert.equal(refreshedNameSessionBody.user.fullName, 'Updated Admin Name');
+      assert.equal(refreshedNameSessionBody.user.username, 'admin-before-edit');
+
+      const updated = await fetch(`${baseUrl}/api/staff/${admin.id}/admin-username`, {
+        method: 'PATCH', headers: adminHeaders, body: JSON.stringify({ username: 'admin-after-edit' }),
+      });
+      const updatedBody = await updated.json();
+      assert.equal(updated.status, 200);
+      assert.equal(updatedBody.username, 'admin-after-edit');
+      assert.deepEqual(updatePayloads, [
+        { id: admin.id, data: { fullName: 'Updated Admin Name' } },
+        { id: admin.id, data: { username: 'admin-after-edit' } },
+      ]);
+      assert.equal(admin.passwordHash, passwordHash);
+      assert.deepEqual(auditEvents[1].details, { fields: ['username'] });
+
+      const refreshedSession = await fetch(`${baseUrl}/api/auth/me`, { headers: { authorization: `Bearer ${adminToken}` } });
+      const refreshedSessionBody = await refreshedSession.json();
+      assert.equal(refreshedSession.status, 200);
+      assert.equal(refreshedSessionBody.user.username, 'admin-after-edit');
+      assert.equal(refreshedSessionBody.user.fullName, 'Updated Admin Name');
+
+      const loginResponse = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username: 'admin-after-edit', password }),
+      });
+      const loginBody = await loginResponse.json();
+      assert.equal(loginResponse.status, 200);
+      assert.equal(loginBody.user.username, 'admin-after-edit');
+      assert.ok(loginBody.token);
+
+      const duplicate = await fetch(`${baseUrl}/api/staff/${admin.id}/admin-username`, {
+        method: 'PATCH', headers: adminHeaders, body: JSON.stringify({ username: 'already-used' }),
+      });
+      const duplicateBody = await duplicate.json();
+      assert.equal(duplicate.status, 409);
+      assert.match(duplicateBody.error.message, /already in use/i);
+      assert.equal(admin.username, 'admin-after-edit');
+
+      const blank = await fetch(`${baseUrl}/api/staff/${admin.id}/admin-username`, {
+        method: 'PATCH', headers: adminHeaders, body: JSON.stringify({ username: '   ' }),
+      });
+      const blankBody = await blank.json();
+      assert.equal(blank.status, 400);
+      assert.equal(blankBody.error.message, 'Username cannot be blank.');
+
+      const denied = await fetch(`${baseUrl}/api/staff/${admin.id}/admin-username`, {
+        method: 'PATCH',
+        headers: { authorization: `Bearer ${ownerToken}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ username: 'owner-cannot-edit-admin' }),
+      });
+      assert.equal(denied.status, 403);
+      const deniedName = await fetch(`${baseUrl}/api/staff/${admin.id}/admin-name`, {
+        method: 'PATCH',
+        headers: { authorization: `Bearer ${ownerToken}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ fullName: 'Owner Cannot Change Name' }),
+      });
+      assert.equal(deniedName.status, 403);
+      assert.equal(updatePayloads.length, 2);
+    } finally {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    }
+  } finally {
+    for (const [model, name, original] of originals) if (model && name) model[name] = original;
+    prisma.$transaction = originalTransaction;
+    if (originalJwtSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = originalJwtSecret;
+  }
 });
 
 test('shift report confirmation is registered at POST /api/shift-reports/:id/confirm', async () => {

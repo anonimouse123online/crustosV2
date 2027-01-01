@@ -241,11 +241,19 @@ export const api = {
     requestCorrection: (id, reason) => request(`/shift-reports/${encodeURIComponent(id)}/request-correction`, { method: 'POST', body: { reason } }),
     reject: (id, reason) => request(`/shift-reports/${encodeURIComponent(id)}/reject`, { method: 'POST', body: { reason } }),
   },
+  attendance: {
+    mine: () => request('/attendance/me'),
+    clockIn: () => request('/attendance/me/clock-in', { method: 'POST', body: {} }),
+    clockOut: () => request('/attendance/me/clock-out', { method: 'POST', body: {} }),
+    staff: filters => request(`/attendance/staff${queryString(filters)}`),
+  },
   account: {
     provisioningMode: () => request('/auth/provisioning-mode'),
     activate: (token, password) => request('/auth/activate', { method: 'POST', body: { token, password } }),
     resendActivation: id => request(`/staff/${encodeURIComponent(id)}/activation`, { method: 'POST', body: {} }),
     resetPassword: id => request(`/staff/${encodeURIComponent(id)}/password-reset`, { method: 'POST', body: {} }),
+    updateSuperAdminUsername: (id, username) => request(`/staff/${encodeURIComponent(id)}/admin-username`, { method: 'PATCH', body: { username } }),
+    updateSuperAdminName: (id, fullName) => request(`/staff/${encodeURIComponent(id)}/admin-name`, { method: 'PATCH', body: { fullName } }),
   },
   spreadsheetImport: {
     preview: (file, branchId, onProgress, aiConsent) => uploadSpreadsheet(file,branchId,onProgress,aiConsent),

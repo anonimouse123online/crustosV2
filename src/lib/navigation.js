@@ -1,5 +1,6 @@
 export function getVisibleNavItems(navItems, role) {
   return navItems.filter(item => {
+    if (item.roles) return item.roles.includes(role);
     if (item.label === 'Branches' || item.label === 'Global Dashboard') return role === 'admin';
     if (item.label === 'Shift Reports') return ['admin','owner','manager','cashier','production_staff'].includes(role);
     if (['admin','manager','owner'].includes(role)) return true;

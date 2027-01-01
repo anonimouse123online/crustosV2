@@ -32,3 +32,15 @@ test('production staff keep access to recipes without production-order navigatio
   assert.equal(labels.includes('Production Orders'), false);
   assert.equal(labels.includes('Production'), false);
 });
+
+test('attendance navigation uses the label permitted for each attendance role', () => {
+  const attendance = [
+    { label: 'My Attendance', roles: ['cashier'] },
+    { label: 'Staff Attendance', roles: ['owner'] },
+    { label: 'Attendance', roles: ['admin'] },
+  ];
+  assert.deepEqual(getVisibleNavItems(attendance, 'cashier').map(item => item.label), ['My Attendance']);
+  assert.deepEqual(getVisibleNavItems(attendance, 'owner').map(item => item.label), ['Staff Attendance']);
+  assert.deepEqual(getVisibleNavItems(attendance, 'admin').map(item => item.label), ['Attendance']);
+  assert.deepEqual(getVisibleNavItems(attendance, 'manager'), []);
+});

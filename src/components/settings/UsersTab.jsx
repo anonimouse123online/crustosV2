@@ -9,15 +9,21 @@ import { Plus, Edit, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/lib/AuthContext';
 import { ROLE_LABELS } from '@/lib/settings';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import UserDialog from '@/components/settings/UserDialog';
 
 export default function UsersTab() {
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [activationLink, setActivationLink] = useState('');
+  const [usernameTarget, setUsernameTarget] = useState(null);
+  const [adminEditField, setAdminEditField] = useState('username');
+  const [adminEditDraft, setAdminEditDraft] = useState('');
+  const [adminEditError, setAdminEditError] = useState('');
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { reloadStaffUsers, user } = useAuth();
+  const { reloadStaffUsers, refreshUser, user } = useAuth();
   const isOwner = user?.role === 'owner';
 
   const { data: users = [], isLoading } = useQuery({
@@ -63,6 +69,13 @@ export default function UsersTab() {
   });
   const resendMutation = useMutation({ mutationFn: id => api.account.resendActivation(id), onSuccess: result => setActivationLink(result.activation_url || '') });
   const resetMutation = useMutation({ mutationFn: id => api.account.resetPassword(id), onSuccess: result => setActivationLink(result.activation_url || '') });
+  const usernameMutation = useMutation({
+    mutationFn: ({ id, username }) => api.account.updateSuperAdminUsername(id, username),
+  });
+  const staffNameMutation = useMutation({
+    mutationFn: ({ id, fullName }) => api.account.updateSuperAdminName(id, fullName),
+  });
+  const isAdminEditSaving = usernameMutation.isPending || staffNameMutation.isPending;
 
   const handleSave = async (form) => {
     try {
@@ -80,6 +93,84 @@ export default function UsersTab() {
       toast({ title: 'Staff account removed' });
     } catch (e) {
       toast({ title: 'Could not remove account', variant: 'destructive' });
+    }
+  };
+
+  const openUsernameEditor = staff => {
+    setUsernameTarget(staff);
+    setAdminEditField('username');
+    setAdminEditDraft(staff.username || '');
+    setAdminEditError('');
+    usernameMutation.reset();
+    staffNameMutation.reset();
+  };
+
+  const closeUsernameEditor = () => {
+    setUsernameTarget(null);
+    setAdminEditDraft('');
+    setAdminEditError('');
+    usernameMutation.reset();
+    staffNameMutation.reset();
+  };
+
+  const handleAdminFieldSave = async event => {
+    event.preventDefault();
+    if (!usernameTarget) return;
+    const value = adminEditDraft.trim();
+    if (adminEditField === 'username') {
+      if (!value) {
+        setAdminEditError('Username cannot be blank.');
+        return;
+      }
+      if (value.length < 3) {
+        setAdminEditError('Username must be at least 3 characters.');
+        return;
+      }
+      if (value.length > 80) {
+        setAdminEditError('Username must be 80 characters or fewer.');
+        return;
+      }
+    } else {
+      if (!value) {
+        setAdminEditError('Staff name cannot be blank.');
+        return;
+      }
+      if (value.length > 160) {
+        setAdminEditError('Staff name must be 160 characters or fewer.');
+        return;
+      }
+    }
+
+    const targetId = usernameTarget.id;
+    const field = adminEditField;
+    try {
+      if (field === 'username') await usernameMutation.mutateAsync({ id: targetId, username: value });
+      else await staffNameMutation.mutateAsync({ id: targetId, fullName: value });
+      await Promise.allSettled([
+        qc.invalidateQueries({ queryKey: ['staff_users'] }),
+        reloadStaffUsers(),
+      ]);
+      let sessionRefreshed = true;
+      if (targetId === user?.id) {
+        try {
+          await refreshUser();
+        } catch {
+          sessionRefreshed = false;
+        }
+      }
+      closeUsernameEditor();
+      toast({
+        title: field === 'username' ? 'Super Administrator username updated' : 'Super Administrator staff name updated',
+        description: targetId === user?.id && !sessionRefreshed
+          ? `The ${field === 'username' ? 'username' : 'staff name'} is saved. Reload the page to refresh the displayed account information.`
+          : field === 'username'
+            ? `${value} can now be used to sign in with the existing password.`
+            : 'The existing username and password are unchanged.',
+      });
+    } catch (error) {
+      const message = error?.message || 'Please try again.';
+      setAdminEditError(message);
+      toast({ title: field === 'username' ? 'Could not update username' : 'Could not update staff name', description: message, variant: 'destructive' });
     }
   };
 
@@ -130,6 +221,7 @@ export default function UsersTab() {
                     {staff.status === 'pending' && <button onClick={() => resendMutation.mutate(staff.id)} className="text-xs text-primary">Resend link</button>}
                     {staff.status === 'active' && staff.role !== 'admin' && <button onClick={() => resetMutation.mutate(staff.id)} className="text-xs text-primary">Reset password</button>}
                     {staff.role !== 'admin' && <button onClick={() => { setActivationLink(''); setEditing(staff); setShowModal(true); }} className="text-muted-foreground hover:text-primary"><Edit className="w-3.5 h-3.5" /></button>}
+                    {user?.role === 'admin' && staff.role === 'admin' && <button type="button" aria-label={`Edit account fields for ${staff.full_name}`} title="Edit username or staff name" onClick={() => openUsernameEditor(staff)} className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Edit className="w-4 h-4" /></button>}
                     <button onClick={() => handleDelete(staff)} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </td>
@@ -150,6 +242,46 @@ export default function UsersTab() {
         isOwner={isOwner}
         devPasswordProvisioning={devPasswordProvisioning}
       />
+
+      <Dialog open={Boolean(usernameTarget)} onOpenChange={open => { if (!open) closeUsernameEditor(); }}>
+        <DialogContent className="w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto sm:w-full">
+          <DialogHeader>
+            <DialogTitle>{adminEditField === 'username' ? 'Edit Super Administrator Username' : 'Edit Super Administrator Staff Name'}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAdminFieldSave} className="space-y-4">
+            <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
+              <p><span className="text-muted-foreground">Staff name: </span><span className="font-medium">{usernameTarget?.full_name}</span></p>
+              <p className="mt-1 break-all"><span className="text-muted-foreground">Current username: </span><span className="font-medium">{usernameTarget?.username}</span></p>
+            </div>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Choose the account field to edit">
+              <Button type="button" variant={adminEditField === 'username' ? 'default' : 'outline'} className="min-h-10" aria-pressed={adminEditField === 'username'} disabled={isAdminEditSaving} onClick={() => { setAdminEditField('username'); setAdminEditDraft(usernameTarget?.username || ''); setAdminEditError(''); }}>Username</Button>
+              <Button type="button" variant={adminEditField === 'staffName' ? 'default' : 'outline'} className="min-h-10" aria-pressed={adminEditField === 'staffName'} disabled={isAdminEditSaving} onClick={() => { setAdminEditField('staffName'); setAdminEditDraft(usernameTarget?.full_name || ''); setAdminEditError(''); }}>Staff name</Button>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="super-admin-edit-value">{adminEditField === 'username' ? 'New username' : 'New staff name'}</Label>
+              <Input
+                id="super-admin-edit-value"
+                name={adminEditField === 'username' ? 'username' : 'fullName'}
+                autoComplete={adminEditField === 'username' ? 'username' : 'name'}
+                autoFocus
+                maxLength={adminEditField === 'username' ? 80 : 160}
+                value={adminEditDraft}
+                onChange={event => { setAdminEditDraft(event.target.value); setAdminEditError(''); }}
+                disabled={isAdminEditSaving}
+                className="min-h-11 text-base"
+              />
+              <p className="text-xs text-muted-foreground">{adminEditField === 'username' ? 'Use 3 to 80 characters. The existing password and other account details will stay the same.' : 'Use 1 to 160 characters. Only the staff name will change; the username and password will stay the same.'}</p>
+              {adminEditError && <p role="alert" className="text-sm text-destructive">{adminEditError}</p>}
+            </div>
+            <DialogFooter className="gap-2 sm:gap-2">
+              <Button type="button" variant="outline" className="min-h-11" disabled={isAdminEditSaving} onClick={closeUsernameEditor}>Cancel</Button>
+              <Button type="submit" className="min-h-11" disabled={isAdminEditSaving}>
+                {isAdminEditSaving ? 'Saving...' : adminEditField === 'username' ? 'Save Username' : 'Save Staff Name'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

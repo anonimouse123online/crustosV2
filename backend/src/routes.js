@@ -23,7 +23,7 @@ import { createOrReuseImportJob, hasRetainedWorkbook, importSourceExpiresAt, ret
 import { assertSpreadsheetImportReviewable, classifyDraftImportRows, summarizeSpreadsheetImportReview } from './services/spreadsheet-import-review.js';
 import { mapSpreadsheetImportProducts } from './services/spreadsheet-import-product-mapping.js';
 import { getBranchPendingImports } from './services/pending-import-dashboard.js';
-import { validateBusinessDate } from './services/shift-reports.js';
+import { manilaBusinessDate, validateBusinessDate } from './services/shift-reports.js';
 
 export const router = Router();
 const wrap = asyncHandler;
@@ -1308,6 +1308,111 @@ router.post('/spreadsheet-import/:id/approve-drafts', authenticate, allowRoles('
   res.json(result);
 }));
 
+function attendanceDayRange(value) {
+  const date = value === undefined ? manilaBusinessDate() : value;
+  validateBusinessDate(date);
+  const start = new Date(`${date}T00:00:00.000+08:00`);
+  return { date, start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
+}
+
+function cashierAttendanceBranchId(user) {
+  const branchId = user.operationalBranchId;
+  if (!branchId || branchId !== user.assignedBranchId || !(user.authorizedBranchIds || []).includes(branchId)) {
+    throw new AppError(403, 'This cashier account has no active assigned branch.', 'ATTENDANCE_BRANCH_REQUIRED');
+  }
+  return branchId;
+}
+
+const attendanceActionBody = z.strictObject({});
+const attendanceBranchInclude = { select: { id: true, name: true } };
+const attendanceStaffInclude = { select: { id: true, fullName: true, username: true, role: true } };
+
+router.get('/attendance/me', authenticate, allowRoles('cashier'), wrap(async (req,res) => {
+  const { date, start, end } = attendanceDayRange();
+  const [openRecord, records] = await Promise.all([
+    prisma.attendanceRecord.findFirst({
+      where: { staffId: req.user.sub, clockOutAt: null },
+      orderBy: { clockInAt: 'desc' },
+      include: { branch: attendanceBranchInclude },
+    }),
+    prisma.attendanceRecord.findMany({
+      where: { staffId: req.user.sub, clockInAt: { gte: start, lt: end } },
+      orderBy: { clockInAt: 'desc' },
+      include: { branch: attendanceBranchInclude },
+      take: 100,
+    }),
+  ]);
+  res.json({ date, openRecord, records });
+}));
+
+router.post('/attendance/me/clock-in', authenticate, allowRoles('cashier'), validate(attendanceActionBody), wrap(async (req,res) => {
+  const branchId = cashierAttendanceBranchId(req.user);
+  try {
+    const record = await prisma.$transaction(async tx => {
+      const openRecord = await tx.attendanceRecord.findFirst({ where: { staffId: req.user.sub, clockOutAt: null }, select: { id: true } });
+      if (openRecord) throw new AppError(409, 'You are already clocked in. Clock out before starting another attendance record.', 'ATTENDANCE_ALREADY_CLOCKED_IN');
+      return tx.attendanceRecord.create({
+        data: { staffId: req.user.sub, branchId, clockInAt: new Date() },
+        include: { branch: attendanceBranchInclude },
+      });
+    }, { isolationLevel: 'Serializable' });
+    res.status(201).json(record);
+  } catch (error) {
+    if (error?.code === 'P2002' || error?.code === 'P2034' || error?.code === '40001' || error?.meta?.code === '40001' || error?.cause?.code === '40001') {
+      throw new AppError(409, 'You are already clocked in. Refresh your attendance status before trying again.', 'ATTENDANCE_ALREADY_CLOCKED_IN');
+    }
+    throw error;
+  }
+}));
+
+router.post('/attendance/me/clock-out', authenticate, allowRoles('cashier'), validate(attendanceActionBody), wrap(async (req,res) => {
+  const clockOutAt = new Date();
+  try {
+    const record = await prisma.$transaction(async tx => {
+      const openRecord = await tx.attendanceRecord.findFirst({
+        where: { staffId: req.user.sub, clockOutAt: null },
+        orderBy: { clockInAt: 'desc' },
+        select: { id: true },
+      });
+      if (!openRecord) throw new AppError(409, 'You do not have an open attendance record to clock out.', 'ATTENDANCE_NOT_CLOCKED_IN');
+      return tx.attendanceRecord.update({
+        where: { id: openRecord.id },
+        data: { clockOutAt },
+        include: { branch: attendanceBranchInclude },
+      });
+    }, { isolationLevel: 'Serializable' });
+    res.json(record);
+  } catch (error) {
+    if (error?.code === 'P2034' || error?.code === '40001' || error?.meta?.code === '40001' || error?.cause?.code === '40001') {
+      throw new AppError(409, 'Attendance changed while saving. Refresh your attendance status and try again.', 'ATTENDANCE_STATE_CONFLICT');
+    }
+    throw error;
+  }
+}));
+
+router.get('/attendance/staff', authenticate, allowRoles('admin','owner'), wrap(async (req,res) => {
+  const { date, start, end } = attendanceDayRange(req.query.date);
+  let branchId;
+  if (req.user.role === 'admin') {
+    if (req.query.branchId !== undefined && typeof req.query.branchId !== 'string') throw new AppError(400, 'Branch filter is invalid.', 'ATTENDANCE_BRANCH_INVALID');
+    branchId = typeof req.query.branchId === 'string' && req.query.branchId.trim() ? req.query.branchId.trim() : undefined;
+    if (branchId && !await prisma.branch.findUnique({ where: { id: branchId }, select: { id: true } })) throw new AppError(404, 'Branch not found.', 'BRANCH_NOT_FOUND');
+  } else {
+    if (req.query.branchId !== undefined) throw new AppError(403, 'Branch owners can only view attendance for their own branch.', 'BRANCH_FORBIDDEN');
+    branchId = req.user.operationalBranchId;
+    if (!branchId) throw new AppError(403, 'This owner account has no active assigned branch.', 'ATTENDANCE_BRANCH_REQUIRED');
+    await assertCurrentBranchOwner(req.user, branchId);
+  }
+
+  const records = await prisma.attendanceRecord.findMany({
+    where: { clockInAt: { gte: start, lt: end }, ...(branchId ? { branchId } : {}) },
+    include: { branch: attendanceBranchInclude, staff: attendanceStaffInclude },
+    orderBy: { clockInAt: 'desc' },
+    take: 2000,
+  });
+  res.json({ date, branchId: branchId || null, records });
+}));
+
 router.get('/staff', authenticate, allowRoles('admin','owner'), wrap(async (req,res) => {
   if (req.user.role === 'owner') await assertCurrentBranchOwner(req.user, req.user.branchId);
   const where = req.user.role === 'admin' ? {} : { branchId: req.user.branchId, role: { in: ['cashier','production_staff'] } };
@@ -1343,6 +1448,59 @@ router.post('/staff', authenticate, allowRoles('admin','owner'), wrap(async (req
     return { user, token };
   }, { isolationLevel: 'Serializable' });
   res.status(201).json({ user: safeAccount(result.user), ...(result.token ? { activationUrl: activationUrl(result.token) } : {}) });
+}));
+
+router.patch('/staff/:id/admin-username', authenticate, allowRoles('admin'), wrap(async (req,res) => {
+  const id = idParam.parse(req.params).id;
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+  const rawUsername = body.username;
+  if (Object.keys(body).some(key => key !== 'username')) throw new AppError(400, 'Only the username can be changed here.', 'USERNAME_INVALID');
+  if (typeof rawUsername !== 'string' || !rawUsername.trim()) throw new AppError(400, 'Username cannot be blank.', 'USERNAME_REQUIRED');
+  const username = rawUsername.trim();
+  if (username.length < 3) throw new AppError(400, 'Username must be at least 3 characters.', 'USERNAME_INVALID');
+  if (username.length > 80) throw new AppError(400, 'Username must be 80 characters or fewer.', 'USERNAME_INVALID');
+
+  try {
+    const updated = await prisma.$transaction(async tx => {
+      const target = await tx.staffUser.findUnique({ where: { id } });
+      if (!target || target.role !== 'admin') throw new AppError(404, 'Super Administrator account not found.', 'STAFF_NOT_FOUND');
+      const duplicate = await tx.staffUser.findFirst({
+        where: { id: { not: id }, username: { equals: username, mode: 'insensitive' } },
+        select: { id: true },
+      });
+      if (duplicate) throw new AppError(409, 'That username is already in use. Choose a different username.', 'USERNAME_TAKEN');
+
+      const user = await tx.staffUser.update({ where: { id }, data: { username }, include: { branch: true } });
+      await tx.accountAuditEvent.create({ data: { actorId: req.user.sub, targetUserId: id, branchId: target.branchId, action: 'account.updated', details: { fields: ['username'] } } });
+      return user;
+    }, { isolationLevel: 'Serializable' });
+    res.json(safeAccount(updated));
+  } catch (error) {
+    if (error?.code === 'P2002') throw new AppError(409, 'That username is already in use. Choose a different username.', 'USERNAME_TAKEN');
+    if (['P2034', '40001'].includes(error?.code) || error?.meta?.code === '40001' || error?.cause?.code === '40001') {
+      throw new AppError(409, 'The username changed while saving. Refresh the page and try again.', 'USERNAME_UPDATE_CONFLICT');
+    }
+    throw error;
+  }
+}));
+
+router.patch('/staff/:id/admin-name', authenticate, allowRoles('admin'), wrap(async (req,res) => {
+  const id = idParam.parse(req.params).id;
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+  const rawFullName = body.fullName;
+  if (Object.keys(body).some(key => key !== 'fullName')) throw new AppError(400, 'Only the staff name can be changed here.', 'STAFF_NAME_INVALID');
+  if (typeof rawFullName !== 'string' || !rawFullName.trim()) throw new AppError(400, 'Staff name cannot be blank.', 'STAFF_NAME_REQUIRED');
+  const fullName = rawFullName.trim();
+  if (fullName.length > 160) throw new AppError(400, 'Staff name must be 160 characters or fewer.', 'STAFF_NAME_INVALID');
+
+  const updated = await prisma.$transaction(async tx => {
+    const target = await tx.staffUser.findUnique({ where: { id } });
+    if (!target || target.role !== 'admin') throw new AppError(404, 'Super Administrator account not found.', 'STAFF_NOT_FOUND');
+    const user = await tx.staffUser.update({ where: { id }, data: { fullName }, include: { branch: true } });
+    await tx.accountAuditEvent.create({ data: { actorId: req.user.sub, targetUserId: id, branchId: target.branchId, action: 'account.updated', details: { fields: ['fullName'] } } });
+    return user;
+  });
+  res.json(safeAccount(updated));
 }));
 
 router.patch('/staff/:id', authenticate, allowRoles('admin','owner'), wrap(async (req,res) => {
