@@ -73,7 +73,11 @@ export default function POS() {
   const addToCart = (product) => {
     setCart(prev => {
       const existing = prev.find(i => i.product_id === product.id);
-      if (existing) return prev.map(i => i.product_id === product.id ? { ...i, quantity: i.quantity + 1 } : i);
+      if (existing) return prev.map(i => {
+        if (i.product_id !== product.id) return i;
+        const quantity = i.quantity + 1;
+        return { ...i, quantity, subtotal: quantity * i.unit_price };
+      });
       return [...prev, { product_id: product.id, product_name: product.name, unit_price: product.selling_price, quantity: 1, discount_amount: 0, subtotal: product.selling_price }];
     });
   };
@@ -172,6 +176,7 @@ export default function POS() {
               </Button>
             ))}
           </div>
+          <p className="text-xs text-muted-foreground sm:hidden">Tap a product to add one; use +/− to change quantity.</p>
         </div>
 
         {/* Grid */}
@@ -329,12 +334,12 @@ export default function POS() {
                     <p className="text-sm font-bold text-primary">₱{item.unit_price.toFixed(2)}</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button aria-label={`Decrease ${item.product_name} quantity`} onClick={() => updateQty(item.product_id, -1)} className="flex h-11 w-11 items-center justify-center rounded border border-border hover:bg-muted">
-                      <Minus className="h-4 w-4" />
+                    <button type="button" aria-label={`Decrease ${item.product_name} quantity`} onClick={() => updateQty(item.product_id, -1)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-border text-xl font-semibold hover:bg-muted">
+                      −
                     </button>
                     <span className="w-8 text-center text-sm font-semibold">{item.quantity}</span>
-                    <button aria-label={`Increase ${item.product_name} quantity`} onClick={() => updateQty(item.product_id, 1)} className="flex h-11 w-11 items-center justify-center rounded border border-border hover:bg-muted">
-                      <Plus className="h-4 w-4" />
+                    <button type="button" aria-label={`Increase ${item.product_name} quantity`} onClick={() => updateQty(item.product_id, 1)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-border text-xl font-semibold hover:bg-muted">
+                      +
                     </button>
                   </div>
                   <p className="w-20 text-right text-sm font-bold">₱{item.subtotal.toFixed(2)}</p>
