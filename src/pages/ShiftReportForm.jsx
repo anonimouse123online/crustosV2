@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import HelpTooltip from '@/components/shift-reports/HelpTooltip';
 import ShiftReportWalkthrough from '@/components/shift-reports/ShiftReportWalkthrough';
@@ -156,6 +157,9 @@ export default function ShiftReportForm() {
   const [duplicateReport, setDuplicateReport] = useState(null);
   const walkthroughButtonRef = useRef(null);
   const imageSelectionRef = useRef(0);
+  const salesGalleryInputRef = useRef(null);
+  const salesCameraInputRef = useRef(null);
+  const [salesImageSourceOpen, setSalesImageSourceOpen] = useState(false);
   const [reportId, setReportId] = useState(id || null);
   const [version, setVersion] = useState(1);
   const [isDirty, setIsDirty] = useState(!id);
@@ -319,14 +323,25 @@ export default function ShiftReportForm() {
     inFlight.current = true;
     mutation.mutate(undefined, { onSettled: () => { inFlight.current = false; } });
   };
+  const openSalesImageControl = () => {
+    if (window.matchMedia('(max-width: 639px)').matches) {
+      setSalesImageSourceOpen(true);
+      return;
+    }
+    salesCameraInputRef.current?.click();
+  };
+  const selectSalesImageSource = inputRef => {
+    setSalesImageSourceOpen(false);
+    inputRef.current?.click();
+  };
   const selectSalesImage = async event => {
     const file = event.target.files?.[0];
     event.target.value = '';
+    if (!file) return;
     setImageError('');
     setImageRemoved(false);
     setSalesExtraction(null);
     setExtractionError('');
-    if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setImageError('Choose a JPG, PNG, or WebP image.'); return; }
     if (file.size > SALES_IMAGE_MAX_SIZE) { setImageError(`Image must be 10 MB or smaller. Selected image: ${formatImageSize(file.size)}.`); return; }
     const selectionId = ++imageSelectionRef.current;
@@ -495,19 +510,21 @@ export default function ShiftReportForm() {
     <Card id="sales-images" className={guideClass('sales-images')}><CardHeader><CardTitle className="text-base">Sales Record</CardTitle><p className="text-xs text-muted-foreground">Upload a sales sheet for reference, or record products manually below.</p></CardHeader><CardContent className="space-y-4">
       <div className="rounded-lg border border-dashed p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold">Attach sales image or receipt</h3><p className="mt-1 text-xs text-muted-foreground">JPG, PNG, or WebP · up to 10 MB · select a saved image or use your phone camera</p></div>
-          {user?.role === 'cashier' ? <>
-            <div className="flex w-full flex-col gap-2 sm:hidden">
-              <label className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium leading-5 tracking-normal text-center hover:bg-muted">
-                <ImagePlus className="h-4 w-4 shrink-0" />Choose from gallery
-                <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" className="sr-only" aria-label="Choose sales image from gallery" onChange={selectSalesImage} />
-              </label>
-              <label className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium leading-5 tracking-normal text-center hover:bg-muted">
-                <Camera className="h-4 w-4 shrink-0" />Use camera
-                <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Use camera for sales image" onChange={selectSalesImage} />
-              </label>
-            </div>
-            <label className="hidden min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-muted sm:inline-flex"><ImagePlus className="h-4 w-4" />Choose or capture<input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Choose sales sheet or receipt image" onChange={selectSalesImage} /></label>
-          </> : <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"><ImagePlus className="h-4 w-4" />Choose or capture<input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Choose sales sheet or receipt image" onChange={selectSalesImage} /></label>}
+          <button type="button" className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-muted" onClick={openSalesImageControl}><ImagePlus className="h-4 w-4" />Choose or capture</button>
+          <input ref={salesGalleryInputRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" className="sr-only" aria-label="Choose sales image from gallery" onChange={selectSalesImage} />
+          <input ref={salesCameraInputRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Take a sales image photo" onChange={selectSalesImage} />
+          <Dialog open={salesImageSourceOpen} onOpenChange={setSalesImageSourceOpen}>
+            <DialogContent className="max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Choose image source</DialogTitle>
+                <DialogDescription>Select a saved image or take a photo.</DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-2">
+                <Button type="button" variant="outline" className="w-full justify-start" onClick={() => selectSalesImageSource(salesGalleryInputRef)}><ImagePlus className="h-4 w-4" />Choose from gallery</Button>
+                <Button type="button" variant="outline" className="w-full justify-start" onClick={() => selectSalesImageSource(salesCameraInputRef)}><Camera className="h-4 w-4" />Take a photo</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
         {imageError && <p role="alert" className="mt-3 text-sm text-destructive">{imageError}</p>}
         {salesImage && <div className="mt-4 flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-start">
