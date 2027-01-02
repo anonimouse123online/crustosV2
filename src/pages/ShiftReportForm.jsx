@@ -36,6 +36,10 @@ function formatImageSize(size) {
   return size < 1024 * 1024 ? `${(size / 1024).toFixed(1)} KB` : `${(size / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function isSalesImageSizeError(message) {
+  return typeof message === 'string' && (message.includes('10 MB or smaller') || message.includes('over 10 MB'));
+}
+
 function canvasToImageBlob(canvas, type, quality) {
   return new Promise((resolve, reject) => {
     try {
@@ -159,6 +163,7 @@ export default function ShiftReportForm() {
   const imageSelectionRef = useRef(0);
   const salesGalleryInputRef = useRef(null);
   const salesCameraInputRef = useRef(null);
+  const savedImageQuerySelectionRef = useRef(0);
   const [salesImageSourceOpen, setSalesImageSourceOpen] = useState(false);
   const [reportId, setReportId] = useState(id || null);
   const [version, setVersion] = useState(1);
@@ -167,7 +172,7 @@ export default function ShiftReportForm() {
   const productsQuery = useQuery({ queryKey: ['shift-report-products', user?.id || user?.sub], queryFn: () => api.entities.Product.filter({ status: 'active' }), enabled: Boolean(user) });
   const operationalBranchId = user?.operational_branch_id || '';
   const openingStockQuery = useQuery({ queryKey: ['shift-opening-stock', user?.id || user?.sub, form.businessDate, form.shiftType], queryFn: () => api.shiftReports.openingStock({ businessDate: form.businessDate, shiftType: form.shiftType }), enabled: Boolean(user && !id && form.businessDate && form.shiftType), retry: false });
-  const savedImageQuery = useQuery({ queryKey: ['shift-report-image', id], queryFn: () => api.shiftReports.getImage(id), enabled: Boolean(id && reportQuery.data?.sales_image), retry: false });
+  const savedImageQuery = useQuery({ queryKey: ['shift-report-image', id], queryFn: () => { savedImageQuerySelectionRef.current = imageSelectionRef.current; return api.shiftReports.getImage(id); }, enabled: Boolean(id && reportQuery.data?.sales_image), retry: false });
   const aiStatusQuery = useQuery({ queryKey: ['ai-status'], queryFn: () => api.ai.status(), retry: false, staleTime: 60_000 });
   const [savedImageUrl, setSavedImageUrl] = useState('');
   const [salesExtraction, setSalesExtraction] = useState(null);
@@ -208,6 +213,10 @@ export default function ShiftReportForm() {
     if (!savedImageQuery.data) return undefined;
     const url = URL.createObjectURL(savedImageQuery.data);
     setSavedImageUrl(url);
+    if (savedImageQuery.data.size <= SALES_IMAGE_MAX_SIZE && savedImageQuerySelectionRef.current === imageSelectionRef.current) {
+      setImageError(current => isSalesImageSizeError(current) ? '' : current);
+      setExtractionError(current => isSalesImageSizeError(current) ? '' : current);
+    }
     return () => URL.revokeObjectURL(url);
   }, [savedImageQuery.data]);
 
@@ -338,13 +347,15 @@ export default function ShiftReportForm() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    const selectionId = ++imageSelectionRef.current;
     setImageError('');
     setImageRemoved(false);
     setSalesExtraction(null);
     setExtractionError('');
+    setImageProcessing(false);
+    setExtractingSales(false);
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setImageError('Choose a JPG, PNG, or WebP image.'); return; }
     if (file.size > SALES_IMAGE_MAX_SIZE) { setImageError(`Image must be 10 MB or smaller. Selected image: ${formatImageSize(file.size)}.`); return; }
-    const selectionId = ++imageSelectionRef.current;
     setImageSaved(false);
     setImageProcessing(file.size >= SALES_IMAGE_TARGET_SIZE);
     setSalesImage({ file, name: file.name, previewUrl: URL.createObjectURL(file), originalSize: file.size, selectionId, compressed: false, compressionFailed: false });
@@ -392,40 +403,46 @@ export default function ShiftReportForm() {
   const uploadSalesImage = async () => {
     if (!salesImage?.file || imageProcessing) return;
     if (salesImage.file.size > SALES_IMAGE_MAX_SIZE) { setImageError('Image must be 10 MB or smaller.'); return; }
+    const selectionId = salesImage.selectionId;
     setImageUploading(true);
     setImageError('');
     try {
       const currentId = await ensureReport();
       await api.shiftReports.uploadImage(currentId, salesImage.file);
+      if (selectionId !== imageSelectionRef.current) return;
       setImageSaved(true);
       await queryClient.invalidateQueries({ queryKey: ['shift-report', currentId] });
       await queryClient.invalidateQueries({ queryKey: ['shift-report-image', currentId] });
       toast({ title: 'Sales image attached to shift report' });
-    } catch (error) { const message = error.message || 'Could not attach this image to the report.'; setImageError(message); toast({ title: 'Could not attach sales image', description: message, variant: 'destructive' }); }
+    } catch (error) { if (selectionId === imageSelectionRef.current) { const message = error.message || 'Could not attach this image to the report.'; setImageError(message); toast({ title: 'Could not attach sales image', description: message, variant: 'destructive' }); } }
     finally { setImageUploading(false); }
   };
   const removeSalesImage = async () => {
     imageSelectionRef.current += 1;
     setImageProcessing(false);
+    setExtractingSales(false);
     if ((imageSaved || reportQuery.data?.sales_image) && reportId) {
       try { await api.shiftReports.deleteImage(reportId); setImageSaved(false); await queryClient.invalidateQueries({ queryKey: ['shift-report', reportId] }); await queryClient.invalidateQueries({ queryKey: ['shift-report-image', reportId] }); }
       catch (error) { setImageError(error.message || 'Could not remove the attached image.'); return; }
     }
     setSalesImage(null);
     setImageError('');
+    setExtractionError('');
     setImageRemoved(true);
     setSalesExtraction(null);
   };
   const extractSalesImage = async () => {
     if (!reportId || !imageSaved || !aiStatusQuery.data?.vision_ready) return;
+    const selectionId = imageSelectionRef.current;
     setExtractingSales(true);
     setExtractionError('');
     setSalesExtraction(null);
     try {
-      setSalesExtraction(await api.shiftReports.extractSalesImage(reportId));
+      const extraction = await api.shiftReports.extractSalesImage(reportId);
+      if (selectionId === imageSelectionRef.current) setSalesExtraction(extraction);
     } catch (error) {
-      setExtractionError(error.message || 'Sales image extraction is unavailable.');
-    } finally { setExtractingSales(false); }
+      if (selectionId === imageSelectionRef.current) setExtractionError(error.message || 'Sales image extraction is unavailable.');
+    } finally { if (selectionId === imageSelectionRef.current) setExtractingSales(false); }
   };
   const updateExtractionProduct = (index, key, value) => setSalesExtraction(current => current ? ({ ...current, products: current.products.map((line, lineIndex) => lineIndex === index ? { ...line, [key]: value } : line) }) : current);
   const applySalesExtraction = () => {
@@ -514,12 +531,12 @@ export default function ShiftReportForm() {
           <input ref={salesGalleryInputRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" className="sr-only" aria-label="Choose sales image from gallery" onChange={selectSalesImage} />
           <input ref={salesCameraInputRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Take a sales image photo" onChange={selectSalesImage} />
           <Dialog open={salesImageSourceOpen} onOpenChange={setSalesImageSourceOpen}>
-            <DialogContent className="max-w-sm">
+            <DialogContent className="sales-image-source-dialog max-w-sm">
               <DialogHeader>
                 <DialogTitle>Choose image source</DialogTitle>
                 <DialogDescription>Select a saved image or take a photo.</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-2">
+              <div className="grid gap-2 max-[639px]:gap-3">
                 <Button type="button" variant="outline" className="w-full justify-start" onClick={() => selectSalesImageSource(salesGalleryInputRef)}><ImagePlus className="h-4 w-4" />Choose from gallery</Button>
                 <Button type="button" variant="outline" className="w-full justify-start" onClick={() => selectSalesImageSource(salesCameraInputRef)}><Camera className="h-4 w-4" />Take a photo</Button>
               </div>

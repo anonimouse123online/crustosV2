@@ -212,6 +212,11 @@
     transform: none;
   }
 
+  .mobile-dialog-content.sales-image-source-dialog {
+    inset: 1rem 1rem auto;
+    align-content: start;
+  }
+
   .mobile-dialog-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
   .mobile-dialog-content select,
   .mobile-dialog-content textarea,
