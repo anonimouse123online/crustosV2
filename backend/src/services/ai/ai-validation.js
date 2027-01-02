@@ -50,5 +50,5 @@ export function parseSalesExtraction(content) {
     if (!Array.isArray(items) || items.length > 100 || items.some(item => typeof item !== 'string' || item.length > 500)) throw new AppError(502, `Groq returned invalid ${name}.`, 'AI_INVALID_RESPONSE');
     return items.map(item => item.trim()).filter(Boolean);
   };
-  return { reportDate: value.reportDate || null, shift: value.shift || null, totalSales: nullableNumber(value.totalSales ?? null, 1_000_000_000, 'total sales', { decimalPlaces: 2 }), products, handwrittenNotes: list(value.handwrittenNotes, 'notes'), warnings: list(value.warnings, 'warnings') };
+  return { reportDate: value.reportDate || null, shift: value.shift || null, totalSales: nullableNumber(value.totalSales ?? null, 1_000_000_000, 'total sales', { decimalPlaces: 2 }), products, handwrittenNotes: list(value.handwrittenNotes ?? [], 'notes'), warnings: list(value.warnings, 'warnings') };
 }
