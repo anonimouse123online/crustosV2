@@ -551,7 +551,7 @@ shiftReportRouter.post('/shift-reports/:id/sales-image/extract', authenticate, a
   if (!image) throw new AppError(404, 'Attach a sales image before requesting extraction.', 'SALES_IMAGE_REQUIRED');
   const catalog = await prisma.product.findMany({ where: { status: 'active', OR: [{ branchId: null }, { branchId: report.branchId }] }, select: { id: true, name: true }, orderBy: { name: 'asc' } });
   await prisma.shiftReportEvent.create({ data: { reportId: id, actorId: req.user.sub, fromStatus: report.status, toStatus: report.status, action: 'sales_image_extraction_requested', revision: report.revision } });
-  const extraction = await extractSalesImage({ image: image.data, mimeType: image.mimeType, catalog });
+  const extraction = await extractSalesImage({ image: Buffer.from(image.data), mimeType: image.mimeType, catalog });
   const unresolved = extraction.products.filter(item => !['exact','normalized'].includes(item.match.status));
   const warnings = unresolved.map(item => `${item.productName}: ${item.match.status === 'ambiguous' || item.match.status === 'suggested' ? 'choose the correct bakery catalog product before applying this row.' : 'no matching active bakery product was found; choose a product or remove this row.'}`);
   res.set('Cache-Control', 'no-store').json({ ...extraction, warnings: [...extraction.warnings, ...warnings] });
