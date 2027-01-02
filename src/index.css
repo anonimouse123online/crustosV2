@@ -104,6 +104,20 @@
 }
 
 @media (max-width: 639px) {
+  .shift-report-form :is(button, a.inline-flex, [role="button"]) {
+    font-size: 0.875rem;
+    letter-spacing: normal;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .shift-report-form :is(button, a.inline-flex, [role="button"]) > svg {
+    margin-inline: 0;
+  }
+
   .erp-content {
     min-width: 0;
     max-width: 100%;

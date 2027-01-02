@@ -17,7 +17,7 @@ import { SHIFT_REPORT_GUIDE, walkthroughReducer } from '@/lib/shift-report-guida
 import { formatPesoCents } from '@/lib/shift-report-currency';
 import { getAttachmentStatus, getShiftReportValidationIssues, mapShiftReportApiError } from '@/lib/shift-report-validation';
 import { applyReviewedSalesExtraction, validateSalesExtraction } from '@/lib/sales-extraction';
-import { AlertTriangle, ArrowLeft, ImagePlus, Plus, Save, Send, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Camera, ImagePlus, Plus, Save, Send, Trash2, X } from 'lucide-react';
 
 const dateManila = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const emptyForm = () => ({ businessDate: dateManila(), shiftType: 'morning', shiftStartTime: '', shiftEndTime: '', cashSales: '0.00', gcashSales: '0.00', mayaSales: '0.00', cardSales: '0.00', bankTransferSales: '0.00', otherNonCashSales: '0.00', refunds: '0.00', discounts: '0.00', cashRefundsPaid: '0.00', openingCash: '0.00', countedClosingCash: '', cashierExplanation: '', notes: '', productSales: [], expenses: [], cashMovements: [], salesAdjustments: [] });
@@ -475,7 +475,7 @@ export default function ShiftReportForm() {
   if (!editable) return <main className="p-6"><Card><CardContent className="p-5 text-sm">This report is {reportQuery.data?.status?.replaceAll('_',' ')} and cannot be edited. <Button asChild className="ml-2" size="sm" variant="outline"><Link to={`/shift-reports/${id}`}>View report</Link></Button></CardContent></Card></main>;
 
   const varianceLabel = variance == null ? 'Enter counted closing cash' : variance < 0n ? 'Cash shortage — requires explanation' : variance > 0n ? 'Cash overage — requires explanation' : 'Balanced';
-  return <main className="mx-auto max-w-5xl space-y-5 p-5 md:p-6">
+  return <main className="shift-report-form mx-auto max-w-5xl space-y-5 p-5 md:p-6">
     <DashboardPageHeader title={id ? 'Edit Shift Report' : 'New Shift Report'} subtitle={`${user?.operational_branch_name || 'Assigned bakery'} · ${user?.full_name || user?.username}`} action={<div className="flex gap-2"><Button ref={walkthroughButtonRef} type="button" variant="outline" size="sm" onClick={() => dispatchWalkthrough({ type: 'open' })}>How to Fill This Report</Button><Button variant="outline" size="sm" onClick={cancel}><ArrowLeft className="mr-2 h-4 w-4" />My reports</Button></div>} />
     {validationFeedback && <section role="alert" aria-live="assertive" className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm">
       <h2 className="font-semibold text-destructive">{validationFeedback.title}</h2><p className="mt-1">{validationFeedback.message}</p>
@@ -494,7 +494,21 @@ export default function ShiftReportForm() {
 
     <Card id="sales-images" className={guideClass('sales-images')}><CardHeader><CardTitle className="text-base">Sales Record</CardTitle><p className="text-xs text-muted-foreground">Upload a sales sheet for reference, or record products manually below.</p></CardHeader><CardContent className="space-y-4">
       <div className="rounded-lg border border-dashed p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold">Attach sales image or receipt</h3><p className="mt-1 text-xs text-muted-foreground">JPG, PNG, or WebP · up to 10 MB · select a saved image or use your phone camera</p></div><label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"><ImagePlus className="h-4 w-4" />Choose or capture<input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Choose sales sheet or receipt image" onChange={selectSalesImage} /></label></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold">Attach sales image or receipt</h3><p className="mt-1 text-xs text-muted-foreground">JPG, PNG, or WebP · up to 10 MB · select a saved image or use your phone camera</p></div>
+          {user?.role === 'cashier' ? <>
+            <div className="flex w-full flex-col gap-2 sm:hidden">
+              <label className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium leading-5 tracking-normal text-center hover:bg-muted">
+                <ImagePlus className="h-4 w-4 shrink-0" />Choose from gallery
+                <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" className="sr-only" aria-label="Choose sales image from gallery" onChange={selectSalesImage} />
+              </label>
+              <label className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium leading-5 tracking-normal text-center hover:bg-muted">
+                <Camera className="h-4 w-4 shrink-0" />Use camera
+                <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Use camera for sales image" onChange={selectSalesImage} />
+              </label>
+            </div>
+            <label className="hidden min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-muted sm:inline-flex"><ImagePlus className="h-4 w-4" />Choose or capture<input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Choose sales sheet or receipt image" onChange={selectSalesImage} /></label>
+          </> : <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"><ImagePlus className="h-4 w-4" />Choose or capture<input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" capture="environment" className="sr-only" aria-label="Choose sales sheet or receipt image" onChange={selectSalesImage} /></label>}
+        </div>
         {imageError && <p role="alert" className="mt-3 text-sm text-destructive">{imageError}</p>}
         {salesImage && <div className="mt-4 flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-start">
           <img src={salesImage.previewUrl} alt={`Preview of ${salesImage.name}`} className="max-h-64 w-full rounded object-contain sm:w-64" />
